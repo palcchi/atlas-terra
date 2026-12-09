@@ -1,0 +1,260 @@
+{
+  "revision": "M8-0",
+  "design_status": "conditional GPIO allocation NOT electrical or devkit approval",
+  "soc_variant_assumption": "ESP32-S3 with OCTAL PSRAM, integrated USB Serial/JTAG enabled (UART0 bridge unavailable)",
+  "reference_urls": [
+    "https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/gpio.html",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/sdspi_share.html"
+  ],
+  "reserved_gpio": [
+    0,
+    3,
+    19,
+    20,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    45,
+    46
+  ],
+  "reserved_reasons": {
+    "0,3,45,46": "boot strapping pins",
+    "19,20": "USB Serial/JTAG preserved",
+    "26..32": "flash/PSRAM SPI",
+    "33..37": "octal PSRAM"
+  },
+  "pin_roles": [
+    {
+      "subsystem": "LCD",
+      "signal": "SPI_MOSI",
+      "gpio": 11,
+      "net": "SPI2_MOSI"
+    },
+    {
+      "subsystem": "LCD",
+      "signal": "SPI_SCLK",
+      "gpio": 12,
+      "net": "SPI2_SCLK"
+    },
+    {
+      "subsystem": "LCD",
+      "signal": "CS",
+      "gpio": 10,
+      "net": "LCD_CS"
+    },
+    {
+      "subsystem": "LCD",
+      "signal": "DC",
+      "gpio": 9,
+      "net": "LCD_DC"
+    },
+    {
+      "subsystem": "LCD",
+      "signal": "RST",
+      "gpio": 8,
+      "net": "LCD_RST"
+    },
+    {
+      "subsystem": "LCD",
+      "signal": "BACKLIGHT",
+      "gpio": 13,
+      "net": "LCD_BL"
+    },
+    {
+      "subsystem": "WHEEL",
+      "signal": "A",
+      "gpio": 4,
+      "net": "WHEEL_A"
+    },
+    {
+      "subsystem": "WHEEL",
+      "signal": "B",
+      "gpio": 5,
+      "net": "WHEEL_B"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D0",
+      "gpio": 1,
+      "net": "CAM_D0"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D1",
+      "gpio": 2,
+      "net": "CAM_D1"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D2",
+      "gpio": 14,
+      "net": "CAM_D2"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D3",
+      "gpio": 15,
+      "net": "CAM_D3"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D4",
+      "gpio": 16,
+      "net": "CAM_D4"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D5",
+      "gpio": 17,
+      "net": "CAM_D5"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D6",
+      "gpio": 18,
+      "net": "CAM_D6"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "D7",
+      "gpio": 21,
+      "net": "CAM_D7"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "VSYNC",
+      "gpio": 38,
+      "net": "CAM_VSYNC"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "HREF",
+      "gpio": 39,
+      "net": "CAM_HREF"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "PCLK",
+      "gpio": 40,
+      "net": "CAM_PCLK"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "XCLK",
+      "gpio": 41,
+      "net": "CAM_XCLK"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "SCCB_SDA",
+      "gpio": 6,
+      "net": "I2C_SDA"
+    },
+    {
+      "subsystem": "CAMERA",
+      "signal": "SCCB_SCL",
+      "gpio": 7,
+      "net": "I2C_SCL"
+    },
+    {
+      "subsystem": "MICROSD",
+      "signal": "MOSI",
+      "gpio": 11,
+      "net": "SPI2_MOSI"
+    },
+    {
+      "subsystem": "MICROSD",
+      "signal": "SCLK",
+      "gpio": 12,
+      "net": "SPI2_SCLK"
+    },
+    {
+      "subsystem": "MICROSD",
+      "signal": "MISO",
+      "gpio": 43,
+      "net": "SD_MISO"
+    },
+    {
+      "subsystem": "MICROSD",
+      "signal": "CS",
+      "gpio": 44,
+      "net": "SD_CS"
+    },
+    {
+      "subsystem": "BUTTON_EXPANDER",
+      "signal": "SDA",
+      "gpio": 6,
+      "net": "I2C_SDA"
+    },
+    {
+      "subsystem": "BUTTON_EXPANDER",
+      "signal": "SCL",
+      "gpio": 7,
+      "net": "I2C_SCL"
+    },
+    {
+      "subsystem": "AUDIO",
+      "signal": "I2S_BCLK",
+      "gpio": 42,
+      "net": "I2S_BCLK"
+    },
+    {
+      "subsystem": "AUDIO",
+      "signal": "I2S_WS",
+      "gpio": 47,
+      "net": "I2S_WS"
+    },
+    {
+      "subsystem": "AUDIO",
+      "signal": "I2S_DOUT",
+      "gpio": 48,
+      "net": "I2S_DOUT"
+    }
+  ],
+  "permitted_multi_user_nets": {
+    "SPI2_MOSI": [
+      "LCD",
+      "MICROSD"
+    ],
+    "SPI2_SCLK": [
+      "LCD",
+      "MICROSD"
+    ],
+    "I2C_SDA": [
+      "CAMERA",
+      "BUTTON_EXPANDER"
+    ],
+    "I2C_SCL": [
+      "CAMERA",
+      "BUTTON_EXPANDER"
+    ]
+  },
+  "external_assumptions": [
+    "All control buttons moved from existing direct GPIO to an I2C expander; firmware/esp32s3_lcd is NOT wired to this plan.",
+    "Camera SCCB and button expander share I2C electrical signals; driver ownership, addresses, pullups and bus speed UNTESTED.",
+    "LCD and SD share SPI2 bus; SD must enter SPI mode before other devices transact, LCD CS held high during mount.",
+    "GPIO43 and GPIO44 dedicated to SD and cannot also be used for UART0 USB-bridge serial; use USB Serial/JTAG.",
+    "GPIO48 used for I2S output conflicts with some DevKit onboard RGB LED; exact board needs rework.",
+    "GPIO42 could conflict with external JTAG debug; USB JTAG used instead.",
+    "No GPIO remaining for I2S microphone data-in or a MCU-controlled power button. M8 plan is INCOMPLETE for all features."
+  ],
+  "release_blockers": [
+    "AUDIO_MIC_PIN_MISSING",
+    "POWER_WAKE_PIN_MISSING",
+    "SHARED_SPI_BUS_NOT_BENCH_VERIFIED",
+    "SCCB_AND_EXPANDER_DRIVER_SHARING_NOT_TESTED",
+    "DEVKIT_UART0_AND_LED_PIN_CONFLICTS",
+    "CAMERA_FPC_EXACT_SKU_UNKNOWN",
+    "BOARD_PIN_EXPOSURE_NOT_VERIFIED",
+    "LCD_PHYSICAL_FIT_UNRESOLVED"
+  ]
+}
