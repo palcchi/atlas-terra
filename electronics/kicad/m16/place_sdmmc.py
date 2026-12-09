@@ -16,7 +16,7 @@ edge.SetShape(pcb.SHAPE_T_RECT)
 edge.SetStart(vec(100,85));edge.SetEnd(vec(130,115))
 edge.SetLayer(pcb.Edge_Cuts);edge.SetWidth(mm(.05))
 board.Add(edge)
-positions={"J1":(111,106.8),"J2":(126.5,88.4),"C1":(119.5,99),"C2":(122,99),"C3":(122,95.5)}
+positions={"J1":(111,105.3),"J2":(126.5,88.4),"C1":(120.5,97.8),"C2":(122,99),"C3":(122,95.5)}
 for i in range(6):
     positions["R"+str(i+1)]=(103+i*3,95)
     positions["R"+str(i+7)]=(103+i*3,90.5)
