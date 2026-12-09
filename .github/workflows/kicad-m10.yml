@@ -29,9 +29,11 @@ jobs:
         run: |
           kicad-cli sch erc -o build/m10/atlas_m10_usb5v_erc.rpt electronics/kicad/m10/atlas_m10_usb5v.kicad_sch
           test -s build/m10/atlas_m10_usb5v_erc.rpt
+          echo '--- Intentional ERC findings (not waived) ---'
+          cat build/m10/atlas_m10_usb5v_erc.rpt
       - name: Validate mechanical outline by PCB SVG export
         run: |
-          kicad-cli pcb export svg -l Edge.Cuts -o build/m10/ electronics/kicad/m10/atlas_m10_board.kicad_pcb
+          kicad-cli pcb export svg -l Edge.Cuts -o build/m10/atlas_m10_board_outline.svg electronics/kicad/m10/atlas_m10_board.kicad_pcb
           ls -la build/m10
       - name: Generate board DRC report (does not approve a PCB)
         run: |
