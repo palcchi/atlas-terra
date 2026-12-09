@@ -17,3 +17,6 @@ Do not connect a real host or battery: source current advertisement/detection, V
 - [GCT manufacturer drawing](https://www.mouser.com/catalog/specsheets/Global_Connector_Technology_usb4105.pdf) rev B3, sheet 1; [TI data ESD datasheet](https://www.ti.com/lit/ds/symlink/tpd2eusb30.pdf), pin section.
 
 **Still not complete:** battery/protected pack/NTC, charger, system regulator, USB current/attach policy, wireless, camera, display, audio, controls, final PCB routing, manufacturing package and STEP. Preserve accepted exterior. No SIM card; microSD remains included.
+
+## Verified CI result
+Run 48297527378 completed successfully. Native netlist: 266 connected physical nodes, 57 nets, 105 P4X pins, 88 physical component entries; no unassigned footprints. All library footprint pad-number sets matched. ERC: 0 errors, 96 warnings (recorded, not waived). This validates the draft graph and pad identity only, not layout or safe USB operation. [Native schematic SVG and reports](https://github.com/palcchi/atlas-terra/actions/runs/48297527378/artifacts/16280426988).
