@@ -4,7 +4,10 @@ on:
     paths:
       - 'electronics/kicad/m20/place_m20_preview.py'
       - 'electronics/kicad/m20/integrated_power.json'
+      - 'electronics/kicad/m20/atlas_m20_preview.kicad_pro'
       - 'electronics/kicad/m16/AtlasVendor.pretty/**'
+      - 'mechanical/m22/**'
+      - 'assets/engineering/m22/assembly.json'
       - '.github/workflows/m20-3d.yml'
   workflow_dispatch:
 permissions:
@@ -20,10 +23,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install KiCad and actual 3D library
         run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints kicad-packages3d
+      - name: Register KiCad system libraries
+        run: |
+          major=$(kicad-cli version | cut -d. -f1)
+          mkdir -p "$RUNNER_TEMP/atlas-kicad/$major.0"
+          cp /usr/share/kicad/template/{fp-lib-table,sym-lib-table} "$RUNNER_TEMP/atlas-kicad/$major.0/"
+          echo "KICAD_CONFIG_HOME=$RUNNER_TEMP/atlas-kicad" >> "$GITHUB_ENV"
       - name: Generate native footprint placement
         run: |
           mkdir -p build/m20-3d
           /usr/bin/python3 electronics/kicad/m20/place_m20_preview.py build/m20-3d/atlas-m20.kicad_pcb build/m20-3d/placement.json
+          cp electronics/kicad/m20/atlas_m20_preview.kicad_pro build/m20-3d/atlas-m20.kicad_pro
           kicad-cli pcb drc -o build/m20-3d/drc.rpt build/m20-3d/atlas-m20.kicad_pcb
           kicad-cli pcb export svg --layers F.Cu,F.SilkS,Edge.Cuts -o build/m20-3d/placement.svg build/m20-3d/atlas-m20.kicad_pcb
       - name: Export actual assembled KiCad GLB and STEP
@@ -32,6 +42,11 @@ jobs:
           test -s build/m20-3d/atlas-m20.glb
           kicad-cli pcb export step --subst-models --no-dnp --user-origin 126x117mm -o build/m20-3d/atlas-m20.step build/m20-3d/atlas-m20.kicad_pcb 2>&1 | tee build/m20-3d/step-export.log
           test -s build/m20-3d/atlas-m20.step
+          kicad-cli pcb export step --board-only --user-origin 126x117mm -o build/m20-3d/atlas-m20-board.step build/m20-3d/atlas-m20.kicad_pcb
+      - name: Check 1:1 battery and display rigid envelopes
+        run: |
+          python3 -m pip install --disable-pip-version-check cadquery==2.5.2
+          python3 mechanical/m22/atlas_packaging.py build/m20-3d/atlas-m20-board.step build/m20-3d/assembly.step build/m20-3d/clearance.json
       - name: Audit library model availability and GLB
         run: |
           python3 - <<'PY'
@@ -75,9 +90,10 @@ jobs:
         run: |
           mkdir -p assets/engineering/m20
           cp build/m20-3d/atlas-m20.glb build/m20-3d/placement.json build/m20-3d/placement.svg build/m20-3d/drc.rpt assets/engineering/m20/
+          cp build/m20-3d/assembly.step build/m20-3d/clearance.json assets/engineering/m22/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/engineering/m20/
+          git add assets/engineering/m20/ assets/engineering/m22/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "M20: publish actual KiCad 3D preview and dimensional placement evidence"
           git pull --rebase origin main

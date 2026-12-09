@@ -1,0 +1,251 @@
+{
+  "units": "mm",
+  "datum": "device centre; X right, Y up, Z toward the screen",
+  "revision": "M22 source-proportioned packaging candidate",
+  "original_target": [
+    62,
+    104,
+    15.5
+  ],
+  "exterior_source_at_104mm_height": [
+    74.46,
+    104,
+    13.54
+  ],
+  "body": [
+    74.46,
+    104,
+    15.75
+  ],
+  "inner": [
+    72.06,
+    101.6,
+    13.35
+  ],
+  "source_case_at_104mm_height": [
+    74.46,
+    104,
+    13.54
+  ],
+  "body_note": "The GLB keeps the source exterior at 74.46 \u00d7 104 \u00d7 13.54 mm with uniform scale. The 15.75 mm packaging envelope adds 2.21 mm depth to create a rigid-fit target; that thickness revision is not yet modeled into manufacturable shell CAD. The earlier 62 mm width estimate would squeeze the source proportion and is shown only for comparison.",
+  "pcb": {
+    "size": [
+      52,
+      64,
+      1.51
+    ],
+    "at": [
+      0,
+      -15,
+      0.9
+    ],
+    "source": "KiCad M20 placed board substrate STEP, exported from the same routed board as the web GLB"
+  },
+  "battery": {
+    "part": "Cellevia LP475085",
+    "drawing": "FD_5172_31 Rev 3",
+    "capacity_mAh_min": 2500,
+    "nominal_voltage_V": 3.7,
+    "charge_voltage_V": 4.2,
+    "max_continuous_discharge_A": 2.5,
+    "max_rapid_charge_A": 1.25,
+    "protected_pack": true,
+    "pack_ntc": false,
+    "external_ntc": "10 kOhm B3435, bonded to pack and routed to charger TS input; exact thermistor MPN pending validation",
+    "size_max": [
+      50.5,
+      85.5,
+      4.9
+    ],
+    "reserve": [
+      51.5,
+      86.5,
+      5.9
+    ],
+    "at": [
+      0,
+      0,
+      -3.2
+    ],
+    "connector_exit": "Y+ end, routed in right-side X channel",
+    "use": "supplier-envelope candidate only; current margin, NTC attachment, connector and supply continuity require qualification"
+  },
+  "display": {
+    "size": [
+      39,
+      31.5,
+      3
+    ],
+    "at": [
+      0,
+      24,
+      4.5
+    ],
+    "status": "mechanical envelope; LCD SKU not selected"
+  },
+  "harness_reserve": {
+    "size": [
+      6,
+      90,
+      1.5
+    ],
+    "at": [
+      30,
+      0,
+      -3.2
+    ],
+    "status": "right-side battery cable channel; connector and final cable route not frozen"
+  },
+  "explode": [
+    {
+      "id": "front-shell",
+      "label": "Front shell",
+      "names": [
+        "Front_shell",
+        "Case_seam"
+      ],
+      "delta": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "id": "display",
+      "label": "Display stack",
+      "names": [
+        "Satin_display_lip",
+        "Display_surround",
+        "Figma_display"
+      ],
+      "delta": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "id": "front-controls",
+      "label": "D-pad and front buttons",
+      "names": [
+        "Navigation_pad_seat",
+        "Directional_navigation_pad",
+        "Camera_shutter_and_Home_collar",
+        "Camera_shutter_and_Home",
+        "Terra_microphone_button_collar",
+        "Terra_microphone_button"
+      ],
+      "delta": [
+        0,
+        0,
+        30
+      ]
+    },
+    {
+      "id": "wheel",
+      "label": "Thin scroll wheel",
+      "names": [
+        "Recessed_scroll_wheel_seat",
+        "Scroll_wheel_rotor"
+      ],
+      "delta": [
+        -18,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "camera",
+      "label": "Camera housing + hinge",
+      "names": [
+        "Camera_hinge",
+        "Camera_hinge_cap"
+      ],
+      "delta": [
+        0,
+        22,
+        -18
+      ]
+    },
+    {
+      "id": "keyring",
+      "label": "Strap ring",
+      "names": [
+        "Keyring_eyelet",
+        "Keyring_inner_trim",
+        "Keyring_mount"
+      ],
+      "delta": [
+        18,
+        18,
+        0
+      ]
+    },
+    {
+      "id": "rear-details",
+      "label": "Speaker grille and USB-C details",
+      "names": [
+        "Rear_speaker_slot_1",
+        "Rear_speaker_slot_2",
+        "Rear_speaker_slot_3",
+        "Rear_speaker_slot_4",
+        "Rear_speaker_slot_5",
+        "Rear_speaker_slot_6",
+        "Rear_speaker_slot_7",
+        "Rear_speaker_slot_8",
+        "USB-C_port_surround",
+        "USB-C_recessed_opening",
+        "USB-C_connector_tongue",
+        "Bottom_grille_-1_0",
+        "Bottom_grille_-1_1",
+        "Bottom_grille_-1_2",
+        "Bottom_grille_-1_3",
+        "Bottom_grille_-1_4",
+        "Bottom_grille_-1_5",
+        "Bottom_grille_-1_6",
+        "Bottom_grille_-1_7",
+        "Bottom_grille_-1_8",
+        "Bottom_grille_1_0",
+        "Bottom_grille_1_1",
+        "Bottom_grille_1_2",
+        "Bottom_grille_1_3",
+        "Bottom_grille_1_4",
+        "Bottom_grille_1_5",
+        "Bottom_grille_1_6",
+        "Bottom_grille_1_7",
+        "Bottom_grille_1_8"
+      ],
+      "delta": [
+        0,
+        -22,
+        -12
+      ]
+    },
+    {
+      "id": "rear-shell",
+      "label": "Rear shell",
+      "names": [
+        "Rear_shell",
+        "Case_seam001"
+      ],
+      "delta": [
+        0,
+        0,
+        -20
+      ]
+    },
+    {
+      "id": "power-side-controls",
+      "label": "Side power and controls",
+      "names": [
+        "Power_key",
+        "Lower_side_control"
+      ],
+      "delta": [
+        18,
+        0,
+        0
+      ]
+    }
+  ]
+}

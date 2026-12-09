@@ -1,92 +1,234 @@
 import {THREE,OrbitControls,GLTFLoader,RoomEnvironment} from './vendor/three-runtime.js';
-const $=s=>document.querySelector(s), raw=new URL('./assets/engineering/m20/',import.meta.url).href;
-const stage=$('#stage'), surface=$('#surface'), status=$('#status');
-function fallback(message) {
+
+const $=s=>document.querySelector(s);
+const raw=new URL('./assets/engineering/m20/',import.meta.url).href;
+const stage=$('#stage'),surface=$('#surface'),status=$('#status');
+const SOURCE_BODY=[74.46,104,13.54],PACKAGE_TARGET=[74.46,104,15.75],OLD_TARGET=[62,104,15.5];
+const dimensions=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+const center=o=>new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+const fmt=v=>[v.x,v.y,v.z].map(x=>x.toFixed(2)).join(' × ')+' mm';
+const v3=a=>new THREE.Vector3(...a);
+
+function fallback(message){
   status.textContent=message;
   $('#pcb-fallback').hidden=false;
   document.querySelectorAll('.toolbar button').forEach(button=>{button.disabled=true;});
 }
-function start() {
-const scene=new THREE.Scene();let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){fallback('WebGL unavailable. Open the static KiCad drawing or download the PCB GLB.');return}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;surface.append(renderer.domElement);
-const env=new RoomEnvironment(), pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(env,.08).texture;env.dispose();pmrem.dispose();
-scene.add(new THREE.HemisphereLight(0xffffff,0x6e736f,1.2));
-const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(60,110,140);scene.add(light);
-const camera=new THREE.PerspectiveCamera(40,1,.1,1500);camera.position.set(135,85,230);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=22;controls.maxDistance=650;
-const loader=new GLTFLoader();
-const dimensions=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
-const center=o=>new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-const fmt=v=>[v.x,v.y,v.z].map(x=>x.toFixed(2)).join(' × ')+' mm';
-const exterior=new THREE.Group(),board=new THREE.Group(),res=new THREE.Group();scene.add(exterior,board,res);let extLoaded=false,boardLoaded=false,meta=null,mode='assembly',fit=null;
-const fitParts=new THREE.Group(); scene.add(fitParts); fitParts.visible=false;
-const shellMats=[];
-const wire=(w,h,d,col)=>new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.65,depthTest:false}));
-const envelope=wire(62,104,15.5,0xe17f35);scene.add(envelope);
-const battery=wire(43,38,5,0x377b9b);battery.position.set(0,-6,-3.5);res.add(battery);
-const lcd=wire(39,31.5,3,0x377b9b);lcd.position.set(0,24,4);res.add(lcd);res.visible=false;
-function addFitPart(item,size,color) {
- const part = new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({
-   color,transparent:true,opacity:.56,roughness:.58,depthWrite:false
- }));
- part.position.set(...item.at);
- fitParts.add(part);
-}
-const extGoal=new THREE.Vector3(),pcbGoal=new THREE.Vector3(0,-11,-1.5);
-function recenter(g){g.updateMatrixWorld(true);const c=center(g);for(const ch of g.children)ch.position.sub(c);g.updateMatrixWorld(true)}
-function setMode(next){if(next==='fit'&&!fit)return;mode=next;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-exterior.visible=mode!=='pcb'&&mode!=='fit'&&extLoaded;
-fitParts.visible=mode==='fit';
-if(mode==='fit')res.visible=false;
-$('#fit-summary').hidden=mode!=='fit';
-board.visible=mode!=='exterior'&&boardLoaded;
-const ghost=mode==='assembly';for(const {mat,opacity,transparent,depthWrite} of shellMats){mat.transparent=ghost||transparent;mat.opacity=ghost?.15:opacity;mat.depthWrite=ghost?false:depthWrite;mat.needsUpdate=true}
-extGoal.set(mode==='explode'?-37:0,0,mode==='explode'?29:0);pcbGoal.set(mode==='explode'?37:0,mode==='pcb'?0:-11,mode==='explode'?-24:-1.5);
-if(mode==='fit')pcbGoal.set(...fit.pcb.at);
-if(mode==='pcb'){controls.target.set(0,0,0);camera.position.set(62,47,105)}else{controls.target.set(0,0,0);camera.position.set(135,85,230)}controls.update();}
-function orientBoard(obj){const sz=dimensions(obj);const a=[sz.x,sz.y,sz.z].map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
-// glTF uses metres. KiCad exports the PCB in that standard unit.
-const unit=1000;
-const axes=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
-const x=axes[a[1].i],y=axes[a[0].i],z=x.clone().cross(y);const matrix=new THREE.Matrix4().makeBasis(x,y,z).invert();obj.applyMatrix4(matrix);obj.scale.multiplyScalar(unit);
-// The KiCad component side faces the negative model normal after axis mapping.
-obj.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI);
-// KiCad export origin is already at the board centre in XY. Its
-// laminate starts at physical Z=0 and is 1.51 mm thick.
-obj.position.z-=.755;
-obj.updateMatrixWorld(true);board.add(obj);return dimensions(board)}
-async function fetchJSON(path){const r=await fetch(raw+path);if(!r.ok)throw Error('Generated assets not published');return r.json()}
-function inventory(filter=''){const q=filter.toLowerCase();$('#inventory').replaceChildren();for(const p of meta?.footprints||[]){if(![p.ref,p.value,p.footprint].join(' ').toLowerCase().includes(q))continue;const row=document.createElement('div');row.className='item';const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('small'),d=document.createElement('span');a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row)}}
-$('#search').addEventListener('input',e=>inventory(e.target.value));
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{let r=mode==='pcb'?130:240;const v={angle:[.65,.4,1],front:[0,0,1],back:[0,0,-1],side:[1,0,.01]}[b.dataset.view];camera.position.copy(new THREE.Vector3(...v).normalize().multiplyScalar(r));controls.target.set(0,0,0);controls.update()});
-$('#frame').onclick=()=>{$('#frame').setAttribute('aria-pressed',String(envelope.visible=!envelope.visible))};
-$('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(res.visible=!res.visible))};
-const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
-renderer.setAnimationLoop(()=>{exterior.position.lerp(extGoal,.12);board.position.lerp(pcbGoal,.12);controls.update();renderer.render(scene,camera)});
-const fitReady=Promise.all([
- fetchJSON('../m21/assembly.json'),fetchJSON('../m21/clearance.json')
-]).then(([definition,clearances])=>{
- fit=definition;
- addFitPart(fit.battery,fit.battery.size_max,0x798398);
- addFitPart(fit.display,fit.display.size,0x546e8d);
- addFitPart(fit.harness_reserve,fit.harness_reserve.size,0xbd8431);
- const bounds=wire(...fit.battery.reserve,0x934c16);
- bounds.position.set(...fit.battery.at);
- fitParts.add(bounds);
- const gap=clearances.separation_mm.pcb_to_battery_reserve;
- $('#fit-summary').textContent=`LP503035 max-pack envelope · 1.51 mm substrate · ${gap.toFixed(2)} mm battery reserve to PCB. Bench headers, camera and exact harness still require review.`;
- $('[data-mode=fit]').disabled=false;
-});
-const jobs=[fitReady,loader.loadAsync('./assets/models/atlas.glb').then(g=>{const model=g.scene;exterior.add(model);const s=dimensions(exterior);model.scale.multiplyScalar(104/s.y);model.updateMatrixWorld(true);recenter(exterior);$('#ext-size').textContent=fmt(dimensions(exterior));model.traverse(n=>{if(!n.isMesh||!n.material)return;n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();for(const m of Array.isArray(n.material)?n.material:[n.material])shellMats.push({mat:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})});extLoaded=true}),fetchJSON('placement.json').then(async m=>{meta=m;const model=(await loader.loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);$('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';$('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';inventory();boardLoaded=true})];
-Promise.allSettled(jobs).then(results=>{setMode('assembly');status.textContent=boardLoaded?`Actual KiCad placement · ${meta.routed_tracks||0} local routes · draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';if(boardLoaded)document.querySelector('#pcb-fallback').hidden=true;else document.querySelector('#pcb-fallback').hidden=false;if(results.some(x=>x.status==='rejected'))console.warn(results)});
 
-renderer.domElement.addEventListener('webglcontextlost',event=>{
-  event.preventDefault();
-  renderer.setAnimationLoop(null);
-  surface.hidden=true;
-  fallback('3D rendering paused. Use the static KiCad drawing or reload to try again.');
-});
+function start(){
+  const scene=new THREE.Scene();let renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}
+  catch(e){fallback('WebGL unavailable. Open the static KiCad drawing or download the PCB GLB.');return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  surface.append(renderer.domElement);
+  const env=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(env,.08).texture;env.dispose();pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6e736f,1.2));
+  const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(60,110,140);scene.add(light);
+  const camera=new THREE.PerspectiveCamera(40,1,.1,1500);camera.position.set(155,96,250);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;controls.minDistance=24;controls.maxDistance=700;
+
+  const exterior=new THREE.Group(),board=new THREE.Group(),fitParts=new THREE.Group();
+  scene.add(exterior,board,fitParts);
+  const bodyFrame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...SOURCE_BODY)),new THREE.LineBasicMaterial({color:0x5c665f,transparent:true,opacity:.5}));
+  const packageFrame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...PACKAGE_TARGET)),new THREE.LineBasicMaterial({color:0xd8793a,transparent:true,opacity:.38}));
+  const legacyFrame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...OLD_TARGET)),new THREE.LineBasicMaterial({color:0xd8793a,transparent:true,opacity:.6}));
+  scene.add(bodyFrame,packageFrame,legacyFrame);packageFrame.visible=false;legacyFrame.visible=false;
+
+  const pcbBase=new THREE.Vector3(0,-15,.9);
+  let metadata=null,fit=null,extLoaded=false,boardLoaded=false,mode='assembly';
+  let explosion=0,playing=false,direction=1,scaleFactor=1;
+  const explodeRecords=[],fitRecords=[],movementRows=[];
+  const materials=[];
+
+  function fitBox(name,size,at,color,opacity=.5){
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color,transparent:true,opacity,roughness:.52,depthWrite:false}));
+    mesh.name=name;mesh.position.copy(v3(at));fitParts.add(mesh);return mesh;
+  }
+  const innerShell=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(72.06,101.6,13.35)),new THREE.LineBasicMaterial({color:0x959c97,transparent:true,opacity:.3}));
+  fitParts.add(innerShell);
+
+  function rebuildExplodeList(){
+    const list=$('#explode-list');list.replaceChildren();
+    for(const d of movementRows){
+      const row=document.createElement('button');row.className='explode-row';
+      const delta=d.delta.map((x,i)=>`${x>0?'+':''}${x}${['X','Y','Z'][i]}`).filter(x=>!x.startsWith('0'));
+      row.textContent=`${d.label}  ·  ${d.count} part${d.count===1?'':'s'}  ·  ${delta.join(' / ')}`;
+      row.onclick=()=>{
+        const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
+        if(part){controls.target.copy(center(part));controls.update()}
+        $('#explode-focus').textContent=`${d.label}: assembled position → ${delta.join(' / ')} mm from assembly datum. ${d.count} source component${d.count===1?'':'s'} move together.`;
+      };
+      list.append(row);
+    }
+  }
+
+  function registerExplode(model,definitions){
+    for(const def of definitions){
+      const objects=[];
+      for(const name of def.names){
+        const obj=model.getObjectByName(name);
+        if(!obj)continue;
+        objects.push({obj,home:obj.position.clone()});
+      }
+      if(objects.length){
+        explodeRecords.push({id:def.id,label:def.label,delta:v3(def.delta).divideScalar(scaleFactor),objects});
+        movementRows.push({id:def.id,label:def.label,delta:def.delta,count:objects.length});
+      }
+    }
+    rebuildExplodeList();
+  }
+
+  function setExplode(value){
+    explosion=Math.max(0,Math.min(1,value));
+    $('#explode-slider').value=String(Math.round(explosion*100));
+    $('#explode-value').textContent=`${Math.round(explosion*100)}%`;
+    if(explosion>0){mode='explode';setMode('explode',false)}
+    else if(mode==='explode'){setMode('assembly',false)}
+    $('#explode-focus').textContent=explosion===0?'Assembly aligned · move the slider to separate the same parts.':`Explode ${Math.round(explosion*100)}% · shell, screen, controls, wheel, camera, PCB, battery and harness move from their assembled positions.`;
+  }
+
+  function setMode(next,resetCamera=true){
+    mode=next;
+    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    const exteriorMode=['assembly','explode','exterior'].includes(mode);
+    exterior.visible=exteriorMode&&extLoaded;
+    board.visible=mode!=='exterior'&&boardLoaded;
+    fitParts.visible=mode==='fit'||mode==='explode';
+    bodyFrame.visible=mode!=='pcb'&&mode!=='exterior'&&$('#frame').getAttribute('aria-pressed')==='true';
+    legacyFrame.visible=bodyFrame.visible&&$('#legacy').getAttribute('aria-pressed')==='true';
+    packageFrame.visible=bodyFrame.visible&&$('#package').getAttribute('aria-pressed')==='true';
+    $('#fit-summary').hidden=mode!=='fit';
+    $('#explode-panel').hidden=mode!=='explode';
+    const showFit=mode==='fit';
+    fitParts.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=showFit?.62:.48}});
+    if(mode==='pcb'){board.position.set(0,0,0)}
+    else if(fit){board.position.copy(v3(fit.pcb.at))}
+    else board.position.copy(pcbBase);
+    if(resetCamera){
+      controls.target.set(0,0,0);
+      camera.position.set(mode==='pcb'?70:155,mode==='pcb'?52:96,mode==='pcb'?120:250);
+      controls.update();
+    }
+  }
+
+  function setExplodeProgress(f){
+    explosion=f;
+    for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,f);
+    for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,f);
+    board.position.copy(pcbBase).addScaledVector(new THREE.Vector3(32,0,-8),f);
+  }
+
+  async function fetchJSON(path){const r=await fetch(raw+path);if(!r.ok)throw Error('Generated board assets are not published');return r.json()}
+  function inventory(filter=''){
+    const q=filter.toLowerCase();$('#inventory').replaceChildren();
+    for(const p of metadata?.footprints||[]){
+      if(![p.ref,p.value,p.footprint].join(' ').toLowerCase().includes(q))continue;
+      const row=document.createElement('div');row.className='item';
+      const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('small'),d=document.createElement('span');
+      a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row);
+    }
+  }
+
+  $('#search').addEventListener('input',e=>inventory(e.target.value));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+    const r=mode==='pcb'?130:260;const d={angle:[.65,.4,1],front:[0,0,1],back:[0,0,-1],side:[1,0,.01]}[b.dataset.view];
+    camera.position.copy(v3(d).normalize().multiplyScalar(r));controls.target.set(0,0,0);controls.update();
+  });
+  $('#frame').onclick=()=>{
+    const on=$('#frame').getAttribute('aria-pressed')!=='true';$('#frame').setAttribute('aria-pressed',String(on));
+    bodyFrame.visible=on&&mode!=='pcb'&&mode!=='exterior';legacyFrame.visible=on&&$('#legacy').getAttribute('aria-pressed')==='true';
+    packageFrame.visible=on&&$('#package').getAttribute('aria-pressed')==='true';
+  };
+  $('#legacy').onclick=()=>{
+    const on=$('#legacy').getAttribute('aria-pressed')!=='true';$('#legacy').setAttribute('aria-pressed',String(on));legacyFrame.visible=on&&bodyFrame.visible;
+  };
+  $('#package').onclick=()=>{
+    const on=$('#package').getAttribute('aria-pressed')!=='true';$('#package').setAttribute('aria-pressed',String(on));packageFrame.visible=on&&bodyFrame.visible;
+  };
+  $('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(fitParts.visible=!fitParts.visible))};
+  $('#explode-slider').addEventListener('input',e=>{playing=false;setExplodeProgress(Number(e.target.value)/100);setExplodeProgressText()});
+  function setExplodeProgressText(){const n=Math.round(explosion*100);$('#explode-value').textContent=`${n}%`;$('#explode-focus').textContent=n===0?'Assembly aligned · move the slider to separate the same parts.':`Exploded ${n}% · every part animates from its assembled position.`}
+  $('#explode-play').onclick=()=>{playing=!playing;direction=1;$('#explode-play').textContent=playing?'Pause':'Play'};
+  $('#explode-reverse').onclick=()=>{playing=!playing;direction=-1;$('#explode-play').textContent=playing?'Pause':'Play'};
+  $('#explode-reset').onclick=()=>{playing=false;$('#explode-play').textContent='Play';setExplodeProgress(0);setExplodeProgressText()};
+
+  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
+  new ResizeObserver(resize).observe(stage);resize();
+  let prior=performance.now();
+  renderer.setAnimationLoop(now=>{
+    const dt=Math.min((now-prior)/1000,.05);prior=now;
+    if(playing){
+      explosion+=direction*dt*.28;
+      if(explosion>=1||explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
+      setExplodeProgress(explosion);$('#explode-slider').value=String(Math.round(explosion*100));setExplodeProgressText();
+    }
+    controls.update();renderer.render(scene,camera);
+  });
+
+  const modelJob=new GLTFLoader().loadAsync('./assets/models/atlas.glb').then(g=>{
+    const model=g.scene;exterior.add(model);
+    const caseNode=model.getObjectByName('Mid-frame')||model.getObjectByName('Front shell');
+    const caseDims=dimensions(caseNode);scaleFactor=104/caseDims.y;model.scale.setScalar(scaleFactor);model.updateMatrixWorld(true);
+    const datum=center(caseNode);model.position.sub(datum);model.updateMatrixWorld(true);
+    model.traverse(n=>{if(!n.isMesh||!n.material)return;n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();for(const m of Array.isArray(n.material)?n.material:[n.material])materials.push({mat:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})});
+    extLoaded=true;
+    if(fit?.explode)registerExplode(model,fit.explode);
+    $('#ext-size').textContent=fmt(dimensions(model));
+    $('#source-size').textContent=fmt(dimensions(caseNode));
+  });
+
+  const fitJob=Promise.all([fetchJSON('../m22/assembly.json'),fetchJSON('../m22/clearance.json')]).then(([definition,clearances])=>{
+    fit=definition;
+    const battery=fitBox('LP475085 max supplier envelope',fit.battery.size_max,fit.battery.at,0x7a8589,.70);
+    const reserve=fitBox('Battery movement and tolerance reserve',fit.battery.reserve,fit.battery.at,0x7b8b96,.18);
+    const lcd=fitBox('LCD mechanical envelope',fit.display.size,fit.display.at,0x283d55,.62);
+    const cable=fitBox('Battery lead channel',fit.harness_reserve.size,fit.harness_reserve.at,0xc27b32,.35);
+    const addFitMotion=(id,label,obj,delta)=>{
+      fitRecords.push({id,obj,home:obj.position.clone(),delta:new THREE.Vector3(...delta)});
+      movementRows.push({id,label,delta,count:1});rebuildExplodeList();
+    };
+    addFitMotion('battery','Battery pack + tolerance reserve',battery,[-24,0,-2]);
+    addFitMotion('battery-reserve','Battery keep-out',reserve,[-24,0,-2]);
+    addFitMotion('display-envelope','Display envelope',lcd,[0,0,22]);
+    addFitMotion('battery-lead','Battery lead channel',cable,[30,0,-5]);
+    const measured=clearances.rigid_clearance_mm;
+    $('#fit-summary').textContent=`LP475085 protected pack candidate · max 50.5 × 85.5 × 4.9 mm · 2.5 A continuous. Substrate clearance ${measured.battery_reserve_to_pcb_substrate.toFixed(3)} mm; side cable channel ${measured.battery_reserve_to_cable_channel.toFixed(2)} mm. External cell NTC and pack connector still need qualification.`;
+    $('[data-mode=fit]').disabled=false;
+    if(extLoaded)registerExplode(exterior.children[0],fit.explode);
+    board.position.copy(v3(fit.pcb.at));
+    return fit;
+  });
+
+  const boardJob=fetchJSON('placement.json').then(async m=>{
+    metadata=m;const model=(await new GLTFLoader().loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);
+    $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
+    $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
+    inventory();boardLoaded=true;
+    movementRows.push({id:'main-pcb',label:'Main PCB · KiCad M20',delta:[32,0,-8],count:1});rebuildExplodeList();
+  });
+
+  function orientBoard(obj){
+    const sz=dimensions(obj);const a=[sz.x,sz.y,sz.z].map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+    const axes=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
+    const x=axes[a[1].i],y=axes[a[0].i],z=x.clone().cross(y);
+    obj.applyMatrix4(new THREE.Matrix4().makeBasis(x,y,z).invert());obj.scale.multiplyScalar(1000);
+    obj.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI);obj.position.z-=.755;obj.updateMatrixWorld(true);board.add(obj);return dimensions(board);
+  }
+
+  Promise.allSettled([fitJob,boardJob,modelJob]).then(results=>{
+    setMode('assembly');
+    status.textContent=boardLoaded?`Actual KiCad placement · ${metadata.routed_tracks||0} local tracks + filled GND zone · draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
+    if(boardLoaded)$('#pcb-fallback').hidden=true;else $('#pcb-fallback').hidden=false;
+    const failed=results.filter(r=>r.status==='rejected');if(failed.length)console.warn(failed);
+  });
+
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();renderer.setAnimationLoop(null);surface.hidden=true;fallback('3D rendering paused. Use the static KiCad drawing or reload to try again.');
+  });
 }
 start();

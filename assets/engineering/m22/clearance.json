@@ -1,0 +1,56 @@
+{
+  "units": "mm",
+  "revision": "M22 source-proportioned packaging candidate",
+  "outer_body": [
+    74.46,
+    104,
+    15.75
+  ],
+  "inner_envelope": [
+    72.06,
+    101.6,
+    13.35
+  ],
+  "pcb_step_import_bounds": [
+    52.0,
+    64.0,
+    1.51
+  ],
+  "rigid_clearance_mm": {
+    "battery_reserve_to_pcb_substrate": 0.395,
+    "battery_reserve_to_display": 3.25,
+    "battery_reserve_to_cable_channel": 1.25,
+    "pcb_substrate_to_cable_channel": 2.781
+  },
+  "rigid_overlap_pairs": [],
+  "status": "Rigid-envelope check only. Does not validate populated component heights, swelling, flex fatigue, heat, fasteners or assembly tolerance.",
+  "battery": {
+    "part": "Cellevia LP475085",
+    "drawing": "FD_5172_31 Rev 3",
+    "capacity_mAh_min": 2500,
+    "nominal_voltage_V": 3.7,
+    "charge_voltage_V": 4.2,
+    "max_continuous_discharge_A": 2.5,
+    "max_rapid_charge_A": 1.25,
+    "protected_pack": true,
+    "pack_ntc": false,
+    "external_ntc": "10 kOhm B3435, bonded to pack and routed to charger TS input; exact thermistor MPN pending validation",
+    "size_max": [
+      50.5,
+      85.5,
+      4.9
+    ],
+    "reserve": [
+      51.5,
+      86.5,
+      5.9
+    ],
+    "at": [
+      0,
+      0,
+      -3.2
+    ],
+    "connector_exit": "Y+ end, routed in right-side X channel",
+    "use": "supplier-envelope candidate only; current margin, NTC attachment, connector and supply continuity require qualification"
+  }
+}

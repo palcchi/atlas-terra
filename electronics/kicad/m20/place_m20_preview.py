@@ -10,6 +10,11 @@ HERE=Path(__file__).resolve().parent
 spec=json.loads((HERE/"integrated_power.json").read_text())
 b=pcb.BOARD()
 b.SetCopperLayerCount(4)
+# The ESP32-P4 package rows are 0.35 mm pitch. A 0.20 mm default clearance
+# cannot represent their land pattern (the existing 0.20 mm lands leave
+# 0.15 mm copper between pads). Use a 0.10 mm design clearance, within the
+# published 0.09 mm multilayer 1 oz capability of the selected fab reference.
+design=b.GetDesignSettings()
 def vec(x,y): return pcb.VECTOR2I(pcb.FromMM(x),pcb.FromMM(y))
 def xy(p): return (pcb.ToMM(p.x),pcb.ToMM(p.y))
 outline=(100,85,152,149)
@@ -123,9 +128,37 @@ bypass.SetLayer(pcb.F_Cu)
 bypass.SetWidth(pcb.FromMM(.20))
 bypass.SetNet(nets["REG_VAUX"])
 b.Add(bypass)
+# Route the TPS63070's selected REG_VIN_TEST input bypasses to its actual VIN
+# pins. C42 joins C43 on their shared rail. Keep the traces local and short;
+# GND returns and the wider switching/input power path still need a reviewed
+# placement and stack-up, so this is not represented as full routing.
+def route(a,z,width=.25,layer=pcb.F_Cu,net="REG_VIN_TEST"):
+    t=pcb.PCB_TRACK(b);t.SetStart(a.GetPosition());t.SetEnd(z.GetPosition())
+    t.SetLayer(layer);t.SetWidth(pcb.FromMM(width));t.SetNet(nets[net]);b.Add(t)
+c41,c42,c43=(fps[r] for r in ("C41","C42","C43"))
+route(c42.FindPadByNumber("1"),c43.FindPadByNumber("1"))
+route(c43.FindPadByNumber("1"),u6.FindPadByNumber("13"))
+route(c41.FindPadByNumber("1"),u6.FindPadByNumber("12"))
+# Single continuous GND pour on F.Cu with a conservative 0.10 mm copper
+# clearance. The dedicated preview project uses the published 1 oz
+# multilayer capability of the reference fabricator; it is a native net zone,
+# and KiCad DRC checks the filled result. Inner-layer ground/return geometry
+# remains open until a controlled stack-up and high-speed routes are placed.
+ground=pcb.ZONE(b)
+ground.SetLayer(pcb.F_Cu)
+ground.SetNet(nets["GND"])
+ground.SetLocalClearance(pcb.FromMM(.10))
+ground.SetThermalReliefGap(pcb.FromMM(.15))
+ground.SetThermalReliefSpokeWidth(pcb.FromMM(.20))
+ground.SetMinThickness(pcb.FromMM(.15))
+outline=ground.Outline();outline.NewOutline()
+for x,y in [(100.5,85.5),(151.5,85.5),(151.5,148.5),(100.5,148.5)]:
+    outline.Append(pcb.FromMM(x),pcb.FromMM(y))
+b.Add(ground)
+pcb.ZONE_FILLER(b).Fill(b.Zones())
 pcb.SaveBoard(sys.argv[1],b)
 report={"revision":"M20-3D-PACKAGING-0","fabrication_allowed":False,"board_outline_mm":[52,64],"missing_footprints":missing_footprints,"copper_layers":4,
-"routed_tracks":1,"component_count":len(fps),"footprints":[{"ref":ref,"footprint":part_by_ref[ref]["footprint"],"value":part_by_ref[ref]["mpn_or_value"],"dnp":bool(part_by_ref[ref]["dnp"]),"model_paths":[str(m.m_Filename) for m in fp.Models()],"x_mm":round(xy(fp.GetPosition())[0]-100,3),"y_mm":round(xy(fp.GetPosition())[1]-85,3),"rotation_deg":fp.GetOrientationDegrees(),"courtyard_mm":[round(v-(100 if i%2==0 else 85),3) for i,v in enumerate(rects[ref])]} for ref,fp in fps.items()],
-"warnings":["Only the VAUX bypass link is routed; board integration and copper planes remain open","Integrated draft: bench headers retained","No housing/connector/mechanical collision proof","High-speed and power placement unreviewed","No verified 3D model completeness"]}
+"routed_tracks":4,"copper_zones":[{"net":"GND","layer":"F.Cu","type":"filled copper pour","clearance_mm":0.10}],"local_routes":["C48 pad 1 to U6 pin 3 REG_VAUX","C42 pad 1 to C43 pad 1 REG_VIN_TEST","C43 pad 1 to U6 pin 13 REG_VIN_TEST","C41 pad 1 to U6 pin 12 REG_VIN_TEST"],"component_count":len(fps),"footprints":[{"ref":ref,"footprint":part_by_ref[ref]["footprint"],"value":part_by_ref[ref]["mpn_or_value"],"dnp":bool(part_by_ref[ref]["dnp"]),"model_paths":[str(m.m_Filename) for m in fp.Models()],"x_mm":round(xy(fp.GetPosition())[0]-100,3),"y_mm":round(xy(fp.GetPosition())[1]-85,3),"rotation_deg":fp.GetOrientationDegrees(),"courtyard_mm":[round(v-(100 if i%2==0 else 85),3) for i,v in enumerate(rects[ref])]} for ref,fp in fps.items()],
+"warnings":["Four local regulator routes and one filled F.Cu GND zone are present; the GND return stack-up and complete power/signal routing remain open","0.10 mm clearance is an engineering rule matched to the published 1 oz multilayer capability in the reference-fab profile; confirm with the selected fabricator","Integrated draft: bench headers retained","No populated-component/housing/connector collision proof","High-speed and remaining power routing unreviewed","No verified 3D model completeness"]}
 Path(sys.argv[2]).write_text(json.dumps(report,indent=2)+"\n")
-print("M20_PACKAGING_ONLY: "+str(len(fps))+" actual footprints, 4 copper layers, only VAUX bypass routed")
+print("M20_PACKAGING_ONLY: "+str(len(fps))+" actual footprints, 4 copper layers, 4 local tracks plus validated GND zone")
