@@ -169,6 +169,20 @@ def outputs(step, web):
             for name, solid, color in group:
                 rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
                 assembly.add(solid, name=name, color=cq.Color(*rgb))
+        # Vendor-size reference bodies make the stack inspectable in the STEP viewer.
+        for key, label, color in (
+            ("lcd", "LCD_4D_systems_reference", (.16,.30,.35)),
+            ("battery", "Adafruit_1578_body_reference", (.64,.65,.64)),
+            ("compute", "CM4_mated_stack_reference", (.20,.42,.30)),
+            ("camera", "Arducam_B0390_reference", (.19,.47,.28)),
+        ):
+            item=PARTS[key]
+            w,h,d=item["size"]
+            x,y,z=item.get("at",item.get("local"))
+            if key=="camera":
+                x,y,z=(a+b for a,b in zip((x,y,z),item["pivot"]))
+            solid=slab(w,h,z-d/2,z+d/2,0,x,y)
+            assembly.add(solid,name=label,color=cq.Color(*color))
         assembly.export(str(step))
     if web:
         web.mkdir(parents=True, exist_ok=True)
