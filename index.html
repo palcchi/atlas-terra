@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./atlas.css">
   <script type="module" src="./viewer.js"></script>
+  <script type="module" src="./engineering.js"></script>
 </head>
 <body class="case-atlas">
   <header class="masthead masthead-page">
@@ -120,12 +121,12 @@
     <section class="case-chapter" aria-labelledby="atlas-features">
       <div class="case-chapter-header">
         <h2 id="atlas-features">Hardware decisions</h2>
-        <p>R4 fits an Arducam B0390, a 2.4-inch 4D Systems display and an Adafruit 500 mAh pouch. Check hinge shows the nominal clearance from 0° to 180°. Use Exploded view to inspect the parts by themselves.</p>
+        <p>The rounded camera blade, pearl shell and orange controls return to the original Atlas profile. Inspect the custom LCD stack, split enclosure and logic board, or trace a circuit from input to output.</p>
       </div>
       <dl class="case-feature-list">
         <div><dt>Second life for local media</dt><dd>Keep MP3, MP4, a small library and one wheel-led game at the centre. Local playback also gives the device a reason to work without a connection.</dd></div>
         <div><dt>One lens, two directions</dt><dd>The 180° hinge gives the rear camera a front-facing position. A moving flex cable and exposed hinge make this the highest mechanical risk. A fixed rear lens is the fallback.</dd></div>
-        <div><dt>Modular electronics</dt><dd>Use a compute module for a bench prototype. A custom carrier can organise the physical controls, display, camera, power and audio once the parts are selected.</dd></div>
+        <div><dt>Modular electronics</dt><dd>One media logic PCB carries the processor, memory and eMMC. The wheel, front keys, camera, LCD and USB-C daughterboard connect through dedicated flexes or harnesses.</dd></div>
         <div><dt>Wi-Fi before LTE</dt><dd>Prototype the connected library over Wi-Fi. Optional cellular media adds modem volume, power demands and antenna clearance. Defer the SIM tray until standalone streaming has a clear use case.</dd></div>
       </dl>
       <ul class="build-sequence" aria-label="Proposed assembly sequence">
@@ -135,11 +136,22 @@
       </ul>
       <div class="hardware-links">
         <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/MECHANICAL.md">Mechanical CAD and build sequence <span class="arrow" aria-hidden="true"></span></a>
-        <a class="project-link" href="./hardware/atlas-r4-carrier-placement.kicad_pcb" download>CM4 carrier placement <span class="arrow" aria-hidden="true"></span></a>
+        <a class="project-link" href="./hardware/atlas-custom-logic-placement.kicad_pcb" download>Custom logic placement <span class="arrow" aria-hidden="true"></span></a>
         <a class="project-link" href="./hardware/atlas-r4-keys.kicad_pcb" download>Routed key PCB <span class="arrow" aria-hidden="true"></span></a>
-        <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/R4.md">R4 parts and fit report <span class="arrow" aria-hidden="true"></span></a>
+        <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/DESIGN-STUDY.md">Research and design decisions <span class="arrow" aria-hidden="true"></span></a>
         <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/ENGINEERING.md">Read the mechanical and electrical study <span class="arrow" aria-hidden="true"></span></a>
       </div>
+    </section>
+    <section id="signal-paths" class="case-chapter" aria-labelledby="signal-heading">
+      <div class="case-chapter-header"><h2 id="signal-heading">Inside Atlas</h2><p>Follow each route from its source to the part it powers or controls.</p></div>
+      <div class="signal-tabs" role="group" aria-label="Subsystem routes">
+        <button class="control" data-circuit="power" type="button">Power</button>
+        <button class="control" data-circuit="display" type="button">Display</button>
+        <button class="control" data-circuit="camera" type="button">Camera</button>
+        <button class="control" data-circuit="audio" type="button">Audio / Terra</button>
+        <button class="control" data-circuit="controls" type="button">Controls</button>
+      </div>
+      <article id="signal-view" class="signal-view" aria-live="polite"></article>
     </section>
     <section class="case-chapter" aria-labelledby="atlas-limits">
       <div class="case-chapter-header"><h2 id="atlas-limits">What fits the concept</h2></div>
@@ -147,7 +159,7 @@
         <div><dt>Short voice commands</dt><dd>Terra listens on demand for a small English or Indonesian command list. The web demo also accepts typed commands. A physical unit needs an on-device model validated in noise.</dd></div>
         <div><dt>Siri-scale assistance</dt><dd>Open-ended conversation, an always-listening wake word, and playing any song by title are outside this prototype. Start with play, pause and opening Music.</dd></div>
         <div><dt>Camera and streaming</dt><dd>The portfolio flip demonstrates two lens positions. Compact optics, flex life, and lens clearance need a physical validation. Protected streaming services need separate integrations. LTE needs its own radio, antenna and power budget.</dd></div>
-        <div><dt>Parts and fit</dt><dd>The key PCB is routed. The CM4 carrier remains a placement study. Battery-only operation, dynamic flex life and full electrical validation are open.</dd></div>
+        <div><dt>Parts and fit</dt><dd>The key PCB is routed. The custom logic board is a layout study. Battery runtime, dynamic flex life and full electrical validation remain open.</dd></div>
       </dl>
     </section>
     <section class="case-chapter" aria-labelledby="atlas-reference">

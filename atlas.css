@@ -268,3 +268,60 @@
 #hinge-summary { flex-basis: 100%; color: var(--muted); margin: 0; }
 #assembly-settings label { min-width: 0; }
 #assembly-settings #assembly-part { max-width: min(56vw, 330px); }
+
+.signal-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+.signal-view {
+  border: 1px solid #dfd8cc;
+  border-radius: 10px;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #faf8f2;
+}
+.signal-view h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); }
+.signal-view p { max-width: 80ch; }
+.signal-chain {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+  margin-block: 1.4rem;
+}
+.signal-chain li {
+  position: relative;
+  display: grid;
+  min-height: 3.5rem;
+  align-items: center;
+  border: 1px solid #dcd5c7;
+  border-top: 3px solid var(--signal-color);
+  border-radius: 5px;
+  padding: .6rem .65rem;
+  background: #fffdf9;
+  font-size: .86rem;
+  line-height: 1.3;
+}
+.signal-chain li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -.75rem;
+  width: .75rem;
+  height: 1px;
+  background: var(--signal-color);
+}
+.signal-check { color: var(--muted); font-size: .89rem; }
+@media (max-width: 660px) {
+  .signal-chain { grid-template-columns: 1fr; gap: .5rem; }
+  .signal-chain li { min-height: 2.5rem; }
+  .signal-chain li:not(:last-child)::after { top: auto; bottom: -.5rem; left: 1.1rem; height: .5rem; width: 1px; }
+}
+#device-screen.sim-menu-active { background: #e0ded7; color: #353638; }
+.sim-launcher { display: grid; align-content: center; width: 100%; gap: .45rem; }
+.sim-launcher-status { display: flex; justify-content: space-between; padding: 0 .45rem; font-size: .68rem; font-weight: 700; }
+#device-screen.sim-menu-active .sim-list button {
+  border-radius: 999px;
+  border-color: transparent;
+  background: #353638;
+  color: #f8f5ed;
+  min-height: 31px;
+}
+#device-screen.sim-menu-active .sim-list button:is(.current,:hover) { background: #ff7543; color: #222; }

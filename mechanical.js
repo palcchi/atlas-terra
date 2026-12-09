@@ -8,7 +8,8 @@ export const mechanicalParts = [
   { id:'inserts', name:'Four brass closure inserts', spread:45, detail:'Simplified M2-class insert bodies slide into the front towers from the inside. Select a supplier insert and its recommended bore size before prototyping.' },
   { id:'gasket', name:'Perimeter seam gasket', spread:20, detail:'Recessed gasket sections run in the split-line groove. The wheel, power key and USB-C interrupt the gasket. Local sealing and compression must be specified before any ingress claim.' },
   { id:'board_screws', name:'Four carrier fasteners', spread:18, detail:'Screw axes match the carrier’s four 2.2 mm holes. The CAD shows the head, drive recess and nominal shank without thread geometry.' },
-  { id:'camera_pod', name:'R4 camera pod shell', spread:-54, detail:'Hollow 32 × 33 × 11.9 mm pod for the Arducam B0390. The opening aligns with the lens. The optical window and hinge cable need prototype validation.' },
+  { id:'lcd_bridge', name:'Display backing bridge', spread:30, detail:'0.5 mm bridge below the LCD keeps bending loads off the panel. A right-side relief keeps the flex accessible.' },
+  { id:'camera_pod', name:'Rounded camera blade', spread:-57, detail:'The original rounded silhouette contains a compact custom CSI head. A separate window, side clevises and flex exit preserve the camera service path.' },
   { id:'rear', name:'Rear tray with standoffs', spread:-49, detail:'Hollow shell with four PCB standoffs, battery guide ribs, recessed screw seats, a real speaker grille and separate openings for the USB-C, wheel and camera flex.' },
   { id:'closure', name:'Four closure screws', spread:-68, detail:'Recessed heads enter through the rear tray and engage the brass inserts in the front. Length and engagement are illustrative until the insert and tolerance stack are selected.' },
 ];

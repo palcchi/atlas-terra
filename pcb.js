@@ -1,21 +1,24 @@
-import { atlasParts } from './r4-parts.js';
+import { atlasParts } from './r5-parts.js';
 
 // Placement coordinates in mm from the carrier centre. +Y points toward the lens hinge.
 export const carrier = {
   size: [52, 62, 1.2],
   at: [1, 12, atlasParts.carrierZ],
-  holes: [[-23, -28], [-23, 28], [23, 28], [23, -28]],
+  holes: [[-23, -25], [-23, 28], [23, 28], [23, -25]],
   places: [
-    { ref: 'U1', label: 'LCD logic and backlight stage', x: 4, y: 7, w: 12, h: 13, depth: 1.4, color: 0x24332e },
-    { ref: 'J1', label: 'LCD FPC 40-pin reserve', x: 21, y: 10, w: 4, h: 23, depth: 1.2, color: 0xccad77 },
-    { ref: 'J2', label: 'CSI camera FPC', x: -16, y: 25, w: 9, h: 4, depth: 1.2, color: 0xccad77 },
-    { ref: 'J3', label: 'USB-C daughterboard', x: -2, y: -27, w: 11, h: 4, depth: 1.25, color: 0xcbad6c },
-    { ref: 'J4', label: 'Wheel and buttons FPC', x: -21, y: 7, w: 4, h: 11, depth: 1.1, color: 0xccad77 },
-    { ref: 'J5', label: 'Battery and NTC', x: -18, y: -18, w: 6, h: 5, depth: 1.8, color: 0xc9c9bd },
-    { ref: 'U2', label: 'BQ24074 charger zone', x: -13, y: -24, w: 6, h: 5, depth: 1, color: 0x2d3437 },
-    { ref: 'U3', label: 'I²S class-D audio zone', x: 19, y: -13, w: 6, h: 7, depth: 1, color: 0x27342d },
-    { ref: 'U4', label: 'Power regulator zone', x: 13, y: -24, w: 11, h: 7, depth: 1.8, color: 0x3c3b33 },
-    { ref: 'J6', label: 'Speaker and mic harness', x: 21, y: -8, w: 4, h: 8, depth: 1.15, color: 0xd6c4a0 },
+    { ref:'U1', label:'Media SoC reference', x:-4, y:5, w:13, h:13, depth:1.6, color:0x24282b },
+    { ref:'U2', label:'LPDDR', x:-15, y:6, w:7, h:10, depth:1, color:0x22292a },
+    { ref:'U3', label:'eMMC', x:6, y:10, w:6, h:8, depth:.95, color:0x353b39 },
+    { ref:'U4', label:'SoC rail sequencing PMIC', x:7, y:-5, w:5, h:5, depth:1, color:0x353939 },
+    { ref:'J1', label:'DSI display flex', x:19, y:12, w:4, h:20, depth:1.2, color:0xb3986a },
+    { ref:'J2', label:'CSI camera flex', x:-16, y:23, w:11, h:4, depth:1.2, color:0xb3986a },
+    { ref:'J3', label:'USB daughterboard interconnect', x:0, y:-27, w:12, h:3, depth:1.1, color:0xb3986a },
+    { ref:'J4', label:'Keys and encoder', x:-20, y:-9, w:4, h:12, depth:1.2, color:0xb3986a },
+    { ref:'J5', label:'Cell and NTC harness', x:-14, y:-22, w:6, h:5, depth:1.6, color:0xcdc4a9 },
+    { ref:'U5', label:'Charger and power-path region', x:-6, y:-17, w:6, h:6, depth:1.2, color:0x302f2b },
+    { ref:'U6', label:'Audio output amp', x:16, y:-10, w:5, h:5, depth:1, color:0x303531 },
+    { ref:'J6', label:'Speaker and microphone', x:17, y:-20, w:7, h:4, depth:1.15, color:0xcdc4a9 },
+    { ref:'U7', label:'Low-profile Wi-Fi region', x:8, y:24, w:12, h:7, depth:1.5, color:0x82888b },
   ],
 };
 
@@ -51,7 +54,7 @@ export function kicadPlacement() {
     (47 "F.CrtYd" user "F.Courtyard") (48 "B.Fab" user) (49 "F.Fab" user))
   (setup (pad_to_mask_clearance 0))
   ${outline}
-  (gr_text "ATLAS R4 / CM4 CARRIER PLACEMENT" (at 100 133) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15))))
+  (gr_text "ATLAS / CUSTOM LOGIC PLACEMENT" (at 100 133) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15))))
   ${footprints.join('\n  ')}
 )\n`;
 }

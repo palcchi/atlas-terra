@@ -1,4 +1,4 @@
-"""Generate Atlas R4 enclosure solids and the tessellation used by the web assembly."""
+"""Generate Atlas enclosure solids and the tessellation used by the web assembly."""
 import argparse
 import array
 import base64
@@ -10,7 +10,7 @@ from pathlib import Path
 import cadquery as cq
 
 def revision_parts():
-    source = (Path(__file__).resolve().parents[1] / "r4-parts.js").read_text()
+    source = (Path(__file__).resolve().parents[1] / "r5-parts.js").read_text()
     return json.loads(source.split("export const atlasParts = ", 1)[1].strip().removesuffix(";"))
 
 
@@ -19,7 +19,7 @@ WIDTH = 242 * 104 / 338
 HEIGHT = 104
 SEAM = 0.7
 CASE_FIXINGS = [(x, y) for x in (-33, 33) for y in (-43, 43)]
-PCB_FIXINGS = [(-22, -16), (-22, 40), (24, 40), (24, -16)]
+PCB_FIXINGS = [(-22, -13), (-22, 40), (24, 40), (24, -13)]
 
 
 def slab(width, height, bottom, top, radius=0, x=0, y=0):
@@ -49,7 +49,7 @@ def shell_parts():
     front = slab(WIDTH, HEIGHT, SEAM, 7, 4.8)
     front = front.cut(slab(WIDTH - 3, HEIGHT - 3, SEAM - 0.1, 5.65, 3.3))
     front = front.cut(slab(67, 51, 6.45, 7.1, 3, 0, 22))
-    front = front.cut(slab(54.4, 41.1, 5.5, 7.1, 2.2, 0, 22))
+    front = front.cut(slab(59.8, 43.4, 5.5, 7.1, 2.6, 0, 22))
     front = front.cut(cross(36.4, 7.9, 5.5, 7.2))
     for y in (-16.7, -37.6):
         front = front.cut(cylinder(15.2, 5.5, 7.2, 20, y))
@@ -86,7 +86,7 @@ def shell_parts():
         rear = rear.union(cylinder(4.4, -5.75, PARTS["carrierZ"] - .6, x, y))
         rear = rear.cut(cylinder(1.65, -3.2, PARTS["carrierZ"] - .55, x, y))
     # Guide the new 500 mAh pack laterally. Keep the harness exit clear.
-    for x in (-20.5, 17.5):
+    for x in (-28.4, 18.1):
         rear = rear.union(slab(.8, 18, -5.74, -4.15, 0, x, -33))
     return front.clean(), rear.clean(), seal.clean()
 
@@ -97,10 +97,19 @@ def camera_pod():
     w,h,d = c["podSize"]
     _,y,z = c["local"]
     wc,hc,dc = c["podInner"]
-    outer = slab(w,h,z-d/2,z+d/2,5.2,0,y)
-    cavity = slab(wc,hc,z-dc/2,z+d/2+.08,.45,0,y)
-    aperture = cylinder(10.2,z-d/2-.05,z-dc/2+.08,0,y)
+    # Match the vintage Atlas blade: straight shoulders and a round lower end.
+    outer = (
+        cq.Workplane("XY").moveTo(-15.7,-1.1).lineTo(15.7,-1.1).lineTo(15.7,-21)
+        .threePointArc((0,-36.7),(-15.7,-21)).close().extrude(5.12).translate((0,0,-5.51))
+    )
+    cavity = slab(wc,hc,-5.14,-.32,1.05,0,y)
+    aperture = cylinder(12.6,-5.61,-4.9,0,-23.4)
     return outer.cut(cavity).cut(aperture).clean(), outer
+
+
+def plate_bridge():
+    bridge=slab(61,45,2.8,3.3,2.3,0,22)
+    return bridge.cut(slab(8,18,2.7,3.4,1.4,28,22)).clean()
 
 
 def assemblies():
@@ -134,7 +143,8 @@ def assemblies():
         "closure": [("Closure_screw_set", cases, 0xACADB0)],
         "board_screws": [("PCB_screw_set", board, 0xB9B9B6)],
         "keys": keys,
-        "camera_pod": [("IMX219_pod", camera_pod()[0].translate(tuple(PARTS["camera"]["pivot"])), 0x343638)],
+        "lcd_bridge": [("LCD_backing_bridge", plate_bridge(), 0xA1A6AA)],
+        "camera_pod": [("Atlas_camera_pod", camera_pod()[0].translate(tuple(PARTS["camera"]["pivot"])), 0x343638)],
     }
     for group in specs.values():
         for name, solid, _ in group:
@@ -164,17 +174,16 @@ def mesh_data(solid):
 def outputs(step, web):
     models = assemblies()
     if step:
-        assembly = cq.Assembly(name="Atlas_R4_mechanical_study")
+        assembly = cq.Assembly(name="Atlas_Design_Study")
         for group in models.values():
             for name, solid, color in group:
                 rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
                 assembly.add(solid, name=name, color=cq.Color(*rgb))
         # Vendor-size reference bodies make the stack inspectable in the STEP viewer.
         for key, label, color in (
-            ("lcd", "LCD_4D_systems_reference", (.16,.30,.35)),
-            ("battery", "Adafruit_1578_body_reference", (.64,.65,.64)),
-            ("compute", "CM4_mated_stack_reference", (.20,.42,.30)),
-            ("camera", "Arducam_B0390_reference", (.19,.47,.28)),
+            ("lcd", "Atlas_LCD_target", (.16,.30,.35)),
+            ("battery", "Atlas_cell_target", (.64,.65,.64)),
+            ("camera", "Atlas_camera_CSI_target", (.19,.47,.28)),
         ):
             item=PARTS[key]
             w,h,d=item["size"]
