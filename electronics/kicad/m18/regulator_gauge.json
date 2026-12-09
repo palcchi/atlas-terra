@@ -1,0 +1,285 @@
+{
+  "revision": "M18-0",
+  "status": "BENCH_DRAFT_NOT_FOR_FABRICATION",
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tps63070.pdf",
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/max17048-max17049.pdf"
+  ],
+  "regulator": {
+    "nominal_v": 3.3066666666666666,
+    "reference": "SLVSC58B Figure 10, Tables 2 and 4; modified manual enable pulldown, separate gauge supply",
+    "footprint": "RNM custom land pattern pending, no guessed pads",
+    "enable": "jumper opens -> 100k pulldown disables regulator; not momentary latch or guaranteed system hard-off",
+    "caveat": "load transient, min input and temperature, effective capacitance, current headroom, layout and reverse current not validated"
+  },
+  "gauge": {
+    "reference": "MAX17048 Rev 7 p6; 2.5-4.5V supply, I2C 0x36",
+    "caveat": "cell emulator only; battery pack and off-state IO isolation not validated"
+  },
+  "components": [
+    {
+      "ref": "U1",
+      "value": "TPS63070RNMR",
+      "mpn": "TPS63070RNMR",
+      "footprint": "",
+      "pins": {
+        "1": "REG_ENABLE",
+        "2": "REG_PG",
+        "3": "REG_VAUX",
+        "4": "GND",
+        "5": "REG_FB",
+        "6": "GND",
+        "7": "REG_3V3_TEST",
+        "8": "REG_3V3_TEST",
+        "9": "REG_SW2",
+        "10": "GND",
+        "11": "REG_SW1",
+        "12": "REG_VIN_TEST",
+        "13": "REG_VIN_TEST",
+        "14": "REG_ENABLE",
+        "15": "GND"
+      }
+    },
+    {
+      "ref": "U2",
+      "value": "MAX17048G+T10",
+      "mpn": "MAX17048G+T10",
+      "footprint": "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
+      "pins": {
+        "1": "GND",
+        "2": "GAUGE_CELL_TEST",
+        "3": "GAUGE_CELL_TEST",
+        "4": "GND",
+        "5": "GAUGE_ALRT",
+        "6": "GND",
+        "7": "GAUGE_SCL",
+        "8": "GAUGE_SDA",
+        "9": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "REGULATED BENCH INPUT ONLY",
+      "mpn": null,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "REG_VIN_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "BENCH OUTPUT ONLY",
+      "mpn": null,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "GND",
+        "3": "REG_PG"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "MANUAL ENABLE JUMPER",
+      "mpn": null,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "REG_VIN_TEST",
+        "2": "REG_ENABLE"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "GAUGE BENCH CELL EMULATOR ONLY",
+      "mpn": null,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "GAUGE_CELL_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J5",
+      "value": "EXTERNAL 3V3 I2C BENCH HOST",
+      "mpn": null,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+      "pins": {
+        "1": "GAUGE_IO_TEST",
+        "2": "GAUGE_SDA",
+        "3": "GAUGE_SCL",
+        "4": "GAUGE_ALRT",
+        "5": "GND"
+      }
+    },
+    {
+      "ref": "L1",
+      "value": "1.5uH",
+      "mpn": "XFL4020-152MEC",
+      "footprint": "Inductor_SMD:L_Coilcraft_XxL4020",
+      "pins": {
+        "1": "REG_SW1",
+        "2": "REG_SW2"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "470k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "REG_FB"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "150k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "REG_FB",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "100k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "REG_PG"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "100k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "REG_ENABLE",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C1",
+      "value": "10uF 25V",
+      "mpn": "GRM21BC71E106ME11L",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "REG_VIN_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "10uF 25V",
+      "mpn": "GRM21BC71E106ME11L",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "REG_VIN_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "10uF 25V",
+      "mpn": "TMK107BBJ106MA-T",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "REG_VIN_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "22uF 16V",
+      "mpn": "GRM21BC81C226ME44L",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "value": "22uF 16V",
+      "mpn": "GRM21BC81C226ME44L",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "value": "22uF 16V",
+      "mpn": "GRM21BC81C226ME44L",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "value": "10uF 25V",
+      "mpn": "TMK107BBJ106MA-T",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "REG_3V3_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "value": "100nF 25V",
+      "mpn": "TMK105B7104MV-FR",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "pins": {
+        "1": "REG_VAUX",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C9",
+      "value": "100nF",
+      "mpn": null,
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "pins": {
+        "1": "GAUGE_CELL_TEST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "4.7k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "GAUGE_IO_TEST",
+        "2": "GAUGE_SDA"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "4.7k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "GAUGE_IO_TEST",
+        "2": "GAUGE_SCL"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "4.7k 1%",
+      "mpn": null,
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "GAUGE_IO_TEST",
+        "2": "GAUGE_ALRT"
+      }
+    }
+  ]
+}
