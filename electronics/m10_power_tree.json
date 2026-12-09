@@ -1,0 +1,78 @@
+{
+  "revision": "M10-power-architecture-0",
+  "status": "functional block map only; NOT electrically safe nor manufacturable",
+  "source_usb": {
+    "input": "USB-C USB2.0 5V sink",
+    "receptacle_part_number": null,
+    "cc1_rd_ohms": 5100,
+    "cc2_rd_ohms": 5100,
+    "cc_resistors_independent": true,
+    "cc_symbol_in_schematic": "abstract-only",
+    "usb_esd_part": null,
+    "input_overcurrent_part": null,
+    "shield_chassis_strategy": null
+  },
+  "battery": {
+    "cell_pack_part_number": null,
+    "protected_cell": false,
+    "ntc_verified": false,
+    "max_charge_voltage_verified": false,
+    "mechanical_clearance_verified": false
+  },
+  "charging": {
+    "candidate": "TI BQ24074",
+    "manufacturer_source": "https://www.ti.com/product/BQ24074",
+    "schematic_complete": false,
+    "ts_network_verified": false,
+    "programming_resistors_verified": false,
+    "charge_current_thermal_verified": false,
+    "powerpath_reviewed": false
+  },
+  "regulated_rails": [
+    {
+      "name": "3V3_SOC",
+      "voltage": 3.3,
+      "regulator_part": null,
+      "load_tested": false
+    },
+    {
+      "name": "LCD_BACKLIGHT",
+      "voltage": null,
+      "regulator_part": null,
+      "load_tested": false
+    },
+    {
+      "name": "CAM_DVDD",
+      "voltage": null,
+      "regulator_part": null,
+      "load_tested": false
+    },
+    {
+      "name": "CAM_AVDD",
+      "voltage": null,
+      "regulator_part": null,
+      "load_tested": false
+    },
+    {
+      "name": "CAM_DOVDD",
+      "voltage": null,
+      "regulator_part": null,
+      "load_tested": false
+    },
+    {
+      "name": "AMP_SUPPLY",
+      "voltage": null,
+      "regulator_part": null,
+      "load_tested": false
+    }
+  ],
+  "power_state": {
+    "hardware_power_latch_design": false,
+    "usb_without_battery_verified": false,
+    "cell_only_operation_verified": false,
+    "usb_disconnect_verified": false,
+    "softoff_verified": false,
+    "no_backfeed_verified": false
+  },
+  "fabrication_release_permitted": false
+}
