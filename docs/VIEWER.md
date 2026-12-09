@@ -1,46 +1,22 @@
-# Atlas assets and viewer
+# Atlas R2 viewer and assets
 
-## Asset inventory
-
-| File or folder | What it contains |
+| Source | Purpose |
 | --- | --- |
-| [assets/models/atlas.glb](../assets/models/atlas.glb) | The canonical GLB from the portfolio, with geometry, embedded textures, and the camera flip animation. |
-| [assets/models/atlas.blend](../assets/models/atlas.blend) | An editable Blender 4.3 scene imported from the GLB, with packed image data. Edit this when developing the enclosure further. |
-| [assets/reference](../assets/reference/) | Original design-board and orthographic image exports, a prototype reference, and a showcase render. |
-| [assets/viewer/atlas-cutout.webp](../assets/viewer/atlas-cutout.webp) | The cutout shown when the interactive viewer is unavailable. |
-| [archive/atlas-first-model.glb](../archive/atlas-first-model.glb) | An earlier GLB iteration kept as a reference. |
-| [archive/atlas-360-offline.html](../archive/atlas-360-offline.html) | A previous self-contained viewer with model and assets embedded. |
-| [viewer.js](../viewer.js) | Current browser behavior, including orbit controls, animated display, camera flip, and hardware callouts. |
-| [hardware.js](../hardware.js) | Millimetre geometry for the eleven packaging volumes and exploded view. |
-| [simulator.js](../simulator.js) | Device state and the accessible Atlas OS companion panel. |
-| [vendor](../vendor/) | The bundled Three.js runtime and its license. |
+| [exterior.js](../exterior.js) | Editable millimetre geometry derived from Figma frame 25:21 and the orthographic board 32:356. Keeps named wheel, button, camera and annotation anchors. |
+| [hardware.js](../hardware.js) | Millimetre packaging volumes, model details and OBJ export for individual assemblies. |
+| [pcb.js](../pcb.js) | Shared carrier outline, holes and placement blocks for the simulator and KiCad export. |
+| [atlas-r2-placement.kicad_pcb](../hardware/atlas-r2-placement.kicad_pcb) | Editable KiCad placement study. The boxes represent future footprints. |
+| [launcher.js](../launcher.js) | Order and direction shared by the launcher, wheel and companion OS. Also maps voice transcripts to local media actions. |
+| [viewer.js](../viewer.js) and [simulator.js](../simulator.js) | Model controls, LCD texture generation and Atlas OS interactions. |
+| [assets/models](../assets/models/) | Earlier Blender and GLB iteration. The browser uses the procedural R2 geometry. |
+| [assets/reference](../assets/reference/) | Original Figma dimensions and logo reference. |
 
-The Blender scene preserves the exported mesh geometry and animation. The original modifier stack, construction history, and manufacturing dimensions are model-development work. The [original outlined logo export](../assets/reference/atlas-logo.svg) serves the portfolio heading and simulated Home screen.
+Use **Front**, **Rear**, **Left**, or **Bottom** to inspect the corresponding views. **Exterior OBJ** exports the current exterior pose as named geometry without materials or textures. **Exploded view** moves the assembly volumes along the front/rear axis. Its OBJ export gives simplified component bounds in assembled locations. Use import scale 0.001 in metre-based apps.
 
-## Material study
+After changing the board data, regenerate the KiCad placement file.
 
-The current model separates the pearl-white mid-frame and satin casing from the joint, anodized trim, and black polymer parts. The orange controls, recessed port surfaces, flash diffuser, camera housing, and lens have their own material assignments. These are appearance labels in the 3D model for editing and rendering.
+```sh
+node --input-type=module -e "import { kicadPlacement } from './pcb.js'; import { writeFileSync } from 'node:fs'; writeFileSync('hardware/atlas-r2-placement.kicad_pcb', kicadPlacement());"
+```
 
-## Keep these links intact when exporting
-
-The viewer locates pieces by their GLB names. Keep the names below or update the references in `viewer.js` alongside the export.
-
-| GLB name | Used for |
-| --- | --- |
-| `Figma display` | Display surface. The embedded texture is used when the menu is centered on Camera. The viewer draws the branded Home screen, app states, and animated menu onto the display at runtime. |
-| `Scroll wheel rotor` | Rotating wheel assembly. The viewer checks for hits on its direct child meshes and then maps pointer motion to menu steps. |
-| `Camera hinge` | Pivot for the moving camera and its callout. |
-| `Camera flip` | Animation clip for the hinged camera, played in both directions. |
-| `hotspot_screen`, `hotspot_navigation`, `hotspot_shutter`, `hotspot_terra` | Front callout anchors. |
-| `hotspot_wheel`, `hotspot_keyring`, `hotspot_power`, `hotspot_camera`, `hotspot_speaker`, `hotspot_usb` | Side, top, rear, and bottom callout anchors. |
-
-Three.js normalizes the three hardware names with spaces to `Figma_display`, `Scroll_wheel_rotor`, and `Camera_hinge` during loading. The model files already contain the meshes, transforms, and original anchor hierarchy. If you rebuild a control, check its pivot location and keep each hotspot close to the visible surface.
-
-## Check an export
-
-- Export glTF Binary with animations and textures included. Keep the existing orientation and scale so the viewer's orbit framing and callouts stay aligned.
-- Serve the repository over HTTP and open the root viewer. Check the branded Home screen, launcher detents, front and rear lens positions, callout alignment, and the attachment loop. Open Exploded view to check isolation and layer spacing.
-- Check reduced-motion behavior, where the viewer waits for input before rotating. Check the poster and GLB download on a browser without WebGL.
-- Open the Blender file on its own and check that its materials and camera animation load without external files.
-
-The bundled model was reopened in Blender 4.3.2 and exported again as GLB. That export retained the camera clip, all ten hotspot names, and seven embedded images.
+Test reduced-motion mode and the poster fallback in addition to a WebGL browser. On the 3D LCD, verify a downwards wheel drag advances the detent with the same movement of the visible reel, and verify Camera uses the same live renderer as every other detent.
