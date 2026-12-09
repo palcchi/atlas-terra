@@ -24,6 +24,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M4 camera and LCD sourcing gates](docs/DISPLAY_CAMERA_M4.md) — exact aperture conflict, physical module selection and hinge flex requirements.
 - [M4 LCD active-area checker](electronics/check_display_m4.py) and [tests](electronics/tests/test_display_m4.py) — fail-closed 2D geometry study; not manufacturing approval.
 - [M5 physical/electrical integration](docs/INTEGRATION_M5.md) — dimension and power-path architecture; explicit blockers before fabrication.
+- [M6 ESP32-S3 LCD and wheel bench application](firmware/esp32s3_lcd/README.md) — actual SPI display driver source plus physical GPIO controls; not yet verified on a device.
+- [M6 hardware verification status](docs/M6_LCD_STATUS.md) and [portable LCD renderer](firmware/display/atlas_display.c) — unit-tested 240 × 280 RGB565 UI, interim art (not yet Figma matched).
 - [M5 evidence-gate checker](electronics/validate_m5.py) and [evidence inputs](electronics/m5_evidence.json) — generates a fail-closed manufacturing readiness report.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
