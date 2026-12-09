@@ -1,10 +1,13 @@
-name: Atlas M6 LCD renderer tests
+name: Atlas M7 native LCD and encoder verification
 on:
   push:
     paths:
       - 'firmware/display/**'
       - 'firmware/core/**'
       - 'firmware/tests/test_display.c'
+      - 'firmware/tests/test_encoder.c'
+      - 'firmware/tests/export_display.c'
+      - 'firmware/tests/ppm_to_png.py'
       - 'firmware/esp32s3_lcd/**'
       - '.github/workflows/lcd-m6.yml'
   pull_request:
@@ -12,6 +15,9 @@ on:
       - 'firmware/display/**'
       - 'firmware/core/**'
       - 'firmware/tests/test_display.c'
+      - 'firmware/tests/test_encoder.c'
+      - 'firmware/tests/export_display.c'
+      - 'firmware/tests/ppm_to_png.py'
       - 'firmware/esp32s3_lcd/**'
       - '.github/workflows/lcd-m6.yml'
   workflow_dispatch:
@@ -28,3 +34,14 @@ jobs:
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/core firmware/core/atlas_encoder.c firmware/tests/test_encoder.c -o /tmp/atlas_encoder_test
           /tmp/atlas_encoder_test
+      - name: Export exact RGB565 framebuffer preview images
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/core -Ifirmware/display firmware/core/atlas_input.c firmware/display/atlas_display.c firmware/tests/export_display.c -o /tmp/atlas_lcd_export
+          mkdir -p build/m7/ui
+          (cd build/m7/ui && /tmp/atlas_lcd_export)
+          python3 firmware/tests/ppm_to_png.py build/m7/ui/*.ppm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m7-actual-lcd-ui-previews
+          path: build/m7/ui/*.png
+          if-no-files-found: error
