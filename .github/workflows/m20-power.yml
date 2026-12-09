@@ -3,9 +3,18 @@ on:
   push:
     paths:
       - 'electronics/kicad/m20/**'
+      - 'firmware/power/atlas_power_key.*'
+      - 'firmware/tests/test_power_key.c'
       - '.github/workflows/m20-power.yml'
   workflow_dispatch:
 jobs:
+  key-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/power firmware/power/atlas_power_key.c firmware/tests/test_power_key.c -o /tmp/test_power_key
+          /tmp/test_power_key
   eda:
     runs-on: ubuntu-latest
     steps:
