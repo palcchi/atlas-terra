@@ -29,6 +29,7 @@ jobs:
           kicad-cli sch erc -o build/m11/atlas_m11_erc.rpt electronics/kicad/m11/atlas_m11_usb_c_sink.kicad_sch
           test -s build/m11/atlas_m11_erc.rpt
           cat build/m11/atlas_m11_erc.rpt
+          grep -Eq 'Errors 0 ' build/m11/atlas_m11_erc.rpt
       - name: Include manufacturer datasheet candidate / safety evidence
         run: |
           python3 - <<'PY'
