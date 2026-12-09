@@ -1,0 +1,72 @@
+{
+  "revision": "M11b-0",
+  "purpose": "Conservative power feasibility calculation for 62x104x15.5mm Atlas; NOT measured or supplier-certified system consumption",
+  "battery_voltage_nominal_v": 3.7,
+  "rail_3v3_v": 3.3,
+  "regulator_efficiency_assumed": 0.85,
+  "usb_input_5v_current_modes_ma": {
+    "USB100": 100,
+    "USB500": 500
+  },
+  "loads": [
+    {
+      "id": "esp32s3_radio_camera_process",
+      "rail": "3v3",
+      "idle_ma": 90,
+      "peak_ma": 450,
+      "basis": "assumption; actual ESP32 Wi-Fi RF camera workload must be instrumented"
+    },
+    {
+      "id": "lcd_backlight_panel",
+      "rail": "3v3",
+      "idle_ma": 25,
+      "peak_ma": 90,
+      "basis": "assumption; needs exact bare LCD and backlight driver"
+    },
+    {
+      "id": "ov2640_sensor_rails",
+      "rail": "3v3",
+      "idle_ma": 2,
+      "peak_ma": 120,
+      "basis": "assumption; multi-rail camera voltage conversion loss not included"
+    },
+    {
+      "id": "mic_audio_amp_speaker",
+      "rail": "3v3",
+      "idle_ma": 10,
+      "peak_ma": 350,
+      "basis": "assumption; speaker load and amp efficiency unverified"
+    },
+    {
+      "id": "microsd",
+      "rail": "3v3",
+      "idle_ma": 1,
+      "peak_ma": 120,
+      "basis": "assumption; write bursts not measured"
+    },
+    {
+      "id": "attiny1616_wheel_buttons",
+      "rail": "3v3",
+      "idle_ma": 2,
+      "peak_ma": 12,
+      "basis": "assumption; companion MCU architecture only"
+    }
+  ],
+  "charger_candidate": {
+    "part": "BQ24074",
+    "regulation_output_v": 4.4,
+    "usb100_limit_ma": 100,
+    "usb500_limit_ma": 500,
+    "source": "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
+    "note": "Charging available current must be budgeted after powering system and accounting conversion efficiency; 4.4V OUT is not a regulated 3.3V rail. BQ24074 lacks SYSOFF."
+  },
+  "release_blockers": [
+    "ALL_LOADS_ASSUMED_NOT_MEASURED",
+    "USB_SOURCE_ADVERTISEMENT_AND_LIMIT_NOT_VALIDATED",
+    "BATTERY_PROTECTED_PACK_NOT_SELECTED",
+    "SYSTEM_RAIL_REGULATOR_NOT_SELECTED",
+    "POWER_HARD_OFF_UNDESIGNED",
+    "USB_INPUT_PROTECTION_UNDESIGNED",
+    "CHARGER_THERMAL_UNVERIFIED"
+  ]
+}
