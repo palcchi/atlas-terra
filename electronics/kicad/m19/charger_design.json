@@ -1,0 +1,242 @@
+{
+  "revision": "M19-0",
+  "status": "ISOLATED_CHARGER_DRAFT_NO_CELL_NOT_FOR_POWER_ON",
+  "manufacturer": "TI BQ25895RTWR",
+  "source": "https://www.ti.com/lit/ds/symlink/bq25895.pdf",
+  "reference": "SLUSC88C Figure 6-1, Table 6-1, Figure 9-1, section 8.2.12",
+  "components": [
+    {
+      "ref": "U1",
+      "value": "BQ25895RTWR",
+      "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",
+      "pins": {
+        "1": "CHG_VBUS_BENCH",
+        "2": null,
+        "3": null,
+        "4": "CHG_STAT_N",
+        "5": "CHG_SCL",
+        "6": "CHG_SDA",
+        "7": "CHG_INT_N",
+        "8": "GND",
+        "9": "CHG_LOGIC_3V3",
+        "10": "CHG_ILIM",
+        "11": "CHG_TS",
+        "12": null,
+        "13": "CHG_BAT_NO_CELL",
+        "14": "CHG_BAT_NO_CELL",
+        "15": "CHG_SYS_RAW",
+        "16": "CHG_SYS_RAW",
+        "17": "GND",
+        "18": "GND",
+        "19": "CHG_SW",
+        "20": "CHG_SW",
+        "21": "CHG_BTST",
+        "22": "CHG_REGN",
+        "23": "CHG_PMID",
+        "24": "CHG_DSEL",
+        "25": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "CURRENT-LIMITED BENCH INPUT ONLY",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "CHG_VBUS_BENCH",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "BENCH LOGIC PREPOWER / READ ONLY",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_SDA",
+        "3": "CHG_SCL",
+        "4": "CHG_INT_N",
+        "5": "CHG_STAT_N",
+        "6": "CHG_DSEL",
+        "7": "GND"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "SYS MONITOR ONLY",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "CHG_SYS_RAW",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "NTC EMULATOR ONLY",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": {
+        "1": "CHG_TS",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "L1",
+      "value": "XFL4020-222MEC 2.2uH",
+      "footprint": "Inductor_SMD:L_Coilcraft_XxL4020",
+      "pins": {
+        "1": "CHG_SW",
+        "2": "CHG_SYS_RAW"
+      }
+    },
+    {
+      "ref": "C1",
+      "value": "1uF 25V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "CHG_VBUS_BENCH",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "47nF 16V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "CHG_SW",
+        "2": "CHG_BTST"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "4.7uF 10V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "CHG_REGN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "22uF 25V",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_PMID",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "value": "22uF 25V",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_PMID",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "value": "10uF 16V",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_SYS_RAW",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "value": "10uF 16V",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_SYS_RAW",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "value": "10uF 16V",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_BAT_NO_CELL",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "698R 1% candidate",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_ILIM",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "5.23k 1%",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_REGN",
+        "2": "CHG_TS"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "30.1k 1%",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_TS",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_SCL"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_SDA"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_INT_N"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_STAT_N"
+      }
+    },
+    {
+      "ref": "R8",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "pins": {
+        "1": "CHG_LOGIC_3V3",
+        "2": "CHG_DSEL"
+      }
+    }
+  ],
+  "notes": [
+    "CE directly tied to external prepowered 3.3 V logic. No autonomous safe disable claim if logic disappears. OTG hard low. BAT only bypass, no connector. QON internal pullup; no button yet.",
+    "D+ D- deliberately NC, no USB host or charge negotiation. ILIM 698 ohm is candidate ~0.51 A nominal using 355 A-ohm; KILIM specified at 1.5A, not proof at 0.5A. No USB compliance.",
+    "TS reference divider 5.23k/30.1k; external NTC emulator only, no pack approved. Open NTC intended inhibit; physical threshold tests required.",
+    "Generic QFN footprint candidate; exact RTW land pattern and thermal pad not approved. Inductor/capacitor current ratings and derating pending.",
+    "SYS output monitor only, regulator integration pending, no battery, no source or system load release."
+  ]
+}
