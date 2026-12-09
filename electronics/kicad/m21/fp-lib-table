@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "AtlasLatch") (type "KiCad") (uri "${KIPRJMOD}/AtlasLatch.pretty") (options "") (descr "Atlas latch patterns")))

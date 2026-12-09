@@ -1,0 +1,16 @@
+{
+  "components": {
+    "U1": ["LTC2954ITS8-1#TRMPBF", "AtlasLatch:ADI_TS8", [10, 10], {"1":"SYS_AON","2":"PB_N","3":null,"4":"GND","5":"INT_N","6":"ENABLE","7":"PDT","8":"KILL"}],
+    "R1": ["100k", "Resistor_SMD:R_0603_1608Metric", [14.8, 10.3], {"1":"ENABLE","2":"SYS_AON"}],
+    "R2": ["10k", "Resistor_SMD:R_0603_1608Metric", [14.8, 7.2], {"1":"KILL","2":"SWITCHED_3V3_SENSE"}],
+    "C1": ["100nF", "Capacitor_SMD:C_0603_1608Metric", [5.5, 7.5], {"1":"SYS_AON","2":"GND"}],
+    "C2": ["1uF", "Capacitor_SMD:C_0603_1608Metric", [14.8, 8.75], {"1":"PDT","2":"GND"}],
+    "TP1": ["SYS AON", "TestPoint:TestPoint_Pad_D1.0mm", [3, 4], {"1":"SYS_AON"}],
+    "TP2": ["GND", "TestPoint:TestPoint_Pad_D1.0mm", [3, 14], {"1":"GND"}],
+    "TP3": ["POWER SWITCH", "TestPoint:TestPoint_Pad_D1.0mm", [3, 9.65], {"1":"PB_N"}],
+    "TP4": ["IRQ TO CONTROLLER", "TestPoint:TestPoint_Pad_D1.0mm", [18, 14], {"1":"INT_N"}],
+    "TP5": ["REGULATOR ENABLE", "TestPoint:TestPoint_Pad_D1.0mm", [18, 10.8], {"1":"ENABLE"}],
+    "TP6": ["KILL OPEN DRAIN", "TestPoint:TestPoint_Pad_D1.0mm", [18, 5], {"1":"KILL"}],
+    "TP7": ["SWITCHED 3V3 FEEDBACK", "TestPoint:TestPoint_Pad_D1.0mm", [18, 7.2], {"1":"SWITCHED_3V3_SENSE"}]
+  }
+}

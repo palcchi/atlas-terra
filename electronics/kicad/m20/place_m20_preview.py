@@ -109,9 +109,23 @@ for p in sorted((p for p in spec["components"] if p["ref"] not in major and p["r
             best=(x,y,trial);break
     if best is None:raise RuntimeError("Placement envelope exhausted at "+ref)
     fp.SetPosition(vec(best[0],best[1]));rects[ref]=courtyard(fp)
+# One local power route: the TI regulator VAUX bypass. C48 is rotated
+# in place so pad 1 points at U6. Feedback and all system links remain open.
+c48, u6 = fps["C48"], fps["U6"]
+c48.SetOrientationDegrees(180)
+from_pad, to_pad = c48.FindPadByNumber("1"), u6.FindPadByNumber("3")
+assert from_pad.GetNetname() == to_pad.GetNetname() == "REG_VAUX"
+assert abs(xy(from_pad.GetPosition())[1] - xy(to_pad.GetPosition())[1]) < .01
+bypass = pcb.PCB_TRACK(b)
+bypass.SetStart(from_pad.GetPosition())
+bypass.SetEnd(to_pad.GetPosition())
+bypass.SetLayer(pcb.F_Cu)
+bypass.SetWidth(pcb.FromMM(.20))
+bypass.SetNet(nets["REG_VAUX"])
+b.Add(bypass)
 pcb.SaveBoard(sys.argv[1],b)
 report={"revision":"M20-3D-PACKAGING-0","fabrication_allowed":False,"board_outline_mm":[52,64],"missing_footprints":missing_footprints,"copper_layers":4,
-"routed_tracks":0,"component_count":len(fps),"footprints":[{"ref":ref,"footprint":part_by_ref[ref]["footprint"],"value":part_by_ref[ref]["mpn_or_value"],"dnp":bool(part_by_ref[ref]["dnp"]),"model_paths":[str(m.m_Filename) for m in fp.Models()],"x_mm":round(xy(fp.GetPosition())[0]-100,3),"y_mm":round(xy(fp.GetPosition())[1]-85,3),"rotation_deg":fp.GetOrientationDegrees(),"courtyard_mm":[round(v-(100 if i%2==0 else 85),3) for i,v in enumerate(rects[ref])]} for ref,fp in fps.items()],
-"warnings":["No routing or copper zones","Integrated draft: bench headers retained","No housing/connector/mechanical collision proof","High-speed and power placement unreviewed","No verified 3D model completeness"]}
+"routed_tracks":1,"component_count":len(fps),"footprints":[{"ref":ref,"footprint":part_by_ref[ref]["footprint"],"value":part_by_ref[ref]["mpn_or_value"],"dnp":bool(part_by_ref[ref]["dnp"]),"model_paths":[str(m.m_Filename) for m in fp.Models()],"x_mm":round(xy(fp.GetPosition())[0]-100,3),"y_mm":round(xy(fp.GetPosition())[1]-85,3),"rotation_deg":fp.GetOrientationDegrees(),"courtyard_mm":[round(v-(100 if i%2==0 else 85),3) for i,v in enumerate(rects[ref])]} for ref,fp in fps.items()],
+"warnings":["Only the VAUX bypass link is routed; board integration and copper planes remain open","Integrated draft: bench headers retained","No housing/connector/mechanical collision proof","High-speed and power placement unreviewed","No verified 3D model completeness"]}
 Path(sys.argv[2]).write_text(json.dumps(report,indent=2)+"\n")
-print("M20_PACKAGING_ONLY: "+str(len(fps))+" actual footprints, 4 copper layers, no tracks")
+print("M20_PACKAGING_ONLY: "+str(len(fps))+" actual footprints, 4 copper layers, only VAUX bypass routed")

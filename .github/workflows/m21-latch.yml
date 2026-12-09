@@ -1,0 +1,31 @@
+name: Atlas M21 power latch
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m21/**'
+      - '.github/workflows/m21-latch.yml'
+  workflow_dispatch:
+jobs:
+  native-kicad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Verify native latch net map and routed copper
+        run: |
+          export KICAD_CONFIG_HOME="$RUNNER_TEMP/atlas-kicad"
+          version=$(kicad-cli version | cut -d. -f1)
+          mkdir -p "$KICAD_CONFIG_HOME/$version.0" build/latch
+          cp /usr/share/kicad/template/{fp-lib-table,sym-lib-table} "$KICAD_CONFIG_HOME/$version.0/"
+          /usr/bin/python3 electronics/kicad/m21/build_latch.py build/latch
+          cp -r electronics/kicad/m21/AtlasLatch.pretty build/latch/
+          latch=build/latch/atlas_m21_latch
+          kicad-cli sch export netlist -o build/latch/latch.net "$latch.kicad_sch"
+          /usr/bin/python3 electronics/kicad/m21/validate_latch.py build/latch/latch.net "$latch.kicad_pcb"
+          kicad-cli sch erc --exit-code-violations -o build/latch/erc.rpt "$latch.kicad_sch"
+          kicad-cli pcb drc --exit-code-violations -o build/latch/drc.rpt "$latch.kicad_pcb"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-latch-bench-validation
+          path: build/latch/
