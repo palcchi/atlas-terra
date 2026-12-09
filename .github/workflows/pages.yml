@@ -1,0 +1,75 @@
+name: Publish Atlas Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
+      - 'vendor/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Atlas M20 actual PCB 3D export"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: atlas-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Stage website and verify model
+        run: |
+          mkdir -p _site
+          cp *.html *.css *.js _site/
+          cp -a assets vendor _site/
+          touch _site/.nojekyll
+          test -s _site/engineering-m20.html
+          test -s _site/assets/engineering/m20/atlas-m20.glb
+          test -s _site/assets/engineering/m20/placement.svg
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,struct
+          p=Path('_site/assets/engineering/m20')
+          data=(p/'atlas-m20.glb').read_bytes()
+          assert data[:4]==b'glTF'
+          assert len(data)==struct.unpack_from('<I',data,8)[0]
+          assert json.loads((p/'placement.json').read_text())['glb_meshes']>1
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy actual site
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify public HTML and model bytes
+        run: |
+          url="${{ steps.deployment.outputs.page_url }}"
+          curl --retry 5 --retry-all-errors --fail --location "${url%/}/engineering-m20.html" -o /tmp/engineering.html
+          grep -q 'DIMENSIONED PACKAGING STUDY' /tmp/engineering.html
+          curl --retry 5 --retry-all-errors --fail --location "${url%/}/assets/engineering/m20/atlas-m20.glb" -o /tmp/atlas.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          d=Path('/tmp/atlas.glb').read_bytes()
+          assert d[:4]==b'glTF' and len(d)==struct.unpack_from('<I',d,8)[0]
+          print('Public GLB verified:',len(d),'bytes')
+          PY
