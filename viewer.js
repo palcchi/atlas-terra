@@ -145,9 +145,9 @@ async function start() {
 
     if (menuReveal > 0) {
       paint.globalAlpha = menuReveal;
-      paint.fillStyle = '#e8e5df';
+      paint.fillStyle = '#e0ded7';
       paint.fillRect(0, 0, 217, 165);
-      paint.strokeStyle = '#c8bdb1';
+      paint.strokeStyle = '#baafa5';
       paint.lineWidth = 1;
       paint.beginPath();
       paint.arc(-25, 82, 88, -.94, .94);
@@ -162,14 +162,19 @@ async function start() {
         paint.translate(-25 + Math.cos(angle) * 88, 82 + Math.sin(angle) * 80);
         paint.rotate(-angle * .38);
         paint.globalAlpha = menuReveal * opacity;
+        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
         if (focus > .55) {
           paint.fillStyle = '#ff7543';
           paint.beginPath();
           paint.roundRect(-6, -11, 76, 22, 9);
           paint.fill();
+        } else {
+          paint.fillStyle = '#353638';
+          paint.beginPath();
+          paint.roundRect(-4,-8,paint.measureText(apps[i]).width + 17,16,8);
+          paint.fill();
         }
-        paint.fillStyle = '#2e2a26';
-        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
+        paint.fillStyle = focus > .55 ? '#26221d' : '#f8f5ed';
         paint.fillText(apps[i], 2, 0);
         paint.restore();
       }
@@ -362,6 +367,7 @@ async function start() {
     if (sweepAngle !== null) flipProgress = sweepAngle / Math.PI;
     sweepAngle = null;
     sweepOptions.hidden = true;
+    hinge.setInspection(false);
     sweepButton.setAttribute('aria-pressed','false');
   }
   function updateSweep() {
@@ -381,6 +387,7 @@ async function start() {
     if (sweepAngle !== null) { closeSweep(); return; }
     degree.value = '0';
     sweepOptions.hidden = false;
+    hinge.setInspection(true);
     sweepButton.setAttribute('aria-pressed','true');
     updateSweep();
     pose('hinge');
@@ -406,8 +413,8 @@ async function start() {
   document.querySelector('#assembly-export').addEventListener('click', () => {
     assembly.position(0, isolation.value, false);
     try {
-      const label = 'Atlas R4 ' + (isolation.value || 'mechanical assembly');
-      downloadObj(meshObj(assembly.root, label), `atlas-r4-${isolation.value || 'assembly'}.obj`);
+      const label = 'Atlas design ' + (isolation.value || 'mechanical assembly');
+      downloadObj(meshObj(assembly.root, label), `atlas-design-${isolation.value || 'assembly'}.obj`);
     } finally {
       updateAssembly();
     }
@@ -476,6 +483,17 @@ async function start() {
   });
   slider.addEventListener('input', updateAssembly);
   isolation.addEventListener('change', () => { updateAssembly(); frameAssemblyPart(); });
+  document.querySelector('#signal-paths').addEventListener('click', event => {
+    const button = event.target.closest('[data-inspect]');
+    if (!button || !assembly) return;
+    if (!assemblyActive) mode.click();
+    isolation.value = button.dataset.inspect;
+    updateAssembly();
+    frameAssemblyPart();
+    document.querySelector('#stage').focus({preventScroll:true});
+    lab.scrollIntoView({block:'start', behavior:motion.matches ? 'instant' : 'smooth'});
+  });
+
 
   const sphere=new THREE.Spherical();
   const center=new THREE.Vector3();
