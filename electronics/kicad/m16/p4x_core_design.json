@@ -12,8 +12,9 @@
     "Epson FA-128 Q22FA1280009418 40MHz 8pF +/-10ppm; 12pF initial load caps derived from 2pF assumed stray, tune physically",
     "SDMMC slot 0 GPIO39..44 and GPIO5 proposed detect; VDDO_4 to VDD_IO_5 and pull-ups; 3.3V card supply, requires firmware LDO setup",
     "USB, MIPI, wireless, audio, buttons not wired; VDD_USBPHY and VDD_MIPI_DPHY NC until these interfaces designed",
-    "Passive MPNs/voltage/derating not yet frozen; L1 footprint blank, other footprint assignments candidate",
-    "No current/thermal/clock/boot/USB ESD/SD ESD or physical power-on proof"
+    "Passive MPNs/voltage/derating not yet frozen; all footprint assignments candidate and require actual land-pattern review",
+    "No current/thermal/clock/boot/USB ESD/SD ESD or physical power-on proof",
+    "Corrected vendor KiCad library v3.2.0 pin electrical types for VDD_ANA (101) and VDD_BAT (102) from bidirectional to power_in per manufacturer hardware schematic checklist. Vendor pin numbers/names retained."
   ],
   "components": [
     {
@@ -223,7 +224,7 @@
     {
       "ref": "L1",
       "mpn_or_value": "XFL4020-222MEC 2.2uH",
-      "footprint": "",
+      "footprint": "Inductor_SMD:L_Coilcraft_XxL4020",
       "dnp": false,
       "pins": {
         "1": "DCDC_SW",
