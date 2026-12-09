@@ -1,0 +1,56 @@
+name: Atlas M17 USB data and input protection
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m17/**'
+      - '.github/workflows/m17-usb.yml'
+  workflow_dispatch:
+jobs:
+  eda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Validate real integrated schematic netlist
+        run: |
+          mkdir -p build/m17
+          kicad-cli sch export netlist -o build/m17/core_usb.net electronics/kicad/m17/atlas_m17_core_usb.kicad_sch
+          python3 electronics/kicad/m17/validate_usb.py build/m17/core_usb.net | tee build/m17/netlist-check.json
+        shell: bash
+      - name: Report ERC and footprint identity
+        run: |
+          kicad-cli sch erc -o build/m17/erc.rpt electronics/kicad/m17/atlas_m17_core_usb.kicad_sch
+          cat build/m17/erc.rpt
+          grep -Eq 'Errors 0 ' build/m17/erc.rpt
+          /usr/bin/python3 - <<'PY'
+          import json,pcbnew
+          from pathlib import Path
+          spec=json.loads(Path('electronics/kicad/m17/core_usb_design.json').read_text())
+          report=[]
+          for p in spec['components']:
+              lib,name=p['footprint'].split(':')
+              root=Path('electronics/kicad/m16/AtlasVendor.pretty') if lib=='AtlasVendor' else Path('/usr/share/kicad/footprints')/(lib+'.pretty')
+              fp=pcbnew.FootprintLoad(str(root),name)
+              if fp is None:
+                  report.append({'ref':p['ref'],'status':'missing library footprint','name':p['footprint']})
+                  continue
+              pins={pad.GetNumber() for pad in fp.Pads() if pad.GetNumber()}
+              diff=sorted(pins^set(p['pins']))
+              report.append({'ref':p['ref'],'status':'review aliases' if diff else 'matched','difference':diff})
+          Path('build/m17/footprints.json').write_text(json.dumps(report,indent=2))
+          for p in report:
+              if p['status']!='matched': print('BLOCKED:',p)
+          print('Footprint audit only; manufacturing not approved')
+          PY
+      - name: Render native schematic
+        run: |
+          mkdir -p build/m17/schematic
+          kicad-cli sch export svg -o build/m17/schematic/ electronics/kicad/m17/atlas_m17_core_usb.kicad_sch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m17-usb-engineering-draft
+          path: build/m17/
+          if-no-files-found: warn
