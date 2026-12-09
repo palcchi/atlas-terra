@@ -1,0 +1,43 @@
+{
+  "revision": "M5-0",
+  "enclosure_target_mm": {
+    "width": 62,
+    "height": 104,
+    "depth": 15.5,
+    "wall_each_face": 2,
+    "confidence": "concept target not calibrated from Figma"
+  },
+  "critical_requirements": {
+    "lcd_full_stack": {
+      "exact_supplier_part": null,
+      "verified_total_z_mm": null,
+      "verified_3d_placement": false
+    },
+    "camera_fpc_assembly": {
+      "exact_supplier_part": null,
+      "verified_total_z_mm": null,
+      "verified_3d_placement": false
+    },
+    "encoder_press_mechanism": {
+      "exact_supplier_part": null,
+      "verified_total_z_mm": null,
+      "verified_3d_placement": false
+    },
+    "protected_battery_pack": {
+      "exact_supplier_part": null,
+      "verified_total_z_mm": null,
+      "verified_3d_placement": false
+    },
+    "populated_mainboard": {
+      "exact_supplier_part": null,
+      "verified_total_z_mm": null,
+      "verified_3d_placement": false
+    }
+  },
+  "gates": {
+    "measured_flex_dynamic_bend_radius_mm": null,
+    "battery_peak_current_measured_ma": null,
+    "complete_schematic_passed_erc": false,
+    "routed_board_passed_drc": false
+  }
+}
