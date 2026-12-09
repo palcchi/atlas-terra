@@ -287,7 +287,7 @@ async function start() {
     if(drag.id!==event.pointerId)return;
     const distance=event.clientY-drag.startY;
     drag.moved ||= Math.abs(distance)>4;
-    if(drag.moved)simulator.turn(drag.base+distance/detentPixels);
+    if(drag.moved)simulator.turn(drag.base-distance/detentPixels);
   });
   function finishWheel(event) {
     if(!drag||drag.id!==event.pointerId)return;
@@ -320,7 +320,7 @@ async function start() {
     if(!event.deltaY||!wheelHit(event))return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    simulator.turn(Math.round(menuTarget) + Math.sign(event.deltaY));
+    simulator.turn(Math.round(menuTarget) - Math.sign(event.deltaY));
   },{capture:true,passive:false});
 
   controls.addEventListener('start',()=>{tween=null;stopSpin();});
