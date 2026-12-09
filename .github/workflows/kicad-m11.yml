@@ -1,0 +1,50 @@
+name: Atlas M11 manufacturer USB-C connectivity audit
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m11/**'
+      - 'electronics/m11_components.json'
+      - '.github/workflows/kicad-m11.yml'
+  pull_request:
+    paths:
+      - 'electronics/kicad/m11/**'
+      - 'electronics/m11_components.json'
+      - '.github/workflows/kicad-m11.yml'
+  workflow_dispatch:
+jobs:
+  usb-c-datasheet-mapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad CLI
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad
+      - name: Export and validate REAL netlist connectivity
+        run: |
+          mkdir -p build/m11
+          kicad-cli sch export netlist -o build/m11/atlas_m11_usb_c_sink.net electronics/kicad/m11/atlas_m11_usb_c_sink.kicad_sch
+          python3 electronics/kicad/m11/validate_usb_c.py build/m11/atlas_m11_usb_c_sink.net
+      - name: Record schematic ERC violations (do not waive)
+        run: |
+          kicad-cli sch erc -o build/m11/atlas_m11_erc.rpt electronics/kicad/m11/atlas_m11_usb_c_sink.kicad_sch
+          test -s build/m11/atlas_m11_erc.rpt
+          cat build/m11/atlas_m11_erc.rpt
+      - name: Include manufacturer datasheet candidate / safety evidence
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('electronics/m11_components.json').read_text())
+          c=data['connector']
+          assert c['part_number']=='USB4105-GF-A'
+          assert c['pin_to_signal']['A5']=='CC1' and c['pin_to_signal']['B5']=='CC2'
+          assert c['approved_footprint'] is False
+          assert data['power_candidates'][0]['state'].startswith('datasheet')
+          print('Manufacturer part map present; footprint and complete power tree deliberately NOT approved')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m11-unpowered-usbc-kicad-netlist-erc
+          path: build/m11/
+          if-no-files-found: warn
