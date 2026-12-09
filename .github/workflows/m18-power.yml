@@ -1,0 +1,40 @@
+name: Atlas M18 regulator and gauge
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m18/**'
+      - 'firmware/power/**'
+      - 'firmware/tests/test_gauge.c'
+      - '.github/workflows/m18-power.yml'
+  workflow_dispatch:
+jobs:
+  native-gauge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/power firmware/power/atlas_gauge.c firmware/tests/test_gauge.c -o /tmp/test_gauge
+          /tmp/test_gauge
+  eda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Export actual KiCad netlist and audit isolated rails
+        run: |
+          mkdir -p build/m18/schematic
+          kicad-cli sch export netlist -o build/m18/power.net electronics/kicad/m18/atlas_m18_regulator_gauge.kicad_sch
+          python3 electronics/kicad/m18/validate_power.py build/m18/power.net
+      - name: Record ERC and candidate footprint report
+        run: |
+          kicad-cli sch erc -o build/m18/erc.rpt electronics/kicad/m18/atlas_m18_regulator_gauge.kicad_sch
+          cat build/m18/erc.rpt
+          kicad-cli sch export svg -o build/m18/schematic/ electronics/kicad/m18/atlas_m18_regulator_gauge.kicad_sch
+          grep -Eq 'Errors 0 ' build/m18/erc.rpt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m18-power-draft
+          path: build/m18/
+          if-no-files-found: warn
