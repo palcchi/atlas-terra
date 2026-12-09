@@ -20,7 +20,7 @@ REQUIRED = {
 }
 # Conservative S3 octal-PSRAM pin set, with UART0 GPIO43/44 knowingly
 # repurposed (not compatible with ordinary UART0 bridge debugging).
-USABLE = set(range(1,19)) | {21,38,39,40,41,42,43,44,47,48}
+USABLE = (set(range(1,19)) - {3}) | {21,38,39,40,41,42,43,44,47,48}
 BOOT_STRAPS = {0,3,45,46}
 FLASH_PSRAM = set(range(26,38))
 USB_JTAG = {19,20}
