@@ -1,13 +1,14 @@
 {
-  "revision": "M2-candidate-0",
+  "revision": "M3-ipod-class-target-0",
   "units": "mm",
   "status": "datasheet dimensional study; not fit approved",
   "outer_envelope": {
-    "width": 65,
-    "height": 108,
-    "thickness": 19,
+    "width": 62,
+    "height": 104,
+    "thickness": 15.5,
     "source": "mechanical/m1/atlas_m1.scad",
-    "confidence": "provisional"
+    "confidence": "provisional Atlas target, not Figma-measured",
+    "reference": "Apple iPod classic 160GB Late 2009: 61.8 x 103.5 x 10.5 mm"
   },
   "zones": [
     {
@@ -16,15 +17,15 @@
       "height": 34,
       "kind": "opening",
       "source": "mechanical/m1/atlas_m1.scad",
-      "confidence": "provisional"
+      "confidence": "provisional; no 3D fit verification"
     },
     {
       "id": "main_pcb",
-      "width": 49,
-      "height": 44,
+      "width": 46,
+      "height": 40,
       "kind": "board_limit",
       "source": "mechanical/m1/atlas_m1.scad",
-      "confidence": "provisional"
+      "confidence": "provisional; no 3D fit verification"
     },
     {
       "id": "battery_volume",
@@ -33,7 +34,7 @@
       "depth": 5,
       "kind": "component_limit",
       "source": "mechanical/m1/atlas_m1.scad",
-      "confidence": "provisional"
+      "confidence": "provisional; no 3D fit verification"
     }
   ],
   "candidates": [
