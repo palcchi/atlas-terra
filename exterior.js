@@ -1,6 +1,6 @@
 import { THREE } from './vendor/three-runtime.js';
 import { body, worldPerMm } from './hardware.js';
-import { atlasParts } from './r4-parts.js';
+import { atlasParts } from './r5-parts.js';
 
 const [width, height, depth] = body;
 const front = depth / 2;
@@ -143,25 +143,68 @@ export function createExterior(texture) {
   extrude(subject, 'Loop_seat', roundRect(6, 9, 2), 3, dark, [width / 2 - 3, height / 2 - 3, 0], 0.3);
   marker(subject, 'keyring', [loop.position.x + 0.8, loop.position.y + 8.5, 1.8]);
 
-  const camera = atlasParts.camera;
+  const {camera} = atlasParts;
   const hinge = new THREE.Group();
   hinge.name = 'Camera_hinge';
   hinge.position.set(...camera.pivot);
   subject.add(hinge);
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 35.6, 40), dark);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 33, 40), dark);
   axle.rotation.z = Math.PI / 2;
   axle.position.copy(hinge.position);
   subject.add(axle);
   for (const side of [-1,1]) {
-    extrude(subject,'Hinge_support',roundRect(2.6,7,1.2),5.5,dark,
-      [camera.pivot[0]+side*17.65,camera.pivot[1]-2.3,camera.pivot[2]+1.75],.15);
+    const x = camera.pivot[0] + side * 17.25;
+    extrude(subject,'Hinge_clevis',roundRect(2.35,6.5,1),3.3,dark,[x,camera.pivot[1]-2.15,camera.pivot[2]+1.25],.12);
+    drum(subject,'Axle_end_cap',1.13,.18,ringMetal,[x,camera.pivot[1]-.4,camera.pivot[2]-1.1]).rotation.y = Math.PI/2;
   }
-  const [podW,podH,podD] = camera.podSize;
-  extrude(hinge, 'Rotating_camera_pod', roundRect(podW,podH,5.2), podD, black, camera.local);
-  const lensZ = camera.local[2] - podD/2;
-  drum(hinge, 'Optical_rim', 5.1, .36, ringMetal, [0,camera.local[1],lensZ-.15]);
-  drum(hinge, 'Optical_glass', 4.25, .24, lens, [0,camera.local[1],lensZ-.32]);
-  marker(hinge,'camera',[0,camera.local[1],lensZ-.5]);
+  const pod = new THREE.Shape();
+  pod.moveTo(-15.7, -1.1); pod.lineTo(15.7, -1.1); pod.lineTo(15.7, -21);
+  pod.absarc(0, -21, 15.7, 0, -Math.PI, true);
+  pod.lineTo(-15.7, -1.1);
+  const cameraSkin = extrude(hinge, 'Rotating_camera_pod', pod, 4.4, black.clone(), [0,0,-2.95], 0.36);
+  drum(hinge, 'Lens_barrel', 10.85, 2.1, dark, [0,-23.4,-5.32]);
+  drum(hinge, 'Lens_bezel', 9.75, 0.75, ringMetal, [0,-23.4,-6.22]);
+  const convex = new THREE.Mesh(new THREE.SphereGeometry(8.8, 40, 22), lens);
+  convex.name = 'Optical_glass';
+  convex.scale.z = 0.22;
+  convex.position.set(0,-23.4,-6.3);
+  hinge.add(convex);
+  drum(hinge, 'Flash_diffuser', 1.51, 0.32, new THREE.MeshBasicMaterial({color:0xffedc5}), [0,-9,-5.35]);
+  marker(hinge,'camera',[0,-23.4,-8.35]);
+  const core = new THREE.Group();
+  core.name = 'Camera cutaway: sensor and flex';
+  core.visible = false;
+  hinge.add(core);
+  const [cw,ch] = camera.size;
+  extrude(core,'Camera carrier',roundRect(cw,ch,.8),.72,finish(0x286154,.45),[0,-22,-1]);
+  extrude(core,'Sensor package',roundRect(8.2,8.2,.6),1.45,finish(0x242d39,.32),[0,-23.4,-2.25]);
+  drum(core,'Lens stack',3.9,2,ringMetal,[0,-23.4,-3.8]);
+  extrude(core,'Flex reinforcement',roundRect(8,3.4,.4),.6,finish(0xd2ad54,.41),[0,-14,-1.45]);
+  const flexPoints = new THREE.CatmullRomCurve3(
+    [[0,-15,-1.2],[0,-8,-1.4],[0,-4,-2.7],[0,-1,-3.4],[0,-.25,-1.55]]
+      .map(point=>new THREE.Vector3(...point)));
+  const vertices = [];
+  const faces = [];
+  for (let i=0;i<=24;i++) {
+    const q=flexPoints.getPoint(i/24);
+    vertices.push(q.x-2.7,q.y,q.z,q.x+2.7,q.y,q.z);
+    if (i<24) faces.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);
+  }
+  const ribbon = new THREE.BufferGeometry();
+  ribbon.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  ribbon.setIndex(faces);
+  ribbon.computeVertexNormals();
+  const flex = new THREE.Mesh(ribbon,new THREE.MeshStandardMaterial({color:0xca853b,side:THREE.DoubleSide}));
+  flex.name='Moving flex nominal route';
+  core.add(flex);
+  hinge.setInspection = active => {
+    core.visible = active;
+    cameraSkin.material.transparent = active;
+    cameraSkin.material.opacity = active ? .23 : 1;
+    cameraSkin.material.depthWrite = !active;
+    cameraSkin.material.needsUpdate = true;
+  };
+
 
   const grilleY = -23.5;
   for (let i = 0; i < 8; i++) {
