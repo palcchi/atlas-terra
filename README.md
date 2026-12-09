@@ -21,6 +21,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [Physical electronics gate and manufacturer references](docs/PROTOTYPE_ELECTRONICS.md) — component candidates, wiring limits and remaining tests.
 - [M2 make-or-buy / manufacturable component strategy](docs/MAKE_OR_BUY_M2.md) — selected vendor data, candidate fit checks, and release blockers.
 - [M3 iPod-class dimensions & engineering blockers](docs/IPOD_SIZE_M3.md) — Apple-referenced 62 × 104 × 15.5 mm provisional packaging target; exterior GLB unchanged.
+- [M4 camera and LCD sourcing gates](docs/DISPLAY_CAMERA_M4.md) — exact aperture conflict, physical module selection and hinge flex requirements.
+- [M4 LCD active-area checker](electronics/check_display_m4.py) and [tests](electronics/tests/test_display_m4.py) — fail-closed 2D geometry study; not manufacturing approval.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
 Current status: no manufacturing CAD, real schematic/routed PCB, firmware, validated thermal measurements or physical prototype. Do not treat the GLB as dimensioned CAD or a browser canvas as embedded firmware.
