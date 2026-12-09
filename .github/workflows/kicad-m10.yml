@@ -29,6 +29,7 @@ jobs:
           mkdir -p build/m10
           kicad-cli sch export netlist -o build/m10/atlas_m10_usb5v.net electronics/kicad/m10/atlas_m10_usb5v.kicad_sch
           test -s build/m10/atlas_m10_usb5v.net
+          python3 electronics/kicad/m10/validate_netlist.py build/m10/atlas_m10_usb5v.net
       - name: Generate schematic ERC report (findings not waived)
         run: |
           kicad-cli sch erc -o build/m10/atlas_m10_usb5v_erc.rpt electronics/kicad/m10/atlas_m10_usb5v.kicad_sch
