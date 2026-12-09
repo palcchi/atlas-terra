@@ -2,6 +2,7 @@ import { THREE } from './vendor/three-runtime.js';
 
 import { carrier } from './pcb.js';
 import { atlasParts } from './r4-parts.js';
+import { keysLayout } from './keys-layout.js';
 import { fastenerGuides, loadMechanicalGroups, mechanicalParts } from './mechanical.js';
 
 export const body = [242 * 104 / 338, 104, 14];
@@ -98,6 +99,15 @@ function detailMesh(group, part) {
     ribbon.name='LCD_folded_flex_concept';
     group.add(ribbon);
   } else if (part.id === 'controls') {
+    for (const [side,x0,y0,x1,y1] of keysLayout.tracks) {
+      const dx=x1-x0, dy=y1-y0;
+      const trace=box(group,[Math.hypot(dx,dy),.25,.025],0xbd9a4f,[(x0+x1)/2,(y0+y1)/2,side*.515],.4);
+      trace.rotation.z=Math.atan2(dy,dx);
+    }
+    for (const [x,y] of keysLayout.vias) {
+      cylinder(group,.325,.035,0xcbb375,[x,y,.535]);
+      cylinder(group,.325,.035,0xcbb375,[x,y,-.535]);
+    }
     for (const [ref,x,y] of atlasParts.keys.switches) {
       box(group,[3,2.5,1.2],0x414649,[x,y,1.1]).name=ref;
       cylinder(group,.75,.22,0xb3b5b4,[x,y,1.78]);
