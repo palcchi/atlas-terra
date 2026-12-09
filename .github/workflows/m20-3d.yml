@@ -4,6 +4,7 @@ on:
     paths:
       - 'electronics/kicad/m20/place_m20_preview.py'
       - 'electronics/kicad/m20/integrated_power.json'
+      - 'electronics/kicad/m16/AtlasVendor.pretty/**'
       - '.github/workflows/m20-3d.yml'
   workflow_dispatch:
 permissions:

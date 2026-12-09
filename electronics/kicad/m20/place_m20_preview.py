@@ -34,6 +34,11 @@ def load(p):
     b.Add(fp)
     for pad in fp.Pads():
         n=pad.GetNumber()
+        legacy_shield={"J3":"11","J4":"S1"}
+        if n and n==legacy_shield.get(p["ref"]):
+            # KiCad 9 library aliases for shield contacts renamed in KiCad 10.
+            n="SH"
+            pad.SetNumber(n)
         if n and n not in p["pins"]:raise RuntimeError("Unexpected pad "+p["ref"]+" "+n)
         if p["pins"].get(n) is not None:pad.SetNet(nets[p["pins"][n]])
     fps[p["ref"]]=fp
@@ -44,7 +49,7 @@ for p in spec["components"]:
 # Reserve large components, connector edge and processor support. These
 # coordinates are candidate placement only and do not approve the casing.
 anchors={"U1":(117,104),"U2":(115,93),"U3":(136,95),"Y1":(124,91),"L1":(108,93),
-         "J3":(141,139),"J4":(126,144),"U4":(126,138),"U5":(120,135),
+         "J3":(141,139),"J4":(126,144),"U4":(126,138),"U5":(120,135),"U6":(126,115),
          "U7":(140,121),"U8":(121,124),"L2":(112,118),"L3":(129,123)}
 rects={}
 def courtyard(fp):
@@ -80,7 +85,7 @@ for ref in anchors:
 counts={}
 def targets(p):
     pts=[]
-    for net in set(p["pins"].values()):
+    for net in sorted(n for n in set(p["pins"].values()) if n is not None):
         if not net or net=="GND":continue
         opts=net_anchor.get(net,[])
         if not opts:continue
@@ -107,6 +112,6 @@ for p in sorted((p for p in spec["components"] if p["ref"] not in major and p["r
 pcb.SaveBoard(sys.argv[1],b)
 report={"revision":"M20-3D-PACKAGING-0","fabrication_allowed":False,"board_outline_mm":[52,64],"missing_footprints":missing_footprints,"copper_layers":4,
 "routed_tracks":0,"component_count":len(fps),"footprints":[{"ref":ref,"footprint":part_by_ref[ref]["footprint"],"value":part_by_ref[ref]["mpn_or_value"],"dnp":bool(part_by_ref[ref]["dnp"]),"model_paths":[str(m.m_Filename) for m in fp.Models()],"x_mm":round(xy(fp.GetPosition())[0]-100,3),"y_mm":round(xy(fp.GetPosition())[1]-85,3),"rotation_deg":fp.GetOrientationDegrees(),"courtyard_mm":[round(v-(100 if i%2==0 else 85),3) for i,v in enumerate(rects[ref])]} for ref,fp in fps.items()],
-"warnings":["No routing or copper zones","M20 incomplete, U6 missing footprint, bench headers retained","No housing/connector/mechanical collision proof","High-speed and power placement unreviewed","No verified 3D model completeness"]}
+"warnings":["No routing or copper zones","Integrated draft: bench headers retained","No housing/connector/mechanical collision proof","High-speed and power placement unreviewed","No verified 3D model completeness"]}
 Path(sys.argv[2]).write_text(json.dumps(report,indent=2)+"\n")
 print("M20_PACKAGING_ONLY: "+str(len(fps))+" actual footprints, 4 copper layers, no tracks")

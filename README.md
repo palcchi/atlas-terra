@@ -72,3 +72,5 @@ The [archived offline viewer](archive/atlas-360-offline.html) is a self-containe
 ## Scope of this prototype
 
 The 3D study demonstrates form, control placement, the radial display menu, and the camera hinge. Camera capture, audio playback, microphone input, and the Terra assistant are product intentions. The exact physical dimensions, engineering specifications, and original logo export are open items.
+
+[Post-M20 engineering changes and validation](docs/POST-M20-ENGINEERING.md)

@@ -5,6 +5,16 @@ sys.path.insert(0,str(HERE.parent/"m10"))
 from validate_netlist import parse,graph,elements
 d=json.loads((HERE/"integrated_power.json").read_text())
 root=parse(Path(sys.argv[1]).read_text())
+declared_no_connect = {(part["ref"], pin) for part in d["components"]
+                       for pin, net in part["pins"].items() if net is None}
+for net in elements(elements(root, "nets")[0], "net"):
+    name = elements(net, "name")[0][1]
+    if name.startswith("unconnected-("):
+        nodes = elements(net, "node")
+        assert len(nodes) == 1, name
+        pin = (elements(nodes[0], "ref")[0][1], elements(nodes[0], "pin")[0][1])
+        assert pin in declared_no_connect, (name, pin)
+        net[0] = "isolated_net"
 actual={n:frozenset(x for x in ns if not x[0].startswith("#")) for n,ns in graph(root).items() if not n[0].startswith("#")}
 groups={}
 for p in d["components"]:

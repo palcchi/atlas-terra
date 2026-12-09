@@ -8,7 +8,7 @@
   "regulator": {
     "nominal_v": 3.3066666666666666,
     "reference": "SLVSC58B Figure 10, Tables 2 and 4; modified manual enable pulldown, separate gauge supply",
-    "footprint": "RNM custom land pattern pending, no guessed pads",
+    "footprint": "TI RNM0015A from drawing 4222000/B",
     "enable": "jumper opens -> 100k pulldown disables regulator; not momentary latch or guaranteed system hard-off",
     "caveat": "load transient, min input and temperature, effective capacitance, current headroom, layout and reverse current not validated"
   },
@@ -21,7 +21,7 @@
       "ref": "U1",
       "value": "TPS63070RNMR",
       "mpn": "TPS63070RNMR",
-      "footprint": "",
+      "footprint": "AtlasVendor:TI_RNM0015A",
       "pins": {
         "1": "REG_ENABLE",
         "2": "REG_PG",

@@ -1,0 +1,4 @@
+(sym_lib_table
+ (version 7)
+ (lib (name "Atlas")(type "KiCad")(uri "${KIPRJMOD}/Atlas.kicad_sym")(options "")(descr "Atlas schematic symbols"))
+)

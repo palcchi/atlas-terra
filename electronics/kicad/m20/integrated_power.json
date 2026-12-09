@@ -393,7 +393,7 @@
         "8": "CARD_D1",
         "9": "CARD_DETECT",
         "10": "GND",
-        "11": "GND"
+        "SH": "GND"
       },
       "origin": "m17:J3"
     },
@@ -1111,7 +1111,7 @@
         "B8": null,
         "B9": "USB_VBUS_RAW",
         "B12": "GND",
-        "S1": "GND"
+        "SH": "GND"
       },
       "dnp": false,
       "origin": "m17:J4"
@@ -1131,7 +1131,7 @@
     {
       "ref": "U5",
       "mpn_or_value": "TPS259530DSGR",
-      "footprint": "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
+      "footprint": "AtlasVendor:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
       "pins": {
         "1": "USB_DVDT",
         "2": "USB_UVLO",
@@ -1316,7 +1316,7 @@
       "ref": "U6",
       "value": "TPS63070RNMR",
       "mpn": "TPS63070RNMR",
-      "footprint": "",
+      "footprint": "AtlasVendor:TI_RNM0015A",
       "pins": {
         "1": "REG_ENABLE",
         "2": "REG_PG",
