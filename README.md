@@ -8,6 +8,17 @@ Atlas is an industrial design concept for an iPod-sized device that brings a cam
 - [Asset inventory, viewer behavior, and maintenance](docs/VIEWER.md)
 - [Open decisions and validation plan](docs/ROADMAP.md)
 
+
+## Engineering prototype V1
+
+Atlas is evolving from a visual study into a **physical-prototype engineering project**. The interactive 3D viewer remains the visual baseline; it is not evidence of a fabricated device. **SIM cards and cellular modems are excluded from V1**. Wi-Fi and offline-first camera/music features are the connectivity direction.
+
+- [Engineering audit and current implementation status](docs/ENGINEERING_AUDIT.md)
+- [Hardware V1 requirements, electrical concept and validation gates](docs/HARDWARE_V1.md)
+- [Mechanical assembly hierarchy, hinge and wheel requirements](docs/MECHANICAL_V1.md)
+
+Current status: no manufacturing CAD, real schematic/routed PCB, firmware, validated thermal measurements or physical prototype. Do not treat the GLB as dimensioned CAD or a browser canvas as embedded firmware.
+
 ## Start detailing the model
 
 Open [atlas.blend](assets/models/atlas.blend) in Blender 4.3 or later. It contains editable geometry, materials, packaged textures, hardware anchors, and the imported camera animation. This is a Blender scene reconstructed from the exported GLB. The project also includes the [canonical portfolio GLB](assets/models/atlas.glb) as it was published.
