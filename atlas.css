@@ -266,3 +266,5 @@
 #hinge-settings input { accent-color: var(--accent); }
 #hinge-output { font-variant-numeric: tabular-nums; }
 #hinge-summary { flex-basis: 100%; color: var(--muted); margin: 0; }
+#assembly-settings label { min-width: 0; }
+#assembly-settings #assembly-part { max-width: min(56vw, 330px); }
