@@ -1,0 +1,52 @@
+name: Atlas M19 charger schematic and diagnostics
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m19/**'
+      - 'firmware/power/atlas_charger.*'
+      - 'firmware/tests/test_charger.c'
+      - '.github/workflows/m19-charger.yml'
+  workflow_dispatch:
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/power firmware/power/atlas_charger.c firmware/tests/test_charger.c -o /tmp/test_charger
+          /tmp/test_charger
+  eda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Verify native schematic connectivity
+        run: |
+          mkdir -p build/m19/schematic
+          kicad-cli sch export netlist -o build/m19/charger.net electronics/kicad/m19/atlas_m19_charger.kicad_sch
+          python3 electronics/kicad/m19/validate_charger.py build/m19/charger.net
+      - name: Footprint candidate pad-number audit
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json,pcbnew
+          from pathlib import Path
+          d=json.loads(Path('electronics/kicad/m19/charger_design.json').read_text())
+          for p in d['components']:
+              lib,name=p['footprint'].split(':')
+              fp=pcbnew.FootprintLoad('/usr/share/kicad/footprints/'+lib+'.pretty',name)
+              assert fp is not None,p['footprint']
+              assert {pad.GetNumber() for pad in fp.Pads() if pad.GetNumber()}==set(p['pins']),p['ref']
+          print('Candidate pad sets matched; physical RTW land pattern and layout not approved.')
+          PY
+      - name: ERC and schematic rendering
+        run: |
+          kicad-cli sch erc -o build/m19/erc.rpt electronics/kicad/m19/atlas_m19_charger.kicad_sch
+          cat build/m19/erc.rpt
+          kicad-cli sch export svg -o build/m19/schematic/ electronics/kicad/m19/atlas_m19_charger.kicad_sch
+          grep -Eq 'Errors 0 ' build/m19/erc.rpt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m19-charger-draft
+          path: build/m19/
+          if-no-files-found: warn
