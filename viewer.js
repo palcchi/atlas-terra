@@ -1,7 +1,9 @@
-import { THREE, OrbitControls, GLTFLoader, RoomEnvironment } from './vendor/three-runtime.js';
+import { THREE, OrbitControls, RoomEnvironment } from './vendor/three-runtime.js';
 
-import { body, worldPerMm, components, createAssembly, exportPackaging } from './hardware.js';
+import { body, components, createAssembly, exportPackaging } from './hardware.js';
 import { createSimulator } from './simulator.js';
+import { createExterior, exteriorObj } from './exterior.js';
+import { apps, appIndex, reelOffset, wheelRotation } from './launcher.js';
 
 const device = { screen: 'Home', detail: '', menu: null, cameraFront: false };
 let onScreenChange = () => {};
@@ -40,7 +42,7 @@ const parts = [
   { id:'screen', name:'Display', text:'The radial launcher and app states appear on the LCD.', normal:front, view:'front', side:'left' },
   { id:'navigation', name:'Directional pad', text:'Moves through the interface.', normal:front, view:'front', side:'left' },
   { id:'shutter', name:'Shutter', text:'Takes a photo. Press twice for Home.', normal:front, view:'front', side:'right' },
-  { id:'terra', name:'Terra button', text:'Opens the Terra concept screen.', normal:front, view:'front', side:'right' },
+  { id:'terra', name:'Terra button', text:'Opens Terra for short music commands.', normal:front, view:'front', side:'right' },
   { id:'wheel', name:'Scroll wheel', text:'Press to open. Roll to browse.', normal:left, view:'wheel', side:'left' },
   { id:'keyring', name:'Strap loop', text:'A fixed loop for a strap or keychain.', normal:front, view:'front', side:'right' },
   { id:'power', name:'Power', text:'Turns Atlas on and off.', normal:right, view:'right', side:'right' },
@@ -48,6 +50,14 @@ const parts = [
   { id:'speaker', name:'Speaker', text:'The rear grille lets sound out.', normal:back, view:'rear', side:'right' },
   { id:'usb', name:'USB-C', text:'Bottom port for power and audio.', normal:bottom, view:'bottom', side:'left' },
 ];
+
+function downloadObj(geometry, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([geometry], { type: 'text/plain' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
 
 async function start() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -79,42 +89,23 @@ async function start() {
   controls.enableDamping=!motion.matches;
   controls.update();
 
-  const gltf = await new GLTFLoader().loadAsync(new URL('./assets/models/atlas.glb', import.meta.url).href);
-  const subject=gltf.scene;
-  scene.add(subject);
-  const enclosure = new THREE.Box3();
-  for (const name of ['Mid-frame', 'Front shell', 'Rear shell']) {
-    enclosure.union(new THREE.Box3().setFromObject(subject.getObjectByName(name.replaceAll(' ', '_'))));
-  }
-  const size = enclosure.getSize(new THREE.Vector3());
-  if (![size.x, size.y, size.z].every(value => Number.isFinite(value) && value > 0)) {
-    throw Error('Housing meshes missing');
-  }
-  subject.scale.set(...body.map((value, axis) => value * worldPerMm / size.getComponent(axis)));
-  const showAssembly = createAssembly(subject);
   const brand = new Image();
   brand.src = './assets/reference/atlas-logo.svg';
+  const lcd = document.createElement('canvas');
+  lcd.width = 651;
+  lcd.height = 495;
+  const paint = lcd.getContext('2d');
+  paint.scale(3, 3);
+  const lcdTexture = new THREE.CanvasTexture(lcd);
+  lcdTexture.colorSpace = THREE.SRGBColorSpace;
+  lcdTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const { subject, rotor, hinge } = createExterior(lcdTexture);
+  scene.add(subject);
+  const showAssembly = createAssembly(subject);
+  const exteriorExport = document.querySelector('#exterior-export');
+  exteriorExport.disabled = false;
+  exteriorExport.addEventListener('click', () => downloadObj(exteriorObj(subject), 'atlas-r2-exterior.obj'));
 
-  const rotor=subject.getObjectByName('Scroll_wheel_rotor');
-  const display=subject.getObjectByName('Figma_display');
-  if(!rotor||!display?.material?.map)throw Error('Scroll wheel or LCD missing');
-  const figmaScreen=display.material.map.image;
-  const lcd=document.createElement('canvas');
-  lcd.width=651;
-  lcd.height=495;
-  const paint=lcd.getContext('2d');
-  paint.scale(3,3);
-  const lcdTexture=new THREE.CanvasTexture(lcd);
-  lcdTexture.colorSpace=THREE.SRGBColorSpace;
-  lcdTexture.flipY=false;
-  lcdTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  display.material=display.material.clone();
-  display.material.map=lcdTexture;
-  display.material.toneMapped=false;
-  display.material.needsUpdate=true;
-  const menuItems=['Terra','Camera','Music','Album','Videos','Games','Network'];
-  const detent=Math.PI/7;
-  const reelLength=menuItems.length;
   let menuTarget=1, menuPosition=1, wheelAngle=0, drag=null;
   let menuOpen=false, menuReveal=0, menuDirty=true;
   brand.addEventListener('load', () => { menuDirty = true; });
@@ -122,105 +113,68 @@ async function start() {
     if (device.menu !== null) menuTarget = device.menu;
     menuOpen = device.menu !== null;
     menuDirty = true;
-    elements.menuLabel.textContent = menuOpen ? menuAt(Math.round(menuTarget)) : device.screen;
+    elements.menuLabel.textContent = menuOpen ? apps[appIndex(menuTarget)] : device.screen;
   };
 
-  const wrapIndex=index=>((index%reelLength)+reelLength)%reelLength;
-  const menuAt=index=>menuItems[wrapIndex(index)];
-
   function paintMenu() {
-    paint.fillStyle='#000';
-    paint.fillRect(0,0,217,165);
     paint.save();
-    paint.beginPath();
-    paint.roundRect(5,5,207,155,8);
-    paint.clip();
-    paint.fillStyle = device.screen === 'Off' ? '#101112' : device.screen === 'Home' ? '#1e2224' : '#f1eee7';
-    paint.fillRect(5,5,207,155);
+    const { screen, detail } = device;
+    paint.fillStyle = screen === 'Off' ? '#141516' : screen === 'Home' ? '#212424' : '#f3f0eb';
+    paint.fillRect(0, 0, 217, 165);
     paint.textAlign = 'left';
     paint.textBaseline = 'alphabetic';
-    if (device.screen === 'Home' && brand.complete && brand.naturalWidth) {
-      paint.drawImage(brand, 30, 42, 157, 65);
-    } else if (device.screen !== 'Off') {
-      paint.fillStyle = '#202426';
+    if (screen === 'Home' && brand.complete && brand.naturalWidth) {
+      paint.drawImage(brand, 34, 49, 149, 62);
+    } else if (screen !== 'Off') {
+      paint.fillStyle = '#212424';
       paint.font = '700 23px system-ui';
-      paint.fillText(device.screen, 20, 75);
-      paint.font = '500 12px system-ui';
-      paint.fillText(device.detail, 21, 98);
+      paint.fillText(screen, 18, 74);
+      paint.font = '500 11px system-ui';
+      paint.fillText(detail, 19, 96, 180);
     }
 
-    if(menuReveal>0){
-      paint.globalAlpha=menuReveal;
-      paint.fillStyle='#ccc';
-      paint.fillRect(5,5,207,155);
-
-      if(menuReveal>.999 && Math.abs(menuPosition-Math.round(menuPosition))<.001 && wrapIndex(Math.round(menuPosition))===1){
-        // The Camera detent has the original Figma LCD texture baked into the model.
-        paint.drawImage(figmaScreen,0,0,217,165);
-      } else {
-        paint.translate((menuReveal-1)*36,0);
-        paint.strokeStyle='#000';
-        paint.lineWidth=14;
-        paint.lineCap='round';
-        paint.beginPath();
-        paint.moveTo(1,54);
-        paint.lineTo(14,34);
-        paint.moveTo(12,67);
-        paint.lineTo(34,48);
-        paint.moveTo(2,147);
-        paint.lineTo(13,160);
-        paint.stroke();
-
-        paint.fillStyle='#ff6b38';
-        paint.beginPath();
-        paint.arc(10,102,2.5,0,2*Math.PI);
-        paint.fill();
-
-        paint.textBaseline='middle';
-        paint.textAlign='center';
-        for(let i=0;i<reelLength;i++){
-          const offset=wrapIndex(i-menuPosition+reelLength/2)-reelLength/2;
-          const angle=offset*.43;
-          const focus=1-Math.min(1,Math.abs(offset));
-          const edgeOpacity=1-THREE.MathUtils.smoothstep(Math.abs(offset),1.75,2.02);
-          paint.save();
-          paint.translate(-4+Math.cos(angle)*27,102+Math.sin(angle)*47);
-          paint.rotate(angle*.8);
-          paint.globalAlpha=menuReveal*edgeOpacity;
-          paint.font=focus>.5?'600 11px system-ui':'400 9px system-ui';
-          const width=paint.measureText(menuItems[i]).width+9;
-          paint.fillStyle=focus>.5?'#ff6b38':'#000';
+    if (menuReveal > 0) {
+      paint.globalAlpha = menuReveal;
+      paint.fillStyle = '#e8e5df';
+      paint.fillRect(0, 0, 217, 165);
+      paint.strokeStyle = '#c8bdb1';
+      paint.lineWidth = 1;
+      paint.beginPath();
+      paint.arc(-25, 82, 88, -.94, .94);
+      paint.stroke();
+      paint.textBaseline = 'middle';
+      for (let i = 0; i < apps.length; i++) {
+        const offset = reelOffset(menuPosition, i);
+        const angle = offset * .41;
+        const focus = 1 - Math.min(1, Math.abs(offset));
+        const opacity = 1 - THREE.MathUtils.smoothstep(Math.abs(offset), 1.58, 2.13);
+        paint.save();
+        paint.translate(-25 + Math.cos(angle) * 88, 82 + Math.sin(angle) * 80);
+        paint.rotate(-angle * .38);
+        paint.globalAlpha = menuReveal * opacity;
+        if (focus > .55) {
+          paint.fillStyle = '#ff7543';
           paint.beginPath();
-          paint.roundRect(-7,-7,width,14,7);
+          paint.roundRect(-6, -11, 76, 22, 9);
           paint.fill();
-          paint.fillStyle='#fff';
-          paint.fillText(menuItems[i],width/2-7,.35);
-          paint.restore();
         }
+        paint.fillStyle = '#2e2a26';
+        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
+        paint.fillText(apps[i], 2, 0);
+        paint.restore();
       }
-    }
-    if (menuReveal > 0.98) {
-      paint.globalAlpha = 1;
-      paint.fillStyle = '#24282a';
-      paint.font = '600 11px ui-monospace, monospace';
+      paint.fillStyle = '#514841';
+      paint.font = '600 10px ui-monospace, monospace';
       paint.textAlign = 'right';
-      paint.fillText(`${wrapIndex(Math.round(menuPosition)) + 1} / ${reelLength}`, 194, 141);
+      paint.fillText(`${appIndex(menuPosition) + 1} / ${apps.length}`, 201, 143);
     }
     paint.restore();
-    lcdTexture.needsUpdate=true;
+    lcdTexture.needsUpdate = true;
   }
 
   onScreenChange();
   paintMenu();
-
-  const hinge = subject.getObjectByName('Camera_hinge');
-  const flipClip = gltf.animations.find(clip => clip.name === 'Camera flip');
-  if (!flipClip || !hinge) throw Error('Camera animation missing');
-  const mixer = new THREE.AnimationMixer(subject);
-  const action = mixer.clipAction(flipClip);
-  action.play();
-  action.paused=true;
-  let flipProgress=0;
+  let flipProgress = 0;
   let flipState=false;
   let assemblyActive = false;
   let tween=null;
@@ -401,12 +355,7 @@ async function start() {
   const isolation = document.querySelector('#assembly-part');
   const detail = document.querySelector('#assembly-detail');
   document.querySelector('#assembly-export').addEventListener('click', () => {
-    const geometry = new Blob([exportPackaging(isolation.value)], { type: 'text/plain' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(geometry);
-    link.download = `atlas-${isolation.value || 'packaging'}.obj`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    downloadObj(exportPackaging(isolation.value), `atlas-${isolation.value || 'packaging'}.obj`);
   });
   for (const part of components) isolation.add(new Option(part.name, part.id));
 
@@ -415,7 +364,7 @@ async function start() {
     const part = components.find(item => item.id === isolation.value);
     detail.textContent = part
       ? `${part.name} · ${part.size.join(' × ')} mm (W × H × D). ${part.detail}`
-      : 'The outline is the 62 × 104 × 14 mm body. Drag to orbit or choose a component to inspect its dimensions.';
+      : 'The outline is the 74.5 × 104 × 14 mm body. Drag to orbit or choose a component to inspect its dimensions.';
   }
   mode.addEventListener('click', () => {
     assemblyActive = !assemblyActive;
@@ -428,6 +377,10 @@ async function start() {
     isolation.value = '';
     updateAssembly();
     pose(assemblyActive ? 'assembly' : (flipState ? 'front' : 'angle'));
+  });
+  document.querySelectorAll('[data-view]').forEach(button => {
+    button.disabled = false;
+    button.addEventListener('click', () => pose(button.dataset.view));
   });
   slider.addEventListener('input', updateAssembly);
   isolation.addEventListener('change', updateAssembly);
@@ -513,10 +466,10 @@ async function start() {
     }
     const destination=Number(flipState);
     if(flipProgress!==destination){
-      const step=motion.matches?1:delta/flipClip.duration;
+      const step = motion.matches ? 1 : delta / 0.72;
       flipProgress=flipState?Math.min(1,flipProgress+step):Math.max(0,flipProgress-step);
-      action.time=flipProgress*flipClip.duration;
-      mixer.update(0);
+      const ease = flipProgress * flipProgress * (3 - 2 * flipProgress);
+      hinge.rotation.x = Math.PI * ease;
     }
     const oldPosition=menuPosition;
     const oldReveal=menuReveal;
@@ -524,7 +477,7 @@ async function start() {
     const immediate=motion.matches;
     menuPosition=immediate||Math.abs(menuTarget-menuPosition)<.001?menuTarget:THREE.MathUtils.damp(menuPosition,menuTarget,12,delta);
     menuReveal=immediate||Math.abs(revealTarget-menuReveal)<.002?revealTarget:THREE.MathUtils.damp(menuReveal,revealTarget,menuOpen?7.5:11,delta);
-    const spinAngle=-(menuPosition-1)*detent;
+    const spinAngle = wheelRotation(menuPosition);
     if(spinAngle!==wheelAngle){
       wheelAngle=spinAngle;
       rotor.rotation.z=wheelAngle;
