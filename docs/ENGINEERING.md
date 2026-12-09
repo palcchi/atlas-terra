@@ -1,64 +1,78 @@
-# Atlas mechanical and electrical study
+# Atlas R2 engineering study
 
-Atlas is a dedicated MP3/MP4 player with a physical wheel, pocket camera and small games. This simulation tests how those functions fit into an iPod-sized body, how a user moves between them, and which ideas cost the most space.
+Atlas is an offline-first pocket player. The revision follows the orthographic Figma board, reproduces the external geometry in the browser, and reserves space for a custom carrier, LCD, speaker, microphone, battery and reversible camera.
 
-## Enclosure and scale
+## Dimensions and materials
 
-| Item | Target or reference | Design consequence |
+| Item | Target or measured simulator envelope | Design implication |
 | --- | --- | --- |
-| Atlas body, height × width × depth | 104 × 62 × 14 mm | This is the housing envelope. The camera, raised keys, and strap loop sit outside it. |
-| 120 GB iPod classic | 103.5 × 61.8 × 10.5 mm | Atlas adds 0.5 mm height, 0.2 mm width, and 3.5 mm depth to this particular reference. |
-| Display active area | Target 2.5-inch diagonal, 4:3, about 50.8 × 38.1 mm | Compare native panel options around 480 × 360. Allow room for a bezel, display flex, carrier and connector. |
-| Display assembly | 54 × 43 × 2.5 mm | Allocation in the packaging viewer. The exterior keeps the original Figma-inspired display proportions. Match the real panel and cover opening in the next CAD pass. |
-| Front plate and rear cover | Start with 1.2 mm nominal walls and validate locally | Model bosses, inserts, grille openings, tolerances and ribs after part selection. |
-| External controls | Check 1–2 mm key protrusion and shallow wheel exposure as ergonomic study targets | Use a reach model to check wheel placement, pocket activation, d-pad travel and the position of both front buttons. |
+| Bare enclosure (H × W × D) | 104 × 74.5 × 14 mm | Body width follows the Figma front frame's 242:338 ratio. The iPod classic 120 GB reference is 103.5 × 61.8 × 10.5 mm. |
+| Overall parked (H × W × D) | Approx. 113.7 × 86.1 × 23.4 mm | The loop, wheel, front keys and rear lens project beyond the body. These numbers are bounds from the visual model. |
+| Lens facing forward | Approx. 139.1 mm total height | The camera pod rises above the front edge, matching the Figma front-facing silhouette. |
+| Camera halfway through pivot | Approx. 54.1 mm overall depth | Requires free space behind the player while flipping. The hinge rotates outward from the rear. |
+| Cover and display | 66.7 × 50.7 mm cover; 54 × 43 × 2.5 mm allocated LCD package | The black surround follows Figma. A candidate panel's visible area will be smaller. Validate bezel masking and the flex route. |
+| Main board | 52 × 62 × 1.2 mm | Four 2.2 mm non-plated mounting holes and ten placement regions. The highest allocated component sits 2.8 mm above the board face. |
+| Battery | 38 × 26 × 4.5 mm placeholder | Recheck vendor drawing, tab protection, expansion space, thermistor, connector and retention under load. |
 
-The viewer measures the imported housing meshes and scales their three axes independently at runtime. The underlying Blender and GLB remain the editable industrial design source. [hardware.js](../hardware.js) holds the millimetre dimensions for the separate packaging volumes. The model tests gross placement with simplified geometry. Cable bends, screw bosses, mechanical stops and connectors require a tolerance stack and a dedicated CAD pass.
+Start with a pearl-white PA12 mock-up, a clear hard-coated polycarbonate cover, orange and black PC/ABS keycaps, silicone returns, a matte-black polymer camera pod and a stainless-steel hinge pin. For moulded housing, evaluate PC/ABS and local metal inserts. A polymer RF window avoids placing a continuous metal shell around the antenna. The metal strap loop needs its own structural insert and RF check. No water-resistance rating is assumed.
 
-## Components and materials
+[Apple size reference](https://support.apple.com/en-gb/112321) · [Figma exterior board](https://www.figma.com/design/BXWO8O79f3Dveksw6SJCbC/-1-Project--Copy-?node-id=32-356)
 
-| Component | Proposed material or part type | Advantage | Main trade-off |
-| --- | --- | --- | --- |
-| Front and rear enclosure | MJF/SLS PA12 for a physical shape study. Pearl-white PC/ABS if a moulded enclosure is developed. | Keeps the white Figma finish and leaves options for a radio-transparent cover. | PA12 texture differs from moulded plastic. Validate panel flex, bosses and enclosure split. |
-| Mid-frame and accent trim | PA12 or PC/ABS frame for early mock-ups. Consider a local anodised aluminium trim. | A local trim can support the premium look and leave an RF window. | Metal near either antenna needs clearance. An all-metal shell complicates RF and increases mass. |
-| Cover lens | Hard-coated clear polycarbonate first. Consider strengthened glass later. | Polycarbonate is light and impact-tolerant. | Scratch visibility and optical flatness need review. |
-| Wheel and buttons | Textured orange PC/ABS wheel and d-pad, black PC/ABS round buttons, silicone returns and tactile switches. | Distinct shapes support navigation by feel. A magnetic encoder or a mechanical wheel encoder can be evaluated side by side. | A shaft or opening introduces dirt and water paths. Validate the detent and press action while wearing gloves and carrying the device. |
-| Camera and hinge | Compact camera assembly, matte-black polymer housing, a steel hinge pin, end stops and flexible interconnect. | One camera can face front or rear through a 180° sweep. | The flex path, connector access, impact exposure, and repeated bending drive the risk. A fixed rear lens is the mechanical fallback. |
-| Speaker | Small chamber with silicone gasket and a duct to the rear grille. | One compact driver supports preview and game audio. | The geometric reservation still needs an acoustic path. USB-C audio can be evaluated for private listening. |
-| Storage and USB-C | Local flash or eMMC, plus a USB-C daughterboard for charging and media transfer. | A removable port board simplifies service. Internal flash avoids another side opening. | USB audio interoperability and the media-transfer mode need validation. |
-| Battery | Reserve a 34 × 26 × 4.5 mm cell envelope and allowances for retention, expansion and connector routing. | The separate volume makes the depth and centre of mass visible early. | Select a protected cell only after measuring load and checking an actual supplier drawing. Runtime and battery capacity remain open. |
-| Strap loop | Keep the small loop as an exterior detail. Use a captured or reinforced mount if implemented. | Provides a convenient carry point distinct from the orange wheel. | Adds pocket snag potential and needs a pull test. |
+## Mechanical sequence
 
-## Custom PCB and operating system
+- **Wheel.** Orange rotor rotates on a captured axle. Quadrature A/B advances one launcher detent. A separate axial switch selects. Tie the software direction to the encoder pin assignment and detent threshold. The simulator uses a single positive detent to move the exposed left rim downward and advance the reel in the same direction.
+- **Front keys.** Raised d-pad over four tact switches and two separate buttons over their switches. Use an anti-tilt guide and return membrane. Shutter opens Camera and captures in Camera. A double press goes to Home. Terra opens the voice-command screen.
+- **Camera pod.** Hinge axis across the top-left rear edge, 0° parked rear-facing and 180° open front-facing. Add hard stops, a friction or sprung detent, and a dynamic-rated CSI flex in a protected service loop. Route the flex across the hinge through strain relief on both ends. Check supplier bend radius, electrical integrity through the sweep, cycle life, drop protection and body clearance. A fixed rear pod is the fallback.
+- **Bottom edge.** USB-C centered. Perforations on either side preserve Figma's layout. A bottom-port MEMS mic needs its own gasket and acoustic path. The mono speaker uses a separate sealed volume and duct to the rear star grille.
 
-**Bench prototype.** Evaluate a compute module, a vendor carrier, an LCD, a camera module and a simple encoder on a bench. Raspberry Pi CM4 is a candidate for Linux, MIPI CSI/DSI and hardware video decode. Its actual 40 × 55 mm outline is represented rotated in the simulation. A 5.078 mm or 6.578 mm attached stack from the CM4 datasheet exceeds the viewer’s 2 mm compute allocation. A stack over the shown carrier would start around Z = −0.2 mm and reach Z ≈ +4.88 mm even with the shorter connection. The display begins around Z = +3.25 mm in that overlapping footprint. The nominal short stack would interfere by about 1.6 mm before clearances. Keep the CM4 for bench bring-up. For a 14 mm product, offset the compute board from the LCD build-up, select a thinner compute platform, or revise the body depth.
+## Display, camera and compute
 
-**Carrier architecture.** Use a custom carrier after proving display, codecs, camera and inputs. Partition USB-C input and the charging/rail circuitry, the host and storage, display/camera connectors, an I²S audio path with speaker amplification, and keys/encoder. Route antenna connections toward a suitable RF window and allocate access to service connectors. A hardware candidate needs schematic and layout review against connector data, supplier drawings, antenna restrictions and thermal requirements before fabrication. The green volumes in the simulator are mechanical placeholders.
-
-**Atlas OS.** Start with embedded Linux and one full-screen launcher. Decode local MP3 and H.264/AAC-in-MP4, enumerate media from local storage, and maintain a small file index and playback state. Map the wheel, d-pad and buttons to input events. Test quick resume, screen-off audio, interrupted media, low battery and a safe shutdown before adding a background streaming service. The browser demo exercises the user flow using browser decoders and a generated test melody. Camera scenes, Wi-Fi and Terra are simulated. Album captures last for the page session.
-
-## Product scope
-
-| Decision | Benefit | Cost or gate |
+| Subsystem | Candidate | Decision |
 | --- | --- | --- |
-| Keep local MP3/MP4, physical wheel, camera and one minigame | Gives Atlas a standalone function and distinctive controls. | Verify codec performance, battery life and one-handed access. |
-| Keep the 180° hinge in the portfolio concept | Shows a concrete design investigation and makes one lens do two jobs. | Validate cable routing and the full motion sweep. If clearance or fatigue fails, use a fixed rear lens. |
-| Keep Wi-Fi as the first online path | Lets the prototype test buffering, reconnection and browser/service constraints ahead of cellular. | A real service needs its own authentication, access rights and playback integration. |
-| Defer LTE, SIM tray and eSIM | Protects enclosure space and time for the media and control experience. | Standalone mobile data requires a modem, antenna design, power budget, carrier approval where applicable, and a plan for provisioning. |
-| Defer microphone and Terra voice integration | Keeps experimentation with the dedicated hardware shortcut. | Voice capture, wake behaviour, privacy, networking and battery cost can be reconsidered after the offline core works. |
-| Drop a mandatory touchscreen and remove unassigned side controls from the hardware brief | Preserves clear physical navigation and saves parts. | The legacy exterior still shows the lower side detail. Test wheel/d-pad reach before committing to tooling. |
+| Bench compute | Raspberry Pi Zero 2 W, 65 × 30 mm | Its CSI-2 and H.264 capability make it useful for an externally wired prototype. The full dev board has connectors and a form factor distinct from the 30 × 31 mm R2 SoM allocation. |
+| LCD | Waveshare 2.4-inch 320 × 240 ILI9341 SPI module | Use it externally for launcher, camera preview experiments and controls. The board is 70.5 × 43.3 mm. Target a bare 2.4–2.5-inch IPS assembly for the enclosure. Select a panel plus supported parallel RGB or DSI path if 30 fps video matters. |
+| Camera | Raspberry Pi Camera Module 2 / Sony IMX219, 8 MP bench reference | The standard board is approx. 25 × 24 × 9 mm. Use it externally to validate libcamera, exposure and capture. The R2 pod uses a 16 × 16 × 7 mm camera-head allocation. A compact CSI module or an optical-board redesign needs a vendor drawing, supported drivers and lens-cover validation. |
+| Camera upgrade | IMX708 Camera Module 3, autofocus | Explore externally if AF is important. The standard 25 × 24 × 11.5 mm assembly adds depth. It is outside the illustrated R2 camera-head allocation. |
+| Speaker / mic | Gasketed mono chamber, I²S class-D amplifier, PDM or I²S MEMS microphone | Keep analog and switching noise out of the audio path. Validate voice while audio plays, including ducking and noise rejection. |
 
-## Verification priorities
+A full RGB565 frame at 320 × 240 and 30 fps alone needs 36.9 Mbit/s before bus commands, refresh, tearing control and overhead. Hardware decoding on the host and display refresh are separate bottlenecks.
 
-1. Measure thumb reach with scaled front and side prints. Compare the wheel at its Figma position with one alternative using a foam mock-up.
-2. Close a detailed enclosure around actual panel, battery, audio and connector CAD. Add hinge travel, circuit-board mating connectors, RF keep-outs and assembly tools.
-3. Measure average and transient power for audio, video, camera and Wi-Fi. Choose the cell and thermal approach from the results.
-4. Compare navigation steps and capture timing from Home. Test both hinge positions and whether the shutter double-press conflicts with quick capture.
-5. Test a locally hosted media catalog over Wi-Fi before evaluating specialised streaming services or cellular.
+[Raspberry Pi Zero 2 W brief](https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008359-DS-1-raspberry-pi-zero-2-w-product-brief.pdf) · [Waveshare LCD](https://www.waveshare.com/product/displays/lcd-oled/2.4inch-lcd-module.htm) · [Raspberry Pi camera specifications](https://www.raspberrypi.com/documentation/accessories/camera.html)
 
-## References
+## Custom carrier PCB
 
-- [Apple iPod classic (120 GB) technical specifications](https://support.apple.com/en-gb/112321)
-- [Raspberry Pi Compute Module 4 product brief](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008169-DS-4-cm4-product-brief.pdf)
-- [Raspberry Pi Compute Module 4 datasheet, mechanical dimensions](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf#page=14)
-- [Atlas Figma industrial design and annotation board](https://www.figma.com/design/BXWO8O79f3Dveksw6SJCbC/-1-Project--Copy-?node-id=32-356)
+Open [atlas-r2-placement.kicad_pcb](../hardware/atlas-r2-placement.kicad_pcb) in KiCad. The outline, holes and ten movable placement regions use the same coordinates as the web board in [pcb.js](../pcb.js). These are keep-out and placement envelopes. The file has no electrical nets or routed copper. Select real part numbers, footprints and pinouts before drawing a schematic or preparing Gerbers.
+
+| Ref | Block | Proposed signal path |
+| --- | --- | --- |
+| U1 | SoM landing zone | USB 2.0, camera CSI-2 plus I²C/reset, display interface, I²S/PDM, interrupts and GPIO. |
+| J1 / J2 | LCD and CSI flex | J1 carries the selected display bus and separate LED/backlight enable. J2 carries CSI-2 plus the chosen camera power and control. |
+| J3 / U2 | USB-C and charger | Connector daughterboard carries CC, ESD-protected data and power. BQ24074 is a candidate single-cell power-path charger. Match input and charging current, thermal budget and NTC to the selected source and cell. |
+| J4 | Input flex | Wheel A/B/press, d-pad, shutter, Terra, power and shared ground via the front-control assembly. |
+| J5 / U4 | Protected cell and rail conversion | Battery and NTC enter the power path. Select buck, boost or buck-boost topology and output rails once the SoM and display are selected. |
+| U3 / J6 | Audio daughter harness | I²S amplifier to mono speaker and separate PDM or I²S microphone at the bottom port. |
+
+Proposed stack is top components and critical signals, a continuous ground reference, power/slow signals, and bottom signals. Resolve CSI/DSI differential geometry and impedance with the board vendor. Validate thermals, charging safety, ESD, audio noise and RF after placement. Mount and keep-out rules depend on selected footprints and supplier drawings.
+
+[TI BQ24074 product data](https://www.ti.com/product/BQ24074)
+
+## Atlas OS and Terra
+
+Embedded Linux with a single full-screen launcher is the proposed device architecture. Decode local media, hold playback state across screens, index the local library, and let wheel/buttons issue explicit navigation events. Atlas R2 demonstrates these flows in the browser, including MP3 and compatible MP4 playback, a photo album, a game and one-shot commands.
+
+| Command examples | Behaviour in the browser |
+| --- | --- |
+| Play music / putar lagu / lanjutkan musik | Opens Music and resumes the currently loaded local track. Plays the test melody if no file is loaded. |
+| Pause music / jeda musik | Pauses the local track or interrupts the melody. |
+| Open music / buka musik | Opens the Music screen. |
+
+The microphone runs only after **Use microphone** is pressed. The web demo uses the browser's speech service where available, which can involve server processing. Typed commands use the same parser. For physical hardware, benchmark a small local recognizer on the Linux host with noise and Indonesian speakers. ESP-SR MultiNet supports English and Chinese on ESP32-S3, so it is an option for an English-only low-power experiment. Indonesian support has to be validated with a different recognizer. No continuous wake word is needed for this interaction.
+
+[Browser SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) · [ESP-SR MultiNet](https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/speech_command_recognition/README.html)
+
+## What to defer
+
+- **An always-listening Siri-style assistant and arbitrary song titles.** Start with known commands and a selected track. Arbitrary titles require metadata indexing, recognition quality across names and disambiguation. Always-on listening also affects battery life and privacy.
+- **Compact autofocus and the exact flush camera silhouette.** The bench camera assemblies exceed the reserved pod volume. A smaller verified module and dynamic flex are prerequisites.
+- **Streaming services and LTE.** Demo Wi-Fi states now. Implement a controlled network library first. Commercial media services need supported app/API access, playback rights and often DRM. LTE needs antenna/RF clearance, SIM provisioning and measured current peaks.
+- **Production-ready thinness, runtime and sealing.** The viewer models fit by volume. A vendor-specific stack, camera-sweep CAD, hinge life, battery measurements and physical enclosure tests determine the workable final shape.
