@@ -19,3 +19,6 @@ BQ24074 linear charger remains a prior candidate only. For P4X consider BQ25895 
 
 ## CI
 [M18 workflow](https://github.com/palcchi/atlas-terra/actions/workflows/m18-power.yml) checks portable firmware, actual schematic netlist and ERC. PCB and STEP not generated for M18. Prior M17 remains unchanged. No SIM; removable microSD retained. Canonical exterior preserved.
+
+## P4X load worksheet
+See [scenario inputs](../../m18_power_scenarios.json) and [calculator](../../validate_m18_budget.py). Provisional simultaneous load 1.5 A at 3.3 V is 4.95 W; assuming two 85% efficient conversion stages requires about 6.85 W / 1.37 A at 5 V. This exceeds the present M17 source path and is not a measured load. USB current negotiation, pack discharge and temperature limits and real transient measurements remain required. No runtime or battery capacity is claimed. 
