@@ -1,5 +1,6 @@
 import { THREE } from './vendor/three-runtime.js';
 import { body, worldPerMm } from './hardware.js';
+import { hingeMechanism } from './mechanism.js';
 import { wheelRotor, wheelCenter } from './wheel.js';
 import { atlasParts } from './r5-parts.js';
 
@@ -146,6 +147,7 @@ export function createExterior(texture) {
 
   const loop = new THREE.Mesh(new THREE.TorusGeometry(7.25, 1.75, 20, 72), ringMetal);
   loop.position.set(width / 2 + 0.2, height / 2 + 0.2, 0);
+  loop.name='Strap_loop';
   subject.add(loop);
   extrude(subject, 'Loop_seat', roundRect(6, 9, 2), 3, dark, [width / 2 - 3, height / 2 - 3, 0], 0.3);
   marker(subject, 'keyring', [loop.position.x + 0.8, loop.position.y + 8.5, 1.8]);
@@ -155,15 +157,7 @@ export function createExterior(texture) {
   hinge.name = 'Camera_hinge';
   hinge.position.set(...camera.pivot);
   subject.add(hinge);
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 33, 40), dark);
-  axle.rotation.z = Math.PI / 2;
-  axle.position.copy(hinge.position);
-  subject.add(axle);
-  for (const side of [-1,1]) {
-    const x = camera.pivot[0] + side * 17.25;
-    extrude(subject,'Hinge_clevis',roundRect(2.35,6.5,1),3.3,dark,[x,camera.pivot[1]-2.15,camera.pivot[2]+1.25],.12);
-    drum(subject,'Axle_end_cap',1.13,.18,ringMetal,[x,camera.pivot[1]-.4,camera.pivot[2]-1.1]).rotation.y = Math.PI/2;
-  }
+  const hardware = hingeMechanism(subject,hinge);
   const pod = new THREE.Shape();
   pod.moveTo(-15.7, -1.1); pod.lineTo(15.7, -1.1); pod.lineTo(15.7, -21);
   pod.absarc(0, -21, 15.7, 0, -Math.PI, true);
@@ -204,7 +198,13 @@ export function createExterior(texture) {
   const flex = new THREE.Mesh(ribbon,new THREE.MeshStandardMaterial({color:0xca853b,side:THREE.DoubleSide}));
   flex.name='Moving flex nominal route';
   core.add(flex);
+  hinge.setAngle = (angle, inspect) => {
+    if (hinge.rotation.x===angle && !inspect) return;
+    hinge.rotation.x=angle;
+    if(inspect) hardware.update(angle);
+  };
   hinge.setInspection = active => {
+    hardware.inspect(active);
     core.visible = active;
     cameraSkin.material.transparent = active;
     cameraSkin.material.opacity = active ? .23 : 1;

@@ -94,6 +94,22 @@ def shell_parts():
     return front.clean(), rear.clean(), seal.clean()
 
 
+def hinge_hardware():
+    """Nominal pin and sleeves in the same body datum as the web cutaway."""
+    dim = PARTS["hinge"]
+    pivot = tuple(PARTS["camera"]["pivot"])
+    half = dim["shaftLength"] / 2
+    pin = cylinder(dim["shaftDiameter"], -half, half, 0, 0)
+    yield "Camera_hinge_pin", pin.rotate((0, 0, 0), (0, 1, 0), 90).translate(pivot), 0x9EA7AF
+    half_width = dim["clevisWidth"] / 2
+    sleeve = cylinder(dim["bushingOD"], -half_width, half_width, 0, 0).cut(
+        cylinder(dim["bore"], -half_width - .05, half_width + .05, 0, 0))
+    for label, side in (("left", -1), ("right", 1)):
+        x, y, z = pivot
+        location = (x + side * dim["clevisOffset"], y, z)
+        yield f"Bronze_camera_sleeve_{label}", sleeve.rotate((0, 0, 0), (0, 1, 0), 90).translate(location), 0xB6874C
+
+
 def wheel_solids():
     """Nominal rotor envelope and axle on the display-normal Z axis."""
     dim = PARTS["wheel"]
@@ -199,6 +215,9 @@ def outputs(step, web):
             ((.95,.26,.08),(.2,.22,.23),(.63,.69,.74)),
         ):
             assembly.add(solid,name=name,color=cq.Color(*color))
+        for name, solid, color in hinge_hardware():
+            rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
+            assembly.add(solid, name=name, color=cq.Color(*rgb))
         # Vendor-size reference bodies make the stack inspectable in the STEP viewer.
         for key, label, color in (
             ("lcd", "Atlas_LCD_target", (.16,.30,.35)),

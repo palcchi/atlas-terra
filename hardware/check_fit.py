@@ -1,7 +1,7 @@
 """Run conservative rigid-body checks for the Atlas packaging at 1-degree increments."""
 import json
 from pathlib import Path
-from atlas_mechanics import PARTS, WIDTH, HEIGHT, camera_pod, cylinder, shell_parts, slab, wheel_solids
+from atlas_mechanics import PARTS, WIDTH, HEIGHT, camera_pod, cylinder, shell_parts, slab, hinge_hardware, wheel_solids
 
 
 def put_box(item):
@@ -42,6 +42,13 @@ def run():
             for label, shell in (("front", front), ("rear", rear), ("seal", seal)):
                 assert shifted.intersect(shell).val().Volume() < 1e-6, (name, travel, label)
     print("Wheel tread, hub and axle clear the case at rest and at 0.15 and 0.30 mm inward.")
+    pin, sleeve_a, sleeve_b = [item[1] for item in hinge_hardware()]
+    for sleeve in (sleeve_a, sleeve_b):
+        assert pin.intersect(sleeve).val().Volume() < 1e-6
+        assert abs(pin.val().distance(sleeve.val()) - .05) < 1e-6
+    key = PARTS["keyTravel"]
+    assert key["freeGap"] + key["switchPretravel"] < key["capStop"]
+    print("Nominal pin/sleeve radial gap is 0.05 mm. Button stop follows nominal actuation.")
     result={
         "samples":samples,"minMm":minimum,"atDeg":samples.index(minimum),
         "conservativeMm":round(minimum-travel,3),

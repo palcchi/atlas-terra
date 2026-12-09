@@ -1,3 +1,4 @@
+import { reelMarkup, positionReel } from './lcd-reel.js';
 import { apps as menus, appIndex, commandIntent } from './launcher.js';
 const scenes = [
   { title: 'Ridgeline', sky: '#f5ac6f', near: '#383e45', far: '#7e6376' },
@@ -163,8 +164,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     } else if (page === 'Home') {
       markup = '<div class="sim-home"><img src="./assets/reference/atlas-logo.svg" alt="Atlas"><span>Press wheel to browse</span></div>';
     } else if (page === 'Menu') {
-      markup = `<div class="sim-list">${menus.map(name =>
-        `<button type="button" data-app="${name}" aria-pressed="${name === app}" class="${name === app ? 'current' : ''}">${name}</button>`).join('')}</div>`;
+      markup = reelMarkup();
     } else {
       const photo = album[photoIndex];
       const content = {
@@ -183,7 +183,11 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
         Games: `Signal Catch · ${score} pts`, Network: wifi ? 'Wi-Fi demo connected' : 'Offline',
       })[page];
     }
-    screen.innerHTML = markup;
+    screen.classList.toggle('has-reel',page==='Menu' && powered);
+    if (!screen.querySelector('.sim-reel') || page!=='Menu' || !powered) {
+      screen.innerHTML = markup;
+      if (page==='Menu' && powered) positionReel(screen,selected);
+    }
     if (page === 'Menu') {
       dial.setAttribute('aria-label', 'Scroll wheel. Selected ' + app);
       showMenuOnModel(selected);

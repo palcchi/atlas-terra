@@ -1,10 +1,12 @@
 import { THREE, OrbitControls, RoomEnvironment } from './vendor/three-runtime.js';
 
+import { atlasParts } from './r5-parts.js';
 import { assemblyParts, createAssembly } from './hardware.js';
 import { createSimulator } from './simulator.js';
 import { createExterior } from './exterior.js';
 import { meshObj } from './mesh-obj.js';
-import { apps, appIndex, reelOffset, wheelRotation } from './launcher.js';
+import { drawReel, dotUrl, positionReel } from './lcd-reel.js';
+import { apps, appIndex, wheelRotation } from './launcher.js';
 
 const device = { screen: 'Home', detail: '', menu: null, cameraFront: false };
 let onScreenChange = () => {};
@@ -92,6 +94,8 @@ async function start() {
 
   const brand = new Image();
   brand.src = './assets/reference/atlas-logo.svg';
+  const dot = new Image();
+  dot.src = dotUrl;
   const lcd = document.createElement('canvas');
   lcd.width = 651;
   lcd.height = 495;
@@ -118,7 +122,9 @@ async function start() {
 
   let menuTarget=1, menuPosition=1, wheelAngle=0, drag=null;
   let menuOpen=false, menuReveal=0, menuDirty=true;
-  brand.addEventListener('load', () => { menuDirty = true; });
+  for (const graphic of [brand,dot]) graphic.addEventListener('load', () => { menuDirty = true; });
+  Promise.all([document.fonts.load('400 9px Poppins'),document.fonts.load('600 11px Poppins')])
+    .then(()=>{menuDirty=true;}).catch(console.warn);
   onScreenChange = () => {
     if (device.menu !== null) menuTarget = device.menu;
     menuOpen = device.menu !== null;
@@ -143,41 +149,7 @@ async function start() {
       paint.fillText(detail, 19, 96, 180);
     }
 
-    if (menuReveal > 0) {
-      paint.globalAlpha = menuReveal;
-      paint.fillStyle = '#e8e5df';
-      paint.fillRect(0, 0, 217, 165);
-      paint.strokeStyle = '#c8bdb1';
-      paint.lineWidth = 1;
-      paint.beginPath();
-      paint.arc(-25, 82, 88, -.94, .94);
-      paint.stroke();
-      paint.textBaseline = 'middle';
-      for (let i = 0; i < apps.length; i++) {
-        const offset = reelOffset(menuPosition, i);
-        const angle = offset * .41;
-        const focus = 1 - Math.min(1, Math.abs(offset));
-        const opacity = 1 - THREE.MathUtils.smoothstep(Math.abs(offset), 1.58, 2.13);
-        paint.save();
-        paint.translate(-25 + Math.cos(angle) * 88, 82 + Math.sin(angle) * 80);
-        paint.rotate(-angle * .38);
-        paint.globalAlpha = menuReveal * opacity;
-        if (focus > .55) {
-          paint.fillStyle = '#ff7543';
-          paint.beginPath();
-          paint.roundRect(-6, -11, 76, 22, 9);
-          paint.fill();
-        }
-        paint.fillStyle = '#2e2a26';
-        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
-        paint.fillText(apps[i], 2, 0);
-        paint.restore();
-      }
-      paint.fillStyle = '#514841';
-      paint.font = '600 10px ui-monospace, monospace';
-      paint.textAlign = 'right';
-      paint.fillText(`${appIndex(menuPosition) + 1} / ${apps.length}`, 201, 143);
-    }
+    if (menuReveal > 0) drawReel(paint,menuPosition,menuReveal,dot);
     paint.restore();
     lcdTexture.needsUpdate = true;
   }
@@ -188,6 +160,9 @@ async function start() {
   let sweepAngle = null;
   let flipState=false;
   let assemblyActive = false;
+  let assembly;
+  let spread = 0;
+  let spreadTarget = 0;
   let tween=null;
   let resizeScale=1;
 
@@ -258,6 +233,12 @@ async function start() {
   document.querySelector('#wheel-next').addEventListener('click',()=>{pose('wheel');simulator.turn(Math.round(menuTarget) + 1);});
   document.querySelector('#wheel-press').addEventListener('click',()=>{pose('wheel');simulator.press();});
   const wheelRay=new THREE.Raycaster();
+  function visibleHit(hit) {
+    for (let object=hit.object;object;object=object.parent) {
+      if (!object.visible) return false;
+    }
+    return true;
+  }
   const pointer=new THREE.Vector2();
   const detentPixels=15;
   function hitAt(event) {
@@ -265,9 +246,21 @@ async function start() {
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
     wheelRay.setFromCamera(pointer,camera);
-    return wheelRay.intersectObject(subject,true)[0];
+    return wheelRay.intersectObject(subject,true).find(visibleHit);
   }
-  const wheelHit = event => hitAt(event)?.object.parent === rotor;
+  const wheelMarker=subject.getObjectByName('hotspot_wheel');
+  const wheelAnchor=new THREE.Vector3();
+  function wheelHit(event) {
+    if (hitAt(event)?.object.parent===rotor) return true;
+    wheelMarker.getWorldPosition(wheelAnchor);
+    // A slightly larger input target makes the 3 mm tread easier to grab.
+    if (camera.position.x>=wheelAnchor.x+.13) return false;
+    wheelAnchor.project(camera);
+    const bounds=renderer.domElement.getBoundingClientRect();
+    const x=bounds.left+(wheelAnchor.x*.5+.5)*bounds.width;
+    const y=bounds.top+(.5-wheelAnchor.y*.5)*bounds.height;
+    return wheelAnchor.z<1 && Math.hypot(event.clientX-x,event.clientY-y)<(event.pointerType==='touch'?17:9);
+  }
   const hardwareActions = {
     Camera_shutter_and_Home: 'shutter',
     Terra_microphone_button: 'terra',
@@ -276,7 +269,7 @@ async function start() {
   let clickStart;
   const canvas=renderer.domElement;
   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||drag)return;
+    if(event.button!==0||drag||assemblyActive||spread>.002||sweepAngle!==null)return;
     if (!wheelHit(event)) {
       clickStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
       return;
@@ -328,7 +321,7 @@ async function start() {
   canvas.addEventListener('pointercancel',finishWheel);
   canvas.addEventListener('lostpointercapture',finishWheel);
   canvas.addEventListener('wheel',event=>{
-    if(!event.deltaY||!wheelHit(event))return;
+    if(assemblyActive||spread>.002||sweepAngle!==null||!event.deltaY||!wheelHit(event))return;
     event.preventDefault();
     event.stopImmediatePropagation();
     simulator.turn(Math.round(menuTarget) - Math.sign(event.deltaY));
@@ -359,7 +352,13 @@ async function start() {
   const clearance = document.querySelector('#hinge-output');
   let sweep;
   function closeSweep() {
-    if (sweepAngle !== null) flipProgress = sweepAngle / Math.PI;
+    if (sweepAngle===null) return;
+    flipProgress = sweepAngle / Math.PI;
+    controls.target.set(0,.14,0);
+    controls.minDistance=3.4;
+    assembly?.hingeCutaway(false);
+    elements.pins.hidden=assemblyActive;
+    pose(flipState?'front':'angle');
     sweepAngle = null;
     sweepOptions.hidden = true;
     hinge.setInspection(false);
@@ -368,6 +367,7 @@ async function start() {
   function updateSweep() {
     const angle = Number(degree.value);
     sweepAngle = angle * Math.PI / 180;
+    hinge.setAngle(sweepAngle,true);
     clearance.textContent = `${angle}° · ${sweep.samples[angle].toFixed(2)} mm nominal separation`;
   }
   sweepReady.then(report => {
@@ -378,6 +378,19 @@ async function start() {
     sweepButton.disabled = assemblyActive;
   });
   degree.addEventListener('input', updateSweep);
+  document.querySelector('#hinge-detents').addEventListener('click',event=>{
+    const value=event.target.closest('button')?.dataset.angle;
+    if (value===undefined) return;
+    degree.value=value;
+    updateSweep();
+  });
+  const {hinge:hingeSpec,keyTravel} = atlasParts;
+  document.querySelector('#hinge-datum').textContent =
+    `X ${atlasParts.camera.pivot[0]}, Y +${atlasParts.camera.pivot[1]}, Z ${atlasParts.camera.pivot[2]} mm from body centre, along X.`;
+  document.querySelector('#hinge-pin').textContent =
+    `Ø${hingeSpec.shaftDiameter.toFixed(2)} × ${hingeSpec.shaftLength} mm pin, Ø${hingeSpec.bore.toFixed(2)} mm sleeve bore. ${((hingeSpec.bore-hingeSpec.shaftDiameter)/2).toFixed(2)} mm nominal radial clearance.`;
+  document.querySelector('#hinge-flex').textContent =
+    `${hingeSpec.flexWidth} mm ribbon from sensor to J2, fixed-side strain relief and R${hingeSpec.bendReserve} mm space target for the loop.`;
   sweepButton.addEventListener('click', () => {
     if (sweepAngle !== null) { closeSweep(); return; }
     degree.value = '0';
@@ -385,7 +398,15 @@ async function start() {
     hinge.setInspection(true);
     sweepButton.setAttribute('aria-pressed','true');
     updateSweep();
-    pose('hinge');
+    assembly?.hingeCutaway(true);
+    elements.pins.hidden=true;
+    stopSpin();
+    tween=null;
+    hinge.getWorldPosition(controls.target);
+    controls.target.y-=.23;
+    controls.minDistance=1.3;
+    camera.position.copy(controls.target).add(new THREE.Vector3(-1.65,1.12,-2.3).multiplyScalar(resizeScale));
+    controls.update();
   });
   elements.flip.addEventListener('click', () => simulator.activate('flip'));
   onCameraChange = () => {
@@ -402,24 +423,44 @@ async function start() {
   const detail = document.querySelector('#assembly-detail');
   const axes = document.querySelector('#assembly-axes');
   const lab = document.querySelector('#lab');
-  const assembly = await assemblyReady;
+  assembly = await assemblyReady;
+  const keyTest=document.querySelector('#key-test');
+  const keyRange=document.querySelector('#key-travel');
+  const keyReadout=document.querySelector('#key-readout');
+  const keyDirection=document.querySelector('#key-direction');
+  keyRange.max=keyTravel.capStop;
+  function updateKeyTravel() {
+    const distance=Number(keyRange.value);
+    assembly?.setKeyTravel(distance,Number(keyDirection.value));
+    const relative=distance-keyTravel.freeGap;
+    const phase=relative<0?'free play'
+      : distance>=keyTravel.capStop?'hard stop'
+      : relative<keyTravel.switchPretravel-.0001?'switch pretravel':'nominal click reached';
+    keyReadout.textContent=`${distance.toFixed(2)} mm · ${phase}`;
+  }
+  keyRange.addEventListener('input',updateKeyTravel);
+  keyDirection.addEventListener('change',updateKeyTravel);
+  if(assembly) updateKeyTravel();
   mode.disabled = !assembly;
   if (!assembly) mode.title = 'Mechanical assembly could not be loaded.';
   document.querySelector('#assembly-export').addEventListener('click', () => {
-    assembly.position(0, isolation.value, false);
+    assembly.position(0, isolation.value, false, true);
     try {
       const label = 'Atlas design ' + (isolation.value || 'mechanical assembly');
       downloadObj(meshObj(assembly.root, label), `atlas-design-${isolation.value || 'assembly'}.obj`);
     } finally {
-      updateAssembly();
+      assembly.position(spread, isolation.value, axes.checked);
     }
   });
   for (const part of assemblyParts) isolation.add(new Option(part.name, part.id));
 
   function updateAssembly() {
     if (!assembly) return;
-    assembly.show(assemblyActive);
-    assembly.position(Number(slider.value) / 100, isolation.value, axes.checked);
+    spreadTarget=assemblyActive?Number(slider.value)/100:0;
+    if (motion.matches) spread=spreadTarget;
+    assembly.position(spread,isolation.value,axes.checked);
+    keyTest.hidden = !['key-section','dpad-section'].includes(isolation.value);
+    document.querySelector('#key-direction-label').hidden = isolation.value!=='dpad-section';
     const part = assemblyParts.find(item => item.id === isolation.value);
     const dimensions = part?.size ? ` · ${part.size.join(' × ')} mm (W × H × D)` : '';
     detail.textContent = part
@@ -434,13 +475,13 @@ async function start() {
       pose('assembly');
       return;
     }
-    const object = assembly.root.children.find(child => child.name === part.name);
+    const object = assembly.meshes[part.id];
     const bounds = new THREE.Box3().setFromObject(object);
     const sphere = bounds.getBoundingSphere(new THREE.Sphere());
     const inspectionAngles = {
       pcb:[.24,.18,1], controls:[.22,.25,1], wheel:[-.52,.24,1], lcd:[.34,-.32,1],
       battery:[.28,.17,1], camera:[-.37,.26,-1], hinge:[.32,.48,1], usb:[.3,-1,.55],
-      speaker:[-.24,.18,-1], mic:[.31,.28,1], antenna:[.22,.18,1],
+      'dpad-section':[.22,-1,.22], 'key-section':[.10,-1,.07], speaker:[-.24,.18,-1], mic:[.31,.28,1], antenna:[.22,.18,1],
     };
     const angle = inspectionAngles[part.id];
     const viewDirection = angle
@@ -506,7 +547,7 @@ async function start() {
   const hingeWorld=new THREE.Quaternion();
   const ray=new THREE.Raycaster();
   function placeCallouts() {
-    if (assemblyActive) return;
+    if (assemblyActive || spread > .002 || sweepAngle!==null) return;
     hinge.getWorldQuaternion(hingeWorld);
     const width=elements.stage.clientWidth,height=elements.stage.clientHeight;
     const rows={left:[],right:[]};
@@ -522,7 +563,7 @@ async function start() {
         projected.copy(center).project(camera);
         if(Math.abs(projected.x)<.95&&Math.abs(projected.y)<.95&&projected.z<1){
           ray.set(camera.position,direction.negate());
-          const hit=ray.intersectObject(subject,true)[0];
+          const hit=ray.intersectObject(subject,true).find(visibleHit);
           visible=!hit || hit.distance>=camera.position.distanceTo(center)-.10;
         }
       }
@@ -569,7 +610,8 @@ async function start() {
   let lastCalloutFrame=0;
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
-    const delta=Math.min(.05,(now-last)/1000);
+    const elapsed=Math.max(0,(now-last)/1000);
+    const delta=Math.min(.05,elapsed);
     last=now;
     if(tween){
       const t=THREE.MathUtils.clamp((now-tween.started)/440,0,1);
@@ -579,12 +621,14 @@ async function start() {
       if(t===1)tween=null;
     }
     const destination=Number(flipState);
-    if (sweepAngle !== null) {
-      hinge.rotation.x = sweepAngle;
-    } else if (flipProgress !== destination) {
+    if (sweepAngle === null && flipProgress !== destination) {
       const step = motion.matches ? 1 : delta / 0.72;
       flipProgress=flipState?Math.min(1,flipProgress+step):Math.max(0,flipProgress-step);
-      hinge.rotation.x = Math.PI * flipProgress;
+      hinge.setAngle(Math.PI * flipProgress,false);
+    }
+    if(assembly && spread!==spreadTarget) {
+      spread=Math.abs(spread-spreadTarget)<.001?spreadTarget:THREE.MathUtils.damp(spread,spreadTarget,6.3,elapsed);
+      assembly.position(spread,isolation.value,axes.checked);
     }
     const oldPosition=menuPosition;
     const oldReveal=menuReveal;
@@ -600,6 +644,7 @@ async function start() {
     if(menuDirty||oldPosition!==menuPosition||oldReveal!==menuReveal){
       menuDirty=false;
       paintMenu();
+      positionReel(document.querySelector('#device-screen'),menuPosition);
     }
     controls.update(delta);
     renderer.render(scene,camera);

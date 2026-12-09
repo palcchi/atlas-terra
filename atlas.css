@@ -166,7 +166,6 @@
 .sim-home img { width: 155px; }
 .sim-home span { font-size: 11px; color: #e0d6ca; }
 .sim-off { background: #131416; border-radius: 4px; }
-.sim-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px; align-content: center; }
 #device-screen button {
   min-height: 34px;
   padding: 2px 8px;
@@ -314,3 +313,69 @@
   .signal-chain li { min-height: 2.5rem; }
   .signal-chain li:not(:last-child)::after { top: auto; bottom: -.5rem; left: 1.1rem; height: .5rem; width: 1px; }
 }
+
+
+@font-face {
+  font-family: Poppins;
+  src: url('./assets/fonts/poppins-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url('./assets/fonts/poppins-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+#device-screen.has-reel {
+  border-color: #000;
+  background: #cfcfcf;
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 217 / 165;
+  overflow: hidden;
+}
+.sim-reel { position: relative; container-type: inline-size; }
+.sim-reel img {
+  position: absolute;
+  left: calc(3 / 207 * 100%);
+  top: calc(94 / 155 * 100%);
+  width: calc(5 / 207 * 100cqw);
+  height: auto;
+  pointer-events: none;
+}
+#device-screen .sim-reel button {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%,-50%) rotate(var(--angle));
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  height: calc(14 / 207 * 100cqw);
+  width: var(--pill);
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: 400 calc(9 / 207 * 100cqw) / 1 Poppins,sans-serif;
+}
+#device-screen .sim-reel button[aria-pressed="true"] {
+  background: #ff7543;
+  color: #fff;
+  font-size: calc(11 / 207 * 100cqw);
+  font-weight: 600;
+}
+.sim-reel button[data-label="false"] { pointer-events: none; }
+.sim-reel button[data-label="false"] span { visibility: hidden; }
+
+#hinge-detents { display: flex; gap: .35rem; flex-wrap: wrap; }
+.mechanism-specs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); flex-basis: 100%; gap: .55rem 1rem; margin: 0; }
+.mechanism-specs dt { font-weight: 650; }
+.mechanism-specs dd { margin: .15rem 0 0; color: var(--muted); }
+#key-test { flex-basis: 100%; }
+#key-test label { display: inline-flex; }
+#key-test output { margin-inline-start: .7rem; font-variant-numeric: tabular-nums; }
+#key-test p { margin: .35rem 0 0; color: var(--muted); }
+@media(max-width:480px) { .mechanism-specs { grid-template-columns: 1fr; } }
+
+#key-test label[hidden] { display: none; }

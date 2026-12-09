@@ -270,21 +270,6 @@ export function cameraHead(group) {
   group.add(end);
 }
 
-export function hingeDetail(group,[w]) {
-  const axle=disc(group,'Cross shaft',1.18,w,[0,0,0],'steel');
-  axle.rotation.y=Math.PI/2;
-  for (const side of [-1,1]) {
-    const x=side*(w/2-2.7);
-    const bearing=collar(group,'Sleeve bearing',1.19,2.07,2.7,[x,0,0],'gold');
-    bearing.rotation.y=Math.PI/2;
-    plate(group,'Stationary clevis foot',[4.3,6.7,1.1],[x,-.3,-1.8],'polymer',.78,[[0,-1.85,.60]]);
-    block(group,'Positive stop face',[2.75,1.35,1.15],[x,1.8,.81],'nickel');
-  }
-  const points=[[-5,-3,1.05],[-5,0,1.65],[-5,2.55,2.2],[-5,3.5,.6],[-5,2.55,-1.9],[-5,-2,-2.2]];
-  ribbon(group,'Curved dynamic flex service loop',points,6,'flex',[1,0,0]);
-  block(group,'Fixed-side flex strain relief',[6,1.23,.54],[-5,-2,-2.17],'white');
-}
-
 export function usbBoard(group) {
   substrate(group,[22,6,.58],[[-9.1,.3],[9.1,.3]]);
   const receptacle = new THREE.Group();
