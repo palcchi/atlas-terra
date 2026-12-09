@@ -3,6 +3,7 @@ export const atlasParts = {
   "lcd": {"name":"LCD and bonded cover module","size":[60.7,45,2.2],"active":[59,43],"at":[0,22,4.46]},
   "battery": {"name":"Custom protected 1S pouch","size":[44,28,4.6],"at":[-5,-30.9,-2.72],"capacity":1050},
   "camera": {"name":"Custom fixed-focus CSI camera","size":[16,18,4.2],"pivot":[-17,52.1,-8.6],"local":[0,-22,-3.0],"podSize":[31.4,36.7,6.5],"podInner":[17.8,20,4.9]},
+  "wheel": {"y":15.69,"radius":5.1,"treadWidth":3,"protrusion":1.2,"slotHeight":10.6,"slotWidth":3.6,"slotDepth":2.2},
   "carrierZ": -0.65,
   "keys": {
     "size":[65,36,1],"at":[0,-26,3.65],

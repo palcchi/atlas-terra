@@ -2,6 +2,9 @@ import { THREE } from './vendor/three-runtime.js';
 
 import { carrier } from './pcb.js';
 import { atlasParts } from './r5-parts.js';
+import { wheelCenter } from './wheel.js';
+import { acousticParts, batteryPack, cameraHead, displayStack, hingeDetail, keySocket, logicBoard,
+  substrate, usbBoard, wheelAssembly } from './part-detail.js';
 import { keysLayout } from './keys-layout.js';
 import { fastenerGuides, loadMechanicalGroups, mechanicalParts } from './mechanical.js';
 
@@ -10,14 +13,15 @@ export const worldPerMm = 3.38 / body[1];
 
 // Coordinates in mm from the body centre. +Z faces the display.
 export const components = [
-  { id: 'lcd', ...atlasParts.lcd, color: 0x355461, spread: 42, detail: 'Custom landscape IPS target with a 59 × 43 mm active window. The backing bridge carries panel loads. A side FPC connects DSI and backlight.' },
+  { id: 'lcd', ...atlasParts.lcd, color: 0x355461, spread: 42, detail: 'A 59 × 43 mm active window over a polariser frame, light diffuser and stamped backplate. The folded DSI/backlight flex has exposed end contacts and a stiffener.' },
   { id: 'controls', ...atlasParts.keys, name: 'Atlas R4 routed key PCB', color: 0x316753, spread: 33, detail: 'Six Omron B3U-1000P switches on a routed two-layer PCB. A rear-mounted 7-pin JST SH carries six active-low inputs and ground.' },
-  { id: 'wheel', name: 'Wheel and encoder', size: [8, 14, 6], at: [-32.8, 15.7, -0.35], color: 0xf57342, spread: 8, detail: 'Flush side pocket with orange rim, detents and axial press. The concept uses quadrature A/B and a tactile select switch. Verify rotor capture, press travel and thumb clearance.' },
-  { id: 'pcb', name: 'Atlas custom logic board', size: carrier.size, at: carrier.at, color: 0x245c45, spread: 5, detail: 'Single board with media SoC, memory, flash, charger, audio and separate flex connectors. This is placement for schematic and routing review.' },
-  { id: 'battery', ...atlasParts.battery, color: 0xb8b5aa, spread: -28, detail: '1S protected custom pouch. 1050 mAh is a packaging and sourcing target. Add NTC, approved protection, a harness, release tab and supplier-defined swelling allowance.' },
+  { id: 'wheel', name: 'Scroll wheel and encoder', at: [wheelCenter(body[0]), atlasParts.wheel.y, 0], spread: 8,
+    detail: 'The mouse-style tread is 3.0 mm wide and the edge protrudes 1.2 mm. The assembly shows the axle, bushings, yoke, quadrature encoder, press switch and output flex. Press travel and dirt protection need a prototype.' },
+  { id: 'pcb', name: 'Atlas custom logic board', size: carrier.size, at: carrier.at, color: 0x245c45, spread: 5, detail: 'Four mounting holes, labelled IC packages, connector housings and contacts, and representative passives and test points. Actual footprints, nets and routing remain to be defined.' },
+  { id: 'battery', ...atlasParts.battery, color: 0xb8b5aa, spread: -28, detail: 'Custom 1S pouch with heat-sealed edges, tab protection, three-wire harness and adhesive pull tab. 1050 mAh is a target. The cell supplier specifies swelling and electrical limits.' },
   { id: 'speaker', name: 'Speaker and gasket', size: [15, 19, 3.5], at: [25.5, -30, -2], color: 0x424b52, spread: -28, detail: 'One enclosed mono speaker and compressible seal. Route an acoustic chamber to the rear outlet and keep the bottom mic port separated.' },
   { id: 'mic', name: 'Bottom-port MEMS microphone', size: [7, 5, 2], at: [26, -47, -0.2], color: 0x4d5968, spread: -14, detail: 'Budget a gasketed bottom port next to the perforation array. An I²S or PDM microphone supports one-shot Terra commands. Keep it mechanically isolated from the speaker.' },
-  { id: 'usb', name: 'USB-C daughterboard', size: [22, 6, 3.4], at: [0, -48.6, 0], color: 0x438265, spread: -7, detail: 'Bottom USB-C for charge and USB 2.0 data, with CC, ESD and mechanical strain relief. USB audio and accessory interoperability require further testing.' },
+  { id: 'usb', name: 'USB-C daughterboard', size: [22, 6, 3.4], at: [0, -48.6, 0], color: 0x438265, spread: -7, detail: 'Recessed receptacle with an open metal barrel, tongue, contacts, retention feet and two mounting holes. USB 2.0 and charging are the electrical targets.' },
   { id: 'hinge', name: 'Hinge and flex exit', size: [29, 7, 5.2], at: [-17, 47.5, -2], color: 0x59565e, spread: -15, detail: 'Keyed shaft, hard stops at 0° and 180°, strain relief at both ends. Reserve a dynamic-rated flex service loop and validate minimum bend radius with the cable supplier.' },
   { id: 'camera', ...atlasParts.camera, at: atlasParts.camera.pivot.map((value,i)=>value+atlasParts.camera.local[i]), color: 0x30684e, spread: -33, detail: 'Custom fixed-focus CSI-2 head. Small optical carrier, lens barrel and separate dynamic flex. Optics and sensor availability remain engineering checks.' },
   { id: 'antenna', name: 'Wi-Fi antenna reserve', size: [15, 8, 2.4], at: [22, 47, -2.3], color: 0x9694b5, spread: -14, detail: 'Leave a polymer RF window by the top-right corner and review antenna clearance with the selected host and enclosure. The metal strap ring must be accounted for.' },
@@ -37,71 +41,19 @@ function cylinder(group, radius, depth, color, position) {
   group.add(mesh);
 }
 
-function boardMesh(group) {
-  const [w,h,d] = carrier.size;
-  const outline = new THREE.Shape();
-  outline.moveTo(-w/2,-h/2);
-  outline.lineTo(w/2,-h/2);
-  outline.lineTo(w/2,h/2);
-  outline.lineTo(-w/2,h/2);
-  outline.closePath();
-  for (const [x,y] of carrier.holes) {
-    const hole = new THREE.Path();
-    hole.absarc(x,y,1.1,0,2*Math.PI,true);
-    outline.holes.push(hole);
-  }
-  const geometry = new THREE.ExtrudeGeometry(outline,{depth:d,bevelEnabled:false,curveSegments:14});
-  geometry.translate(0,0,-d/2);
-  group.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x245c45,roughness:.43})));
-  for (const { ref, x, y, w, h, depth, color } of carrier.places) {
-    const part = box(group,[w,h,depth],color,[x,y,d/2+depth/2],.15);
-    part.name = ref;
-    if (ref.startsWith('U')) {
-      for (const side of [-1,1]) for (let i=1;i<7;i++)
-        box(group,[.65,.23,.08],0xc6ae76,[x+side*(w/2+.22),y+h*(i/7-.5),d/2+.05],.5);
-    }
-    if (ref.startsWith('J')) {
-      for (let i=1;i<8;i++) {
-        const vertical = h > w;
-        box(group, vertical ? [w*.75,.24,.08] : [.24,h*.75,.08], 0xe5bc6a,
-          [x + (vertical ? 0 : w*(i/8-.5)),y + (vertical ? h*(i/8-.5) : 0),d/2+depth+.05], .6);
-      }
-    }
-  }
-}
+const detailModels = {
+  pcb: logicBoard, lcd: displayStack, wheel: wheelAssembly, battery: batteryPack,
+  speaker: group => acousticParts(group,'speaker'), mic: group => acousticParts(group,'mic'),
+  camera: cameraHead, hinge: hingeDetail, usb: usbBoard,
+};
 
 function detailMesh(group, part) {
-  if (part.id === 'pcb') {
-    boardMesh(group);
+  if (detailModels[part.id]) {
+    detailModels[part.id](group, part.size);
     return;
   }
-  const [w,h,d] = part.size;
-  const mesh = box(group,part.size,part.color,[0,0,0],part.id === 'usb' ? .4 : .11);
-  if (part.id === 'cover') {
-    mesh.material.transparent = true;
-    mesh.material.opacity = .55;
-    return;
-  }
-  if (part.id === 'lcd') {
-    const [aw,ah] = atlasParts.lcd.active;
-    box(group,[aw,ah,.08],0x121c26,[0,0,d/2+.05],.16);
-    const route = [[28,0,0],[32,0,-.5],[33,0,-2],[31,0,-3.1],[23,0,-3.1]];
-    const flex = new THREE.CatmullRomCurve3(route.map(p=>new THREE.Vector3(...p)));
-    const positions = [];
-    const indices = [];
-    for (let i=0;i<=24;i++) {
-      const q=flex.getPoint(i/24);
-      positions.push(q.x,q.y-10,q.z,q.x,q.y+10,q.z);
-      if (i<24) indices.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    const ribbon = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0xbf7b37,side:THREE.DoubleSide}));
-    ribbon.name='LCD_folded_flex_concept';
-    group.add(ribbon);
-  } else if (part.id === 'controls') {
+  if (part.id === 'controls') {
+    substrate(group,part.size,atlasParts.keys.mounts);
     for (const [side,x0,y0,x1,y1] of keysLayout.tracks) {
       const dx=x1-x0, dy=y1-y0;
       const trace=box(group,[Math.hypot(dx,dy),.25,.025],0xbd9a4f,[(x0+x1)/2,(y0+y1)/2,side*.515],.4);
@@ -115,36 +67,14 @@ function detailMesh(group, part) {
       box(group,[3,2.5,1.2],0x414649,[x,y,1.1]).name=ref;
       cylinder(group,.75,.22,0xb3b5b4,[x,y,1.78]);
     }
-    const [cx,cy]=atlasParts.keys.connector;
-    box(group,[9,4.25,2.9],0xdeb982,[cx,cy,-1.95]).name='JST_SH_J1';
-  } else if (part.id === 'wheel') {
-    cylinder(group,5.8,1.1,0xff7341,[0,0,d/2+.25]);
-    cylinder(group,2.3,1.2,0x303438,[0,0,d/2+1.05]);
-  } else if (part.id === 'battery') {
-    box(group,[9,4,.3],0xd19245,[0,h/2+1.3,0]);
-    box(group,[w-3,h-3,.16],0xd5d4cb,[0,0,d/2+.1],.35);
-  } else if (part.id === 'speaker') {
-    cylinder(group,6.5,1.1,0x272b30,[0,0,d/2+.35]);
-    cylinder(group,4.6,.4,0x555d65,[0,0,d/2+.95]);
-  } else if (part.id === 'camera') {
-    mesh.scale.z=.7/d;
-    mesh.position.z=d/2-.35;
-    box(group,[8.2,8.2,2.4],0x23262a,[0,0,-.1]).name='CSI_camera_sensor';
-    cylinder(group,3.7,1.3,0x344c68,[0,0,-d/2+.65]);
-    box(group,[7,2.7,.7],0xb79d63,[0,-6.5,1.4]).name='Camera_flex_socket';
-  } else if (part.id === 'hinge') {
-    const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,31,32),
-      new THREE.MeshStandardMaterial({color:0x9da1a9,metalness:.65,roughness:.28}));
-    axle.rotation.z = Math.PI / 2;
-    axle.position.z = -d/2-.05;
-    group.add(axle);
-    const flex = new THREE.CatmullRomCurve3([[-9,-3,2],[-9,1,4],[-2,6,3],[3,7,-1],[3,4,-3]].map(p=>new THREE.Vector3(...p)));
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(flex,24,.48,8,false),new THREE.MeshStandardMaterial({color:0xcf8e35})));
-  } else if (part.id === 'usb') {
-    box(group,[10,6.8,2.7],0xa7aeb6,[0,-1.8,.5],.6);
-    box(group,[7.6,.35,1.4],0x202426,[0,-5.24,.5]);
-  } else if (part.id === 'mic') {
-    cylinder(group,.57,.22,0x141c21,[1,0,d/2+.12]);
+    keySocket(group,...atlasParts.keys.connector);
+  } else if (part.id === 'antenna') {
+    substrate(group,[15,8,.55],[]);
+    for (let i=0;i<5;i++) {
+      box(group,[.58,4.5,.065],0xd0a45b,[-5+i*2.3,0,.31],.55).name='Illustrative antenna element';
+      if (i<4) box(group,[2.87,.58,.065],0xd0a45b,[-3.85+i*2.3,i%2===0?1.96:-1.96,.31],.55).name='Return segment';
+    }
+    cylinder(group,.94,.72,0xbca268,[5.6,-2.39,.62]);
   }
 }
 

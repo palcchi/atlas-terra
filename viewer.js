@@ -145,9 +145,9 @@ async function start() {
 
     if (menuReveal > 0) {
       paint.globalAlpha = menuReveal;
-      paint.fillStyle = '#e0ded7';
+      paint.fillStyle = '#e8e5df';
       paint.fillRect(0, 0, 217, 165);
-      paint.strokeStyle = '#baafa5';
+      paint.strokeStyle = '#c8bdb1';
       paint.lineWidth = 1;
       paint.beginPath();
       paint.arc(-25, 82, 88, -.94, .94);
@@ -162,19 +162,14 @@ async function start() {
         paint.translate(-25 + Math.cos(angle) * 88, 82 + Math.sin(angle) * 80);
         paint.rotate(-angle * .38);
         paint.globalAlpha = menuReveal * opacity;
-        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
         if (focus > .55) {
           paint.fillStyle = '#ff7543';
           paint.beginPath();
           paint.roundRect(-6, -11, 76, 22, 9);
           paint.fill();
-        } else {
-          paint.fillStyle = '#353638';
-          paint.beginPath();
-          paint.roundRect(-4,-8,paint.measureText(apps[i]).width + 17,16,8);
-          paint.fill();
         }
-        paint.fillStyle = focus > .55 ? '#26221d' : '#f8f5ed';
+        paint.fillStyle = '#2e2a26';
+        paint.font = focus > .55 ? '700 13px system-ui' : '500 12px system-ui';
         paint.fillText(apps[i], 2, 0);
         paint.restore();
       }
@@ -442,13 +437,21 @@ async function start() {
     const object = assembly.root.children.find(child => child.name === part.name);
     const bounds = new THREE.Box3().setFromObject(object);
     const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-    const viewDirection = camera.position.clone().sub(controls.target).normalize();
+    const inspectionAngles = {
+      pcb:[.24,.18,1], controls:[.22,.25,1], wheel:[-.52,.24,1], lcd:[.34,-.32,1],
+      battery:[.28,.17,1], camera:[-.37,.26,-1], hinge:[.32,.48,1], usb:[.3,-1,.55],
+      speaker:[-.24,.18,-1], mic:[.31,.28,1], antenna:[.22,.18,1],
+    };
+    const angle = inspectionAngles[part.id];
+    const viewDirection = angle
+      ? new THREE.Vector3(...angle).normalize()
+      : camera.position.clone().sub(controls.target).normalize();
     const vertical = THREE.MathUtils.degToRad(camera.fov / 2);
     const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
-    const distance = Math.max(1.4, 1.18 * sphere.radius / Math.sin(Math.min(vertical,horizontal)));
+    const distance = Math.max(.28, 1.18 * sphere.radius / Math.sin(Math.min(vertical,horizontal)));
     stopSpin();
     tween = null;
-    controls.minDistance = 1.25;
+    controls.minDistance = distance * .47;
     controls.target.copy(sphere.center);
     camera.position.copy(sphere.center).addScaledVector(viewDirection,distance);
     controls.update();

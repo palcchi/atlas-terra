@@ -62,7 +62,10 @@ def shell_parts():
     rear = rear.cut(ring(*dimensions, SEAM - 0.37, SEAM + 0.04, 4.3))
     seal = ring(WIDTH - 1.05, HEIGHT - 1.05, WIDTH - 2.25, HEIGHT - 2.25, 0.36, 0.89, 4.25)
 
-    wheel = slab(4.6, 16.5, -3.5, 3.5, 1.3, -WIDTH / 2, 15.7)
+    dim = PARTS["wheel"]
+    wall = dim["slotDepth"]
+    wheel = slab(2 * wall, dim["slotHeight"], -dim["slotWidth"] / 2,
+                 dim["slotWidth"] / 2, .35, -WIDTH / 2, dim["y"])
     usb = slab(11.6, 4, -2.05, 2.05, 0.8, 0, -HEIGHT / 2)
     power = slab(4.6, 11.2, -1.6, 1.6, 1.3, WIDTH / 2, 15.7)
     for cut in (wheel, usb, power):
@@ -89,6 +92,17 @@ def shell_parts():
     for x in (-28.4, 18.1):
         rear = rear.union(slab(.8, 18, -5.74, -4.15, 0, x, -33))
     return front.clean(), rear.clean(), seal.clean()
+
+
+def wheel_solids():
+    """Nominal rotor envelope and axle on the display-normal Z axis."""
+    dim = PARTS["wheel"]
+    x = -WIDTH / 2 + dim["radius"] - dim["protrusion"]
+    y, w = dim["y"], dim["treadWidth"]
+    tread = cylinder(2 * dim["radius"], -w / 2, w / 2, x, y)
+    hub = cylinder(7.3, -1.76, 1.76, x, y)
+    axle = cylinder(1.48, -2.9, 2.9, x, y)
+    return tread, hub, axle
 
 
 def camera_pod():
@@ -179,6 +193,12 @@ def outputs(step, web):
             for name, solid, color in group:
                 rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
                 assembly.add(solid, name=name, color=cq.Color(*rgb))
+        for name, solid, color in zip(
+            ("Mouse-style wheel tread", "Wheel hub envelope", "Encoder axle"),
+            wheel_solids(),
+            ((.95,.26,.08),(.2,.22,.23),(.63,.69,.74)),
+        ):
+            assembly.add(solid,name=name,color=cq.Color(*color))
         # Vendor-size reference bodies make the stack inspectable in the STEP viewer.
         for key, label, color in (
             ("lcd", "Atlas_LCD_target", (.16,.30,.35)),

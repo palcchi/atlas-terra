@@ -22,7 +22,7 @@
 | Cell | Custom 1S 44 × 28 × 4.6 mm target | Set capacity and load rating by supplier sample. A 1050 mAh value is a design objective. Keep cell away from PCB fastener paths and give the harness and swelling clearance. |
 | Front controls | Routed six-key board and a separate side-wheel assembly | GPIO keys are active-low. The wheel produces A/B quadrature and separate press. Protect the flex and add mechanical stops and retention tests for the d-pad. |
 
-The rigid sweep samples 0–180° in 1° steps and uses a conservative rectangular shell obstacle. Nominal sampled minimum is **1.20 mm**. Bounded travel between adjacent samples leaves a continuous nominal lower bound of approximately **0.87 mm**. The intentional bearing interface, flex dynamics, stop deflection and manufacturing allowances still require tests.
+The rigid sweep samples 0–180° in 1° steps and uses a conservative rectangular shell obstacle. Nominal sampled minimum is **1.20 mm**. Bounded travel between adjacent samples leaves a continuous nominal lower bound of approximately **0.90 mm**. The intentional bearing interface, flex dynamics, stop deflection and manufacturing allowances still require tests.
 
 ## Electrical architecture and power
 
@@ -47,3 +47,9 @@ The [logic placement board](../hardware/atlas-custom-logic-placement.kicad_pcb) 
 - [NXP i.MX 8M Mini specifications](https://www.nxp.com/products/i.MX8MMINI)
 - [Texas Instruments BQ24074 power path](https://www.ti.com/product/BQ24074) and [USB-IF Type-C overview](https://www.usb.org/usb-type-cr-cable-and-connector-specification)
 - [Analog Devices MAX98357A audio reference](https://www.analog.com/en/products/MAX98357A.html) and [ESP-SR command recognition](https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/speech_command_recognition/README.html)
+
+## Detail revision
+
+The side wheel now uses a 10.2 mm diameter rotor with a 3.0 mm tread width, down from 5.6 mm, and a nominal 1.2 mm exposed edge. The 3.6 mm wide slot gives the tread 0.30 mm axial clearance per side before tolerances. The mechanism shows the axle, bushings, support yoke, A/B encoder, press switch and output flex. Rigid CAD interference was checked at rest and at 0.15 and 0.30 mm inward movement. Assembly tolerances, press feel and contamination still need a physical test.
+
+The component viewer now shows package markings, connector contacts, probe pads and representative passives on the mainboard. The screen, optics, USB-C, battery, speaker and microphone use separate physical features. These visual details do not change the KiCad placement or imply verified board routing. The launcher uses the first clean R2 reel design, with plain inactive labels along an arc and a single orange selection.

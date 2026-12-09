@@ -1,7 +1,7 @@
 """Run conservative rigid-body checks for the Atlas packaging at 1-degree increments."""
 import json
 from pathlib import Path
-from atlas_mechanics import PARTS, WIDTH, HEIGHT, camera_pod, cylinder, shell_parts, slab
+from atlas_mechanics import PARTS, WIDTH, HEIGHT, camera_pod, cylinder, shell_parts, slab, wheel_solids
 
 
 def put_box(item):
@@ -11,7 +11,7 @@ def put_box(item):
 
 
 def run():
-    front, rear, _=shell_parts()
+    front, rear, seal=shell_parts()
     c=PARTS["camera"]
     pivot=tuple(c["pivot"])
     pod, outer=camera_pod()
@@ -36,6 +36,12 @@ def run():
         assert front.intersect(solid).val().Volume()<1e-5, name+" front"
         assert rear.intersect(solid).val().Volume()<1e-5, name+" rear"
     assert units["lcd"].intersect(units["battery"]).val().Volume()<1e-5
+    for name, solid in zip(("tread","hub","axle"), wheel_solids()):
+        for travel in (0, .15, .30):
+            shifted = solid.translate((travel, 0, 0))
+            for label, shell in (("front", front), ("rear", rear), ("seal", seal)):
+                assert shifted.intersect(shell).val().Volume() < 1e-6, (name, travel, label)
+    print("Wheel tread, hub and axle clear the case at rest and at 0.15 and 0.30 mm inward.")
     result={
         "samples":samples,"minMm":minimum,"atDeg":samples.index(minimum),
         "conservativeMm":round(minimum-travel,3),

@@ -1,5 +1,6 @@
 import { THREE } from './vendor/three-runtime.js';
 import { body, worldPerMm } from './hardware.js';
+import { wheelRotor, wheelCenter } from './wheel.js';
 import { atlasParts } from './r5-parts.js';
 
 const [width, height, depth] = body;
@@ -8,7 +9,7 @@ const rear = -front;
 const mm = height / 338;
 const fromFront = (x, y, z) => [(x - 121) * mm, (169 - y) * mm, z];
 
-function roundRect(w, h, r) {
+function roundRect(w, h, r, slot) {
   const x = -w / 2, y = -h / 2;
   const path = new THREE.Shape();
   path.moveTo(x + r, y);
@@ -18,6 +19,14 @@ function roundRect(w, h, r) {
   path.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
   path.lineTo(x + r, y + h);
   path.quadraticCurveTo(x, y + h, x, y + h - r);
+  if (slot) {
+    const end = slot.y + slot.slotHeight / 2;
+    const start = end - slot.slotHeight;
+    path.lineTo(x, end);
+    path.lineTo(x + slot.slotDepth, end);
+    path.lineTo(x + slot.slotDepth, start);
+    path.lineTo(x, start);
+  }
   path.lineTo(x, y + r);
   path.quadraticCurveTo(x, y, x + r, y);
   return path;
@@ -95,7 +104,14 @@ export function createExterior(texture) {
   const lens = finish(0x161b26, 0.14, 0.48);
   const port = finish(0x48494c, 0.28, 0.7);
 
-  extrude(subject, 'Mid-frame', roundRect(width - 1, height - 1, 4.4), depth - 3, rim, [0,0,0], 0.5);
+  const wheel = atlasParts.wheel;
+  const railDepth = (depth - 3 - wheel.slotWidth) / 2;
+  for (const side of [-1, 1]) {
+    extrude(subject, 'Mid-frame rail', roundRect(width - 1, height - 1, 4.4),
+      railDepth + .5, rim, [0,0,side * (wheel.slotWidth + railDepth + .5) / 2], .24);
+  }
+  extrude(subject, 'Mid-frame with wheel pocket', roundRect(width - .52, height - .52, 4.55, wheel),
+    wheel.slotWidth, rim, [0,0,0]);
   for (const side of [-1, 1]) {
     extrude(subject, side === 1 ? 'Front_shell' : 'Rear_shell',
       roundRect(width - 1.6, height - 1.6, 4.5), 1.05, pearl, [0,0,side * (front - 1.3)], 0.75);
@@ -113,20 +129,11 @@ export function createExterior(texture) {
   marker(subject, 'screen', fromFront(121, 75, front + 0.78));
   marker(subject, 'navigation', fromFront(78, 255, front + 2.1));
 
-  const wheelY = fromFront(0, 118, 0)[1];
-  const rotor = new THREE.Group();
-  rotor.name = 'Scroll_wheel_rotor';
-  rotor.position.set(-width / 2 + 2.8, wheelY, 0);
+  const wheelY = wheel.y;
+  const rotor = wheelRotor();
+  rotor.position.set(wheelCenter(width), wheelY, 0);
   subject.add(rotor);
-  drum(rotor, 'Orange_scroll_wheel_tread', 5.1, 5.6, orange, [0,0,0]);
-  for (let i = 0; i < 30; i++) {
-    const theta = i * Math.PI / 15;
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,4.4), orange);
-    grip.position.set(5.06 * Math.cos(theta), 5.06 * Math.sin(theta), 0);
-    grip.rotation.z = theta;
-    rotor.add(grip);
-  }
-  marker(subject, 'wheel', [rotor.position.x - 5.18, wheelY, 0]);
+  marker(subject, 'wheel', [rotor.position.x - wheel.radius, wheelY, 0]);
   const power = extrude(subject, 'Power_key', roundRect(3, 10.7, 1.5), 1.7, orange, [width / 2, wheelY, 0], 0.28);
   power.rotation.y = Math.PI / 2;
   marker(subject, 'power', [width / 2 + 1.1, wheelY, 0]);

@@ -314,14 +314,3 @@
   .signal-chain li { min-height: 2.5rem; }
   .signal-chain li:not(:last-child)::after { top: auto; bottom: -.5rem; left: 1.1rem; height: .5rem; width: 1px; }
 }
-#device-screen.sim-menu-active { background: #e0ded7; color: #353638; }
-.sim-launcher { display: grid; align-content: center; width: 100%; gap: .45rem; }
-.sim-launcher-status { display: flex; justify-content: space-between; padding: 0 .45rem; font-size: .68rem; font-weight: 700; }
-#device-screen.sim-menu-active .sim-list button {
-  border-radius: 999px;
-  border-color: transparent;
-  background: #353638;
-  color: #f8f5ed;
-  min-height: 31px;
-}
-#device-screen.sim-menu-active .sim-list button:is(.current,:hover) { background: #ff7543; color: #222; }
