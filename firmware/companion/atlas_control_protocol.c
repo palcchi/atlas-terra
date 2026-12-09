@@ -6,7 +6,8 @@ uint8_t atlas_control_crc8(const uint8_t *bytes,size_t length){
  for(size_t j=0;j<length;j++){
   crc=(uint8_t)(crc^bytes[j]);
   for(unsigned i=0;i<8;i++)
-   crc=(uint8_t)((crc&0x80u)?((crc<<1)^0x07u):(crc<<1));
+   if(crc&0x80u) crc=(uint8_t)(((unsigned)crc<<1)^0x07u);
+   else crc=(uint8_t)((unsigned)crc<<1);
  }
  return crc;
 }
