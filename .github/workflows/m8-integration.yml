@@ -1,0 +1,61 @@
+name: Atlas M8 camera storage and pin architecture
+on:
+  push:
+    paths:
+      - 'electronics/m8_pinplan.json'
+      - 'electronics/validate_m8.py'
+      - 'electronics/tests/test_m8.py'
+      - 'firmware/storage/**'
+      - 'firmware/tests/test_photo.c'
+      - 'firmware/esp32s3_camera_sd/**'
+      - '.github/workflows/m8-integration.yml'
+  pull_request:
+    paths:
+      - 'electronics/m8_pinplan.json'
+      - 'electronics/validate_m8.py'
+      - 'electronics/tests/test_m8.py'
+      - 'firmware/storage/**'
+      - 'firmware/tests/test_photo.c'
+      - 'firmware/esp32s3_camera_sd/**'
+      - '.github/workflows/m8-integration.yml'
+  workflow_dispatch:
+jobs:
+  host-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run pin collision and missing-feature regression tests
+        run: python3 -m unittest discover -s electronics/tests -p 'test_m8.py' -v
+      - name: Generate fail-closed GPIO feasibility report
+        run: python3 electronics/validate_m8.py
+      - name: Compile and test JPEG file persistence
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/storage firmware/storage/atlas_photo.c firmware/tests/test_photo.c -o /tmp/atlas_m8_photo_test
+          /tmp/atlas_m8_photo_test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m8-gpio-blocker-report
+          path: electronics/m8_gpio_report.json
+          if-no-files-found: error
+  camera-firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: espressif/idf:release-v5.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP32-S3 camera + microSD probe
+        working-directory: firmware/esp32s3_camera_sd
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32s3
+          idf.py build
+      - name: Upload binary image only after successful build
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m8-camera-sd-esp32s3
+          path: |
+            firmware/esp32s3_camera_sd/build/*.bin
+            firmware/esp32s3_camera_sd/build/flash_args
+          if-no-files-found: error
