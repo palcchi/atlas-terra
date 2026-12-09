@@ -1,0 +1,20 @@
+{
+  "units": "mm",
+  "datum": "body centre; X right, Y up, Z toward screen",
+  "body": [62, 104, 15.5],
+  "inner": [58, 100, 11.5],
+  "pcb": {"size": [52, 64, 1.51], "at": [0, -15, -1.5]},
+  "battery": {
+    "part": "LiPol LP503035 FD_3855_10",
+    "capacity_mAh": 500,
+    "max_discharge_A": 0.5,
+    "size_max": [37, 30.5, 5.3],
+    "reserve": [38, 31.5, 6.1],
+    "at": [0, 34, -2],
+    "use": "mechanical sample only; pack current rating is below the Atlas load estimate"
+  },
+  "display": {"size": [39, 31.5, 3], "at": [0, 24, 4]},
+  "harness_reserve": {"size": [7, 14, 3], "at": [23.1, 32, -2]},
+  "board_src": "../m20/atlas-m20.glb",
+  "battery_source": "https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/LP503035-500mAh-with-JST-PHR_2D00_2.pdf"
+}

@@ -1,0 +1,14 @@
+{
+  "pcb_actual_mm": [
+    52.0,
+    64.0,
+    1.51
+  ],
+  "separation_mm": {
+    "pcb_to_battery_reserve": 1.25,
+    "battery_reserve_to_lcd": 1.45,
+    "battery_reserve_to_harness": 0.6,
+    "pcb_to_harness": 8.0
+  },
+  "limitations": "substrate-to-pack envelope only; board top-side components, camera, mounting and battery fatigue pending"
+}
