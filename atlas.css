@@ -209,3 +209,21 @@
   .masthead { min-height: 55px; }
   .masthead nav a { font-size: 12px; }
 }
+
+.atlas-views { padding-inline-end: 5px; border-inline-end: 1px solid var(--line); }
+#terra-command { display: grid; gap: 6px; margin-top: 12px; }
+#terra-command[hidden] { display: none; }
+#terra-command label { font-size: 12px; font-weight: 650; }
+#terra-command p { color: #595147; font-size: 11px; margin: 0 0 5px; }
+.terra-controls { display: flex; gap: 6px; align-items: center; }
+.terra-controls :is(input, select) {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding-inline: 7px;
+}
+.hardware-links { display: flex; column-gap: 20px; flex-wrap: wrap; }
