@@ -12,7 +12,7 @@
 <body class="case-atlas">
   <header class="masthead masthead-page">
     <a class="wordmark" href="./">Atlas</a>
-    <nav aria-label="Primary"><a href="#atlas-features">Controls</a><a href="#engineering">Engineering</a><a href="#atlas-reference">Design reference</a></nav>
+    <nav aria-label="Primary"><a href="#atlas-features">Controls</a><a href="./engineering-m20.html">Engineering 3D</a><a href="#atlas-reference">Design reference</a></nav>
   </header>
   <main class="case-main case-detail atlas-main">
     <header class="case-header atlas-heading">
@@ -58,12 +58,10 @@
       </dl>
     </section>
     <section class="case-chapter engineering" id="engineering" aria-labelledby="engineering-title">
-      <div class="case-chapter-header"><p class="case-type">Engineering revision M12.1</p><h2 id="engineering-title">Inside Atlas.</h2><p>From industrial design to a testable electrical architecture. The exterior above is unchanged.</p></div>
-      <div class="eng-metrics"><div><strong>62 × 104 × 15.5</strong><span>mm · target enclosure</span></div><div><strong>46 × 40</strong><span>mm · provisional PCB zone</span></div><div><strong>27 / 27</strong><span>main processor GPIO allocated</span></div></div>
-      <div class="eng-panel"><p class="case-type">Power path · design intent</p><div class="eng-path"><div>USB-C<small>GCT USB4105 candidate</small></div><div>Input protection<small>Not yet designed</small></div><div>BQ24074<small>PowerPath charger candidate</small></div><div>Regulated rails<small>Selection pending</small></div></div><p class="eng-note">Protected battery pack connects to the charger; the system requires independent hardware power gating. No battery or powered circuit is approved.</p></div>
-      <div class="eng-panel"><p class="case-type">Power feasibility · assumptions only</p><div class="eng-bar"><span>USB 500 mA input</span><div><i style="width:56.4%"></i></div><strong>2.50 W</strong></div><div class="eng-bar"><span>Estimated peak input</span><div><i class="eng-peak" style="width:100%"></i></div><strong>4.43 W</strong></div><p class="eng-note">The provisional 3.77 W rail load assumes 85% conversion efficiency. This is not a hardware measurement.</p></div>
-      <div class="eng-panel"><p class="case-type">Control architecture</p><div class="eng-dual"><div><strong>ESP32-S3</strong><small>Display · camera · audio · storage</small></div><span aria-label="Shared I2C bus">I²C</span><div><strong>ATtiny1616</strong><small>Wheel · physical buttons</small></div></div><p class="eng-note">Candidate pin allocation and packet protocol tested in software; companion firmware and shared-bus electrical testing remain open.</p></div>
-      <div class="eng-panel"><p class="case-type">Engineering files</p><div class="eng-links"><a href="https://github.com/palcchi/atlas-terra/tree/main/electronics/kicad/m11">KiCad USB-C & charger studies</a><a href="https://github.com/palcchi/atlas-terra/blob/main/electronics/m12_power_interface.json">M12 power interface</a><a href="https://github.com/palcchi/atlas-terra/actions/runs/48289444323">Verified M11b CI reports</a></div><p class="eng-note"><strong>Prototype release blocked.</strong> No populated PCB, approved charging circuit, or measured physical prototype yet.</p></div>
+      <div class="case-chapter-header"><p class="case-type">Engineering revision M20 · 1:1 packaging study</p><h2 id="engineering-title">Inside Atlas.</h2><p>Inspect the original exterior, the real KiCad component placement and the provisional dimensional envelope. The complete product is not yet validated for assembly or fabrication.</p></div>
+      <div class="eng-metrics"><div><strong>62 × 104 × 15.5</strong><span>mm · target enclosure</span></div><div><strong>145</strong><span>M20 schematic entries</span></div><div><strong>52 × 64</strong><span>mm · expanded PCB packaging candidate</span></div></div>
+      <div class="eng-panel"><p class="case-type">Interactive engineering inspection</p><h3>Original exterior. Actual PCB geometry.</h3><p class="eng-note">Rotate the millimetre-scale model, switch between the exterior, PCB and exploded overlay, and inspect the part inventory. The 3D model is generated from actual KiCad library footprints; missing models remain explicitly identified. No routed traces or fit approval.</p><p><a class="project-link" href="./engineering-m20.html">Open M20 3D inspection <span aria-hidden="true">↗</span></a></p></div>
+      <div class="eng-panel"><p class="case-type">Engineering files</p><div class="eng-links"><a href="https://github.com/palcchi/atlas-terra/tree/main/electronics/kicad/m20">M20 integrated KiCad schematic</a><a href="https://github.com/palcchi/atlas-terra/actions/workflows/m20-3d.yml">Actual PCB GLB and STEP export</a></div><p class="eng-note">Seven inter-block links are DNP. No verified charging system or physical prototype.</p></div>
     </section>
     <section class="case-chapter" aria-labelledby="atlas-reference">
       <div class="case-chapter-header"><h2 id="atlas-reference">Design reference</h2><p>The original orthographic study shows how the controls, camera hinge, and ports fit into the enclosure.</p></div>
