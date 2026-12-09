@@ -1,0 +1,539 @@
+{
+  "revision": "M16-P4X",
+  "part": "ESP32-P4NRW32X",
+  "source": "https://github.com/espressif/kicad-libraries/blob/3.2.0/symbols/Espressif.kicad_sym",
+  "blob_sha": "1ee60d5ae34036cfa6039a2c39aa0b726cb1414c",
+  "library_tag": "3.2.0",
+  "pins": [
+    {
+      "type": "bidirectional",
+      "name": "GPIO1",
+      "pin": "1"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO2",
+      "pin": "2"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO3",
+      "pin": "3"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO4",
+      "pin": "4"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO5",
+      "pin": "5"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO6",
+      "pin": "6"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO7",
+      "pin": "7"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO8",
+      "pin": "8"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_LP",
+      "pin": "9"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO9",
+      "pin": "10"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO10",
+      "pin": "11"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO11",
+      "pin": "12"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO12",
+      "pin": "13"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO13",
+      "pin": "14"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO14",
+      "pin": "15"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO15",
+      "pin": "16"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO16/ADC1_CHANNEL0",
+      "pin": "17"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO17/ADC1_CHANNEL1",
+      "pin": "18"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO18/ADC1_CHANNEL2",
+      "pin": "19"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO19/ADC1_CHANNEL3",
+      "pin": "20"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_IO_0",
+      "pin": "21"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO20/ADC1_CHANNEL4",
+      "pin": "22"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO21/ADC1_CHANNEL5",
+      "pin": "23"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO22/ADC1_CHANNEL6",
+      "pin": "24"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO23/ADC1_CHANNEL7",
+      "pin": "25"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_HP_0",
+      "pin": "26"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_CS",
+      "pin": "27"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_Q",
+      "pin": "28"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_WP",
+      "pin": "29"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_FLASH_IO",
+      "pin": "30"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_HOLD",
+      "pin": "31"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_CK",
+      "pin": "32"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FLASH_D",
+      "pin": "33"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_REXT",
+      "pin": "34"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_DATAP1",
+      "pin": "35"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_DATAN1",
+      "pin": "36"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_CLKN",
+      "pin": "37"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_CLKP",
+      "pin": "38"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_DATAP0",
+      "pin": "39"
+    },
+    {
+      "type": "bidirectional",
+      "name": "DSI_DATAN0",
+      "pin": "40"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_MIPI_DPHY",
+      "pin": "41"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_DATAN0",
+      "pin": "42"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_DATAP0",
+      "pin": "43"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_CLKP",
+      "pin": "44"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_CLKN",
+      "pin": "45"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_DATAN1",
+      "pin": "46"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_DATAP1",
+      "pin": "47"
+    },
+    {
+      "type": "bidirectional",
+      "name": "CSI_REXT",
+      "pin": "48"
+    },
+    {
+      "type": "bidirectional",
+      "name": "USB-DM",
+      "pin": "49"
+    },
+    {
+      "type": "bidirectional",
+      "name": "USB-DP",
+      "pin": "50"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_USBPHY",
+      "pin": "51"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO24/USB1P1_N0",
+      "pin": "52"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO25/USB1P1_P0",
+      "pin": "53"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_HP_1",
+      "pin": "54"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO26/USB1P1_N1",
+      "pin": "55"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO27/USB1P1_P1",
+      "pin": "56"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO28",
+      "pin": "57"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO29",
+      "pin": "58"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_PSRAM_0",
+      "pin": "59"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO30",
+      "pin": "60"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO31",
+      "pin": "61"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_IO_4",
+      "pin": "62"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO32",
+      "pin": "63"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO33",
+      "pin": "64"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO34",
+      "pin": "65"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO35",
+      "pin": "66"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_PSRAM_1",
+      "pin": "67"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO36",
+      "pin": "68"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO37",
+      "pin": "69"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO38",
+      "pin": "70"
+    },
+    {
+      "type": "power_out",
+      "name": "VDDO_FLASH",
+      "pin": "71"
+    },
+    {
+      "type": "power_out",
+      "name": "VDDO_PSRAM",
+      "pin": "72"
+    },
+    {
+      "type": "power_out",
+      "name": "VDDO_3",
+      "pin": "73"
+    },
+    {
+      "type": "power_out",
+      "name": "VDDO_4",
+      "pin": "74"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_LDO",
+      "pin": "75"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_HP_2",
+      "pin": "76"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_DCDCC",
+      "pin": "77"
+    },
+    {
+      "type": "bidirectional",
+      "name": "FB_DCDC",
+      "pin": "78"
+    },
+    {
+      "type": "output",
+      "name": "EN_DCDC",
+      "pin": "79"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO39",
+      "pin": "80"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO40",
+      "pin": "81"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO41",
+      "pin": "82"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO42",
+      "pin": "83"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO43",
+      "pin": "84"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_IO_5",
+      "pin": "85"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO44",
+      "pin": "86"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO45",
+      "pin": "87"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO46",
+      "pin": "88"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO47",
+      "pin": "89"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO48",
+      "pin": "90"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_HP_3",
+      "pin": "91"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO49/ADC2_CHANNEL0",
+      "pin": "92"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO50/ADC2_CHANNEL1",
+      "pin": "93"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO51/ADC2_CHANNEL2",
+      "pin": "94"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO52/ADC2_CHANNEL3",
+      "pin": "95"
+    },
+    {
+      "type": "power_in",
+      "name": "VDD_IO_6",
+      "pin": "96"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO53/ADC2_CHANNEL4",
+      "pin": "97"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO54/ADC2_CHANNEL5",
+      "pin": "98"
+    },
+    {
+      "type": "bidirectional",
+      "name": "XTAL_N",
+      "pin": "99"
+    },
+    {
+      "type": "bidirectional",
+      "name": "XTAL_P",
+      "pin": "100"
+    },
+    {
+      "type": "bidirectional",
+      "name": "VDD_ANA",
+      "pin": "101"
+    },
+    {
+      "type": "bidirectional",
+      "name": "VDD_BAT",
+      "pin": "102"
+    },
+    {
+      "type": "input",
+      "name": "CHIP_PU",
+      "pin": "103"
+    },
+    {
+      "type": "bidirectional",
+      "name": "GPIO0",
+      "pin": "104"
+    },
+    {
+      "type": "power_in",
+      "name": "GND",
+      "pin": "105"
+    }
+  ],
+  "reference_schematic": "https://github.com/espressif/esp-hardware-design-guidelines/blob/master/docs/_static/esp32p4/esp32p4-core-schematic_rev3.0-and-later.png",
+  "reference_dcdc": "https://github.com/espressif/esp-hardware-design-guidelines/blob/master/docs/_static/esp32p4/esp32p4-TLV62569-rev3.0-and-later.png",
+  "core_buck": "TLV62569DBVR; do not substitute output discharge derivatives",
+  "status": "vendor pin map, extracted from vendor symbol rather than reused S3 numbering",
+  "note": "Pin 54 is VDD_HP_1 (v3.x); 105 includes exposed ground pad."
+}
