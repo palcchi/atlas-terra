@@ -8,11 +8,12 @@ $fn = 48;
 exploded = false;
 show_envelopes = true;
 camera_flip_deg = 0; // study only: 0..180; dynamic flex NOT designed
-// TEMPORARY fit-study parameters; replace once exterior model is measured.
-body_w = 65; body_h = 108; body_t = 19;
+// Provisional Atlas M3 target inspired by iPod classic Late 2009 (61.8 x 103.5 x 10.5 mm).
+// Atlas thickness = 15.5 mm TARGET, not validated; preserve exterior Figma silhouette.
+body_w = 62; body_h = 104; body_t = 15.5;
 wall = 2; midframe_t = 2.4;
 lcd_w = 42; lcd_h = 34; lcd_t = 3.2;
-pcb_w = 49; pcb_h = 44; pcb_t = 1.6;
+pcb_w = 46; pcb_h = 40; pcb_t = 1.6;
 battery_w = 43; battery_h = 38; battery_t = 5.0;
 speaker_d = 15; speaker_t = 4;
 wheel_d = 14; wheel_t = 3; wheel_axle_d = 1.8;
