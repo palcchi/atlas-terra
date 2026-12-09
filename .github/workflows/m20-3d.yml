@@ -1,0 +1,83 @@
+name: Atlas M20 actual PCB 3D export
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m20/place_m20_preview.py'
+      - 'electronics/kicad/m20/integrated_power.json'
+      - '.github/workflows/m20-3d.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atlas-m20-3d
+  cancel-in-progress: false
+jobs:
+  actual-eda-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad and actual 3D library
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints kicad-packages3d
+      - name: Generate native footprint placement
+        run: |
+          mkdir -p build/m20-3d
+          /usr/bin/python3 electronics/kicad/m20/place_m20_preview.py build/m20-3d/atlas-m20.kicad_pcb build/m20-3d/placement.json
+          kicad-cli pcb drc -o build/m20-3d/drc.rpt build/m20-3d/atlas-m20.kicad_pcb
+          kicad-cli pcb export svg --layers F.Cu,F.SilkS,Edge.Cuts -o build/m20-3d/placement.svg build/m20-3d/atlas-m20.kicad_pcb
+      - name: Export actual assembled KiCad GLB and STEP
+        run: |
+          kicad-cli pcb export glb --subst-models --no-dnp --include-pads --include-silkscreen --include-soldermask --user-origin 126x117mm -o build/m20-3d/atlas-m20.glb build/m20-3d/atlas-m20.kicad_pcb 2>&1 | tee build/m20-3d/glb-export.log
+          test -s build/m20-3d/atlas-m20.glb
+          kicad-cli pcb export step --subst-models --no-dnp --user-origin 126x117mm -o build/m20-3d/atlas-m20.step build/m20-3d/atlas-m20.kicad_pcb 2>&1 | tee build/m20-3d/step-export.log
+          test -s build/m20-3d/atlas-m20.step
+      - name: Audit library model availability and GLB
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, struct, re
+          p=pathlib.Path('build/m20-3d')
+          d=json.loads((p/'placement.json').read_text())
+          root=pathlib.Path('/usr/share/kicad/3dmodels')
+          missing=[]
+          for f in d['footprints']:
+              paths=f.get('model_paths',[])
+              exists=False
+              for path in paths:
+                  # standard KiCad 3D paths
+                  rel=re.sub(r'^\$\{[^}]+\}/','',path)
+                  model=root/rel
+                  if model.exists() or model.with_suffix('.step').exists() or model.with_suffix('.stp').exists(): exists=True
+              f['library_model_available']=exists
+              if not f['dnp'] and not exists: missing.append(f['ref'])
+          d['missing_populated_library_models']=missing
+          d['library_model_available_count']=sum(f['library_model_available'] and not f['dnp'] for f in d['footprints'])
+          d['dnp_count']=sum(f['dnp'] for f in d['footprints'])
+          raw=(p/'atlas-m20.glb').read_bytes()
+          assert raw[:4]==b'glTF' and struct.unpack_from('<I',raw,4)[0]==2
+          length,kind=struct.unpack_from('<II',raw,12)
+          assert kind==0x4e4f534a
+          g=json.loads(raw[20:20+length])
+          d['glb_meshes']=len(g.get('meshes',[]))
+          assert d['glb_meshes']>1, 'No detailed GLB geometry'
+          d['source_commit']='${{ github.sha }}'
+          d['fabrication_allowed']=False
+          (p/'placement.json').write_text(json.dumps(d,indent=2)+'\n')
+          print('3D library candidates',d['library_model_available_count'],'missing',missing,'GLB meshes',d['glb_meshes'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m20-3d-actual-eda
+          path: build/m20-3d/
+      - name: Publish preview assets to main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p assets/engineering/m20
+          cp build/m20-3d/atlas-m20.glb build/m20-3d/placement.json build/m20-3d/placement.svg build/m20-3d/drc.rpt assets/engineering/m20/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/engineering/m20/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "M20: publish actual KiCad 3D preview and dimensional placement evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
