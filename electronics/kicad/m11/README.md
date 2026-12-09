@@ -30,3 +30,6 @@
 6. Combine power, ESP32-S3/companion, LCD, camera, microSD, microphone and amplifier in linked KiCad schematic and custom PCB with ERC/DRC, full mechanical assembly and physical tests.
 
 Do **not** use M11 file to order PCB, connect USB power to the prototype assembly, or charge a battery.
+
+## CI evidence (2026-12-09)
+The first GitHub Actions KiCad audit succeeded: [run #1](https://github.com/palcchi/atlas-terra/actions/runs/48288384458). It exported an actual KiCad netlist and validated the independent CC pull-downs, four GND contacts, all other contacts safely **unconnected**. Result: `PASS_UNPOWERED_CC_ONLY` with no netlist connectivity errors. KiCad ERC reported **0 errors, 3 library-registration warnings**; these are not fabrication approvals. A later CI change enforces zero ERC errors explicitly. The only electrical connections are CC-to-GND study nets.
