@@ -46,6 +46,16 @@ Source project: firmware/esp32s3_camera_sd
 - Flash only to verified compatible board; confirm the SD mount, camera detection, captured frame, file integrity and storage before moving camera through a hinge.
 - Inspect microSD with a host computer, decode every JPEG and compare file count. Repeat multiple captures and test missing card, low supply, write errors and hot unplug scenarios.
 
+
+## Small camera-head mechanical lead — NOT an approved BOM line
+A Heltec-hosted OV2640 24-pin FPC drawing (https://resource.heltec.cn/download/HT-HC32/Datasheet/OV2640%28CAMERA%29.pdf) documents a **9 mm square lens housing**, **6 mm narrow FPC stem**, **40 mm total flex length**, **12.5 mm connector-end width** and **12.8 mm lens/body axial projection**. It also lists distinct **DVDD 1.2 V, AVDD 2.8 V and DOVDD 3.3 V** power domains.
+
+Implications:
+- The rotating head might physically accommodate a ~9 mm lens within the 12 mm placeholder carrier *width*, but its **12.8 mm optical projection**, connector-end width and swept volume are NOT checked.
+- The drawing's statement that the flex may bend through 180 degrees is **not** a rated repetitive bend-life specification. A validated moving cable route, bend-radius and cycle-life evidence remain mandatory.
+- The prototype camera should use a supplier **breakout/adapter with regulated sensor rails**; do not connect a bare 24-pin OV2640 flex directly to 3.3 V GPIO or power.
+- The document is a **mechanical investigation reference**, not an exact purchasable SKU / connector matching approval. Dimension drawing visual inspection was unavailable during this audit and supplier clarification is required.
+
 ## Hardware and manufacturing readiness
 - [x] Named provisional GPIO allocation, including intentionally blocked features.
 - [x] Automated fail-closed logical conflict checks.
