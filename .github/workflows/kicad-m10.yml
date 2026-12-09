@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Audit protected battery and charger release requirements
+        run: |
+          python3 -m unittest discover -s electronics/tests -p 'test_m10_power.py' -v
+          python3 electronics/validate_m10_power.py
       - name: Install distro KiCad CLI
         run: |
           sudo apt-get update -qq
@@ -43,5 +47,7 @@ jobs:
         if: always()
         with:
           name: atlas-m10-kicad-draft-review
-          path: build/m10/
+          path: |
+            build/m10/
+            electronics/m10_power_gate_report.json
           if-no-files-found: warn
