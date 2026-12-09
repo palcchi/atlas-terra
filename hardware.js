@@ -1,19 +1,19 @@
 import { THREE } from './vendor/three-runtime.js';
 
 import { carrier } from './pcb.js';
+import { fastenerGuides, loadMechanicalGroups, mechanicalParts } from './mechanical.js';
 
 export const body = [242 * 104 / 338, 104, 14];
 export const worldPerMm = 3.38 / body[1];
 
 // Coordinates in mm from the body centre. +Z faces the display.
 export const components = [
-  { id: 'cover', name: 'Clear cover and black mask', size: [66.7, 50.7, 0.8], at: [0, 22, 6.4], color: 0x66808c, spread: 45, detail: 'Tint-free hard-coated PC cover, with an opaque printed bezel. Use perimeter adhesive and leave a repair release point.' },
-  { id: 'lcd', name: 'LCD and flex', size: [54, 43, 2.5], at: [0, 22, 4.45], color: 0x355461, spread: 28, detail: 'Target a bare 2.4–2.5-inch, 320 × 240 IPS panel in landscape. The commercial Waveshare SPI board is a bench candidate. The Figma-sized cover leaves a border around this smaller active area.' },
-  { id: 'controls', name: 'Front control PCB', size: [65, 36, 1], at: [0, -26, 3.8], color: 0x316753, spread: 23, detail: 'A switch PCB under the raised d-pad and buttons. Four tactile switches receive d-pad motion, and two handle shutter/Terra. Use silicone return, travel stops and a keyed flex.' },
+  { id: 'lcd', name: 'LCD and flex', size: [54, 43, 2.5], at: [0, 22, 4.45], color: 0x355461, spread: 42, detail: 'Target a bare 2.4–2.5-inch, 320 × 240 IPS panel in landscape. The commercial Waveshare SPI board is a bench candidate. The Figma-sized cover leaves a border around this smaller active area.' },
+  { id: 'controls', name: 'Front control PCB', size: [65, 36, 1], at: [0, -26, 3.8], color: 0x316753, spread: 33, detail: 'A switch PCB under the raised d-pad and buttons. Four tactile switches receive d-pad motion, and two handle shutter/Terra. Use silicone return, travel stops and a keyed flex.' },
   { id: 'wheel', name: 'Wheel and encoder', size: [8, 14, 6], at: [-32.8, 15.7, -0.35], color: 0xf57342, spread: 8, detail: 'Flush side pocket with orange rim, detents and axial press. The concept uses quadrature A/B and a tactile select switch. Verify rotor capture, press travel and thumb clearance.' },
-  { id: 'pcb', name: 'Atlas R2 carrier PCB', size: carrier.size, at: carrier.at, color: 0x245c45, spread: -3, detail: '52 × 62 FR-4 carrier, four mechanical holes, ten placement regions. Select it to examine power, audio, camera, LCD and input connectors. The KiCad design is for placement and mechanical review.' },
-  { id: 'battery', name: 'Protected cell envelope', size: [38, 25, 4.5], at: [-5, -32.5, -1.4], color: 0xb8b5aa, spread: -20, detail: 'Reserved pouch volume with a pull tab, foam isolation and allowance for swelling. Actual cell plus leads, NTC and connector need a vendor drawing and load validation.' },
-  { id: 'speaker', name: 'Speaker and gasket', size: [15, 19, 3.5], at: [25.5, -30, -2], color: 0x424b52, spread: -20, detail: 'One enclosed mono speaker and compressible seal. Route an acoustic chamber to the rear outlet and keep the bottom mic port separated.' },
+  { id: 'pcb', name: 'Atlas R2 carrier PCB', size: carrier.size, at: carrier.at, color: 0x245c45, spread: 5, detail: '52 × 62 FR-4 carrier, four mechanical holes, ten placement regions. Select it to examine power, audio, camera, LCD and input connectors. The KiCad design is for placement and mechanical review.' },
+  { id: 'battery', name: 'Protected cell envelope', size: [38, 25, 4.5], at: [-5, -32.5, -1.4], color: 0xb8b5aa, spread: -28, detail: 'Reserved pouch volume with a pull tab, foam isolation and allowance for swelling. Actual cell plus leads, NTC and connector need a vendor drawing and load validation.' },
+  { id: 'speaker', name: 'Speaker and gasket', size: [15, 19, 3.5], at: [25.5, -30, -2], color: 0x424b52, spread: -28, detail: 'One enclosed mono speaker and compressible seal. Route an acoustic chamber to the rear outlet and keep the bottom mic port separated.' },
   { id: 'mic', name: 'Bottom-port MEMS microphone', size: [7, 5, 2], at: [26, -47, -0.2], color: 0x4d5968, spread: -14, detail: 'Budget a gasketed bottom port next to the perforation array. An I²S or PDM microphone supports one-shot Terra commands. Keep it mechanically isolated from the speaker.' },
   { id: 'usb', name: 'USB-C daughterboard', size: [22, 6, 3.4], at: [0, -48.6, 0], color: 0x438265, spread: -7, detail: 'Bottom USB-C for charge and USB 2.0 data, with CC, ESD and mechanical strain relief. USB audio and accessory interoperability require further testing.' },
   { id: 'hinge', name: 'Hinge and flex exit', size: [29, 7, 5.2], at: [-17, 47.5, -2], color: 0x59565e, spread: -15, detail: 'Keyed shaft, hard stops at 0° and 180°, strain relief at both ends. Reserve a dynamic-rated flex service loop and validate minimum bend radius with the cable supplier.' },
@@ -78,7 +78,26 @@ function detailMesh(group, part) {
   }
   if (part.id === 'lcd') {
     box(group,[49,36.7,.08],0x121c26,[0,1,d/2+.05],.16);
-    box(group,[15,6,.15],0xa96b2f,[11,-22,d/2-.2]);
+    box(group,[14,4,.14],0xb57631,[8,-20.5,d/2-.2]);
+    const bend = new THREE.CatmullRomCurve3([[7,-20,1],[7,-25,0],[7,-27,-3],[6,-25,-5],[4,-19,-5]].map(p=>new THREE.Vector3(...p)));
+    const vertices = [];
+    const indices = [];
+    const steps = 24;
+    for (let i=0;i<=steps;i++) {
+      const point = bend.getPoint(i / steps);
+      vertices.push(point.x-3.8,point.y,point.z,point.x+3.8,point.y,point.z);
+      if (i<steps) {
+        const a=i*2;
+        indices.push(a,a+1,a+2,a+1,a+3,a+2);
+      }
+    }
+    const ribbon = new THREE.BufferGeometry();
+    ribbon.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    ribbon.setIndex(indices);
+    ribbon.computeVertexNormals();
+    const flex = new THREE.Mesh(ribbon,new THREE.MeshStandardMaterial({color:0xbf7b37,metalness:.26,roughness:.43,side:THREE.DoubleSide}));
+    flex.name = 'LCD_flex_ribbon';
+    group.add(flex);
   } else if (part.id === 'controls') {
     for (const [x,y] of [[-13,5],[-13,-9],[-20,-2],[-6,-2],[20,9],[20,-12]]) {
       box(group,[4.2,4.2,.7],0x92999c,[x,y,.85],.42);
@@ -112,51 +131,45 @@ function detailMesh(group, part) {
   }
 }
 
-export function createAssembly(subject) {
+export const assemblyParts = [
+  ...mechanicalParts.slice(0, 4),
+  ...components,
+  ...mechanicalParts.slice(4),
+];
+
+export async function createAssembly(subject) {
   const assembly = new THREE.Group();
-  assembly.name = 'Atlas packaging volumes';
+  assembly.name = 'Atlas R3 assembly';
   assembly.scale.setScalar(worldPerMm);
   subject.parent.add(assembly);
   assembly.visible = false;
-
-  const outlines = new THREE.EdgesGeometry(new THREE.BoxGeometry(...body));
-  assembly.add(new THREE.LineSegments(outlines, new THREE.LineBasicMaterial({ color: 0x98968e, transparent: true, opacity: 0.6 })));
-
-  const meshes = components.map(part => {
-    const group = new THREE.Group();
+  const detailGroups = await loadMechanicalGroups();
+  const detailed = Object.fromEntries(mechanicalParts.map((part,index)=>[part.id,detailGroups[index]]));
+  const guides = fastenerGuides();
+  assembly.add(guides.group);
+  const meshes = assemblyParts.map(part => {
+    const group = detailed[part.id] ?? new THREE.Group();
     group.name = part.name;
-    detailMesh(group, part);
+    if (!detailed[part.id]) detailMesh(group, part);
     assembly.add(group);
     return group;
   });
 
-  return function showAssembly(active, amount, selection) {
+  function position(amount, selection, showAxes) {
+    const spread = selection ? 0 : amount;
+    const positions = {};
+    for (const [index, part] of assemblyParts.entries()) {
+      const at = part.at ?? [0,0,0];
+      const group = meshes[index];
+      group.visible = !selection || selection === part.id;
+      group.position.set(at[0], at[1], at[2] + part.spread * spread);
+      positions[part.id] = part.spread * spread;
+    }
+    guides.update(positions, !selection && showAxes && amount > .1);
+  }
+
+  return { root: assembly, position, show(active) {
     subject.visible = !active;
     assembly.visible = active;
-    for (const [index, part] of components.entries()) {
-      meshes[index].visible = !selection || selection === part.id;
-      meshes[index].position.set(...part.at);
-      meshes[index].position.z += part.spread * amount;
-    }
-  };
-}
-
-export function exportPackaging(selection) {
-  const lines = ['# Atlas packaging volumes', '# Millimetres, Y up, Z towards the display'];
-  const faces = [[1, 4, 3, 2], [5, 6, 7, 8], [1, 5, 8, 4], [2, 3, 7, 6], [1, 2, 6, 5], [4, 8, 7, 3]];
-  const corners = [[-1,-1,-1], [1,-1,-1], [1,1,-1], [-1,1,-1], [-1,-1,1], [1,-1,1], [1,1,1], [-1,1,1]];
-  let offset = 0;
-  for (const part of components) {
-    if (selection && part.id !== selection) continue;
-    lines.push('o Atlas_' + part.id);
-    for (const corner of corners) {
-      const point = corner.map((side, axis) => part.at[axis] + side * part.size[axis] / 2);
-      lines.push('v ' + point.map(coordinate => coordinate.toFixed(3)).join(' '));
-    }
-    for (const face of faces) {
-      lines.push('f ' + face.map(index => index + offset).join(' '));
-    }
-    offset += corners.length;
-  }
-  return lines.join('\n') + '\n';
+  }};
 }

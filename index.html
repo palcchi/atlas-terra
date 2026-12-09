@@ -52,6 +52,7 @@
           <div id="assembly-settings" hidden>
             <label>Layer spacing <input id="assembly-spread" type="range" min="0" max="100" value="0"></label>
             <label>Inspect part <select id="assembly-part"><option value="">All components</option></select></label>
+            <label class="axes-toggle"><input id="assembly-axes" type="checkbox" checked> Fastener axes</label>
             <button class="control" id="assembly-export" type="button">Export OBJ</button>
             <p id="assembly-detail" role="status"></p>
           </div>
@@ -113,7 +114,7 @@
     <section class="case-chapter" aria-labelledby="atlas-features">
       <div class="case-chapter-header">
         <h2 id="atlas-features">Hardware decisions</h2>
-        <p>The exploded view lets you isolate individual volumes. All dimensions are packaging targets for the simulation.</p>
+        <p>The R3 exploded view separates the glass seat, front shell, gasket, fasteners, carrier and rear tray. Inspect the matched screw axes and port openings before choosing tolerances or submitting parts for fabrication.</p>
       </div>
       <dl class="case-feature-list">
         <div><dt>Second life for local media</dt><dd>Keep MP3, MP4, a small library and one wheel-led game at the centre. Local playback also gives the device a reason to work without a connection.</dd></div>
@@ -121,7 +122,13 @@
         <div><dt>Modular electronics</dt><dd>Use a compute module for a bench prototype. A custom carrier can organise the physical controls, display, camera, power and audio once the parts are selected.</dd></div>
         <div><dt>Wi-Fi before LTE</dt><dd>Prototype the connected library over Wi-Fi. Optional cellular media adds modem volume, power demands and antenna clearance. Defer the SIM tray until standalone streaming has a clear use case.</dd></div>
       </dl>
+      <ul class="build-sequence" aria-label="Proposed assembly sequence">
+        <li><strong>Front</strong><span>Glass, keys, LCD and button board</span></li>
+        <li><strong>Rear tray</strong><span>Cell, carrier, lens and service boards</span></li>
+        <li><strong>Close</strong><span>Join flexes, seat gasket, fasten shell</span></li>
+      </ul>
       <div class="hardware-links">
+        <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/MECHANICAL.md">Mechanical CAD and build sequence <span class="arrow" aria-hidden="true"></span></a>
         <a class="project-link" href="./hardware/atlas-r2-placement.kicad_pcb" download>Download KiCad placement <span class="arrow" aria-hidden="true"></span></a>
         <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/ENGINEERING.md">Read the mechanical and electrical study <span class="arrow" aria-hidden="true"></span></a>
       </div>
