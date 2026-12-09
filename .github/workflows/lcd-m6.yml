@@ -1,0 +1,26 @@
+name: Atlas M6 LCD renderer tests
+on:
+  push:
+    paths:
+      - 'firmware/display/**'
+      - 'firmware/core/**'
+      - 'firmware/tests/test_display.c'
+      - 'firmware/esp32s3_lcd/**'
+      - '.github/workflows/lcd-m6.yml'
+  pull_request:
+    paths:
+      - 'firmware/display/**'
+      - 'firmware/core/**'
+      - 'firmware/tests/test_display.c'
+      - 'firmware/esp32s3_lcd/**'
+      - '.github/workflows/lcd-m6.yml'
+  workflow_dispatch:
+jobs:
+  host-lcd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pure-C display renderer and run tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/core -Ifirmware/display firmware/core/atlas_input.c firmware/display/atlas_display.c firmware/tests/test_display.c -o /tmp/atlas_lcd_test
+          /tmp/atlas_lcd_test
