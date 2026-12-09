@@ -1,0 +1,43 @@
+import {THREE,OrbitControls,GLTFLoader,RoomEnvironment} from './vendor/three-runtime.js';
+const $=s=>document.querySelector(s), raw='https://raw.githubusercontent.com/palcchi/atlas-terra/main/assets/engineering/m20/';
+const stage=$('#stage'), surface=$('#surface'), status=$('#status');
+const scene=new THREE.Scene();let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){status.textContent='WebGL unavailable. Use the PCB GLB link.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;surface.append(renderer.domElement);
+const env=new RoomEnvironment(), pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(env,.08).texture;env.dispose();pmrem.dispose();
+scene.add(new THREE.HemisphereLight(0xffffff,0x6e736f,1.2));
+const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(60,110,140);scene.add(light);
+const camera=new THREE.PerspectiveCamera(40,1,.1,1500);camera.position.set(135,85,230);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=22;controls.maxDistance=650;
+const loader=new GLTFLoader();
+const dimensions=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+const center=o=>new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+const fmt=v=>[v.x,v.y,v.z].map(x=>x.toFixed(2)).join(' × ')+' mm';
+const exterior=new THREE.Group(),board=new THREE.Group(),res=new THREE.Group();scene.add(exterior,board,res);let extLoaded=false,boardLoaded=false,meta=null,mode='assembly';
+const shellMats=[];
+const wire=(w,h,d,col)=>new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.65,depthTest:false}));
+const envelope=wire(62,104,15.5,0xe17f35);scene.add(envelope);
+const battery=wire(43,38,5,0x377b9b);battery.position.set(0,-6,-3.5);res.add(battery);
+const lcd=wire(39,31.5,3,0x377b9b);lcd.position.set(0,24,4);res.add(lcd);res.visible=false;
+const start=new THREE.Vector3(),extGoal=new THREE.Vector3(),pcbGoal=new THREE.Vector3(0,-11,-1.5);
+function recenter(g){g.updateMatrixWorld(true);const c=center(g);for(const ch of g.children)ch.position.sub(c);g.updateMatrixWorld(true)}
+function setMode(next){mode=next;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+exterior.visible=mode!=='pcb'&&extLoaded;board.visible=mode!=='exterior'&&boardLoaded;
+const ghost=mode==='assembly';for(const {mat,opacity,transparent,depthWrite} of shellMats){mat.transparent=ghost||transparent;mat.opacity=ghost?.15:opacity;mat.depthWrite=ghost?false:depthWrite;mat.needsUpdate=true}
+extGoal.set(mode==='explode'?-37:0,0,mode==='explode'?29:0);pcbGoal.set(mode==='explode'?37:0,mode==='pcb'?0:-11,mode==='explode'?-24:-1.5);
+if(mode==='pcb'){controls.target.set(0,0,0);camera.position.set(62,47,105)}else{controls.target.set(0,0,0);camera.position.set(135,85,230)}controls.update();}
+function orientBoard(obj){const sz=dimensions(obj);const a=[sz.x,sz.y,sz.z].map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+const unit=a[0].v<.2?1000:a[0].v<2?100:a[0].v<20?10:1;
+const axes=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
+const x=axes[a[1].i],y=axes[a[0].i],z=x.clone().cross(y);const matrix=new THREE.Matrix4().makeBasis(x,y,z).invert();obj.applyMatrix4(matrix);obj.scale.multiplyScalar(unit);obj.updateMatrixWorld(true);board.add(obj);recenter(board);return dimensions(board)}
+async function fetchJSON(path){const r=await fetch(raw+path,{cache:'no-store'});if(!r.ok)throw Error('Generated assets not published');return r.json()}
+function inventory(filter=''){const q=filter.toLowerCase();$('#inventory').replaceChildren();for(const p of meta?.footprints||[]){if(![p.ref,p.value,p.footprint].join(' ').toLowerCase().includes(q))continue;const row=document.createElement('div');row.className='item';const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('small'),d=document.createElement('span');a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row)}}
+$('#search').addEventListener('input',e=>inventory(e.target.value));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{let r=mode==='pcb'?130:240;const v={angle:[.65,.4,1],front:[0,0,1],back:[0,0,-1],side:[1,0,.01]}[b.dataset.view];camera.position.copy(new THREE.Vector3(...v).normalize().multiplyScalar(r));controls.target.set(0,0,0);controls.update()});
+$('#frame').onclick=()=>{$('#frame').setAttribute('aria-pressed',String(envelope.visible=!envelope.visible))};
+$('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(res.visible=!res.visible))};
+const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(stage);resize();
+renderer.setAnimationLoop(()=>{exterior.position.lerp(extGoal,.12);board.position.lerp(pcbGoal,.12);controls.update();renderer.render(scene,camera)});
+const jobs=[loader.loadAsync('./assets/models/atlas.glb').then(g=>{const model=g.scene;exterior.add(model);const s=dimensions(exterior);model.scale.multiplyScalar(104/s.y);model.updateMatrixWorld(true);recenter(exterior);$('#ext-size').textContent=fmt(dimensions(exterior));model.traverse(n=>{if(!n.isMesh||!n.material)return;n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();for(const m of Array.isArray(n.material)?n.material:[n.material])shellMats.push({mat:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})});extLoaded=true}),fetchJSON('placement.json').then(async m=>{meta=m;const model=(await loader.loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);$('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';$('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';inventory();boardLoaded=true})];
+Promise.allSettled(jobs).then(results=>{setMode('assembly');status.textContent=boardLoaded?'Actual KiCad placement · not routed / fit unverified':'PCB export unavailable; original exterior only. Check CI artifacts.';if(results.some(x=>x.status==='rejected'))console.warn(results)});
