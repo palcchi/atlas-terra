@@ -84,3 +84,32 @@
   .annotation-label small { display: none; }
   #stage { height: clamp(310px, 111vw, 445px); }
 }
+
+/* M12.1 engineering preview, independent of canonical model and viewer */
+.engineering { scroll-margin-top: 24px; }
+.eng-metrics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0; }
+.eng-metrics>div,.eng-panel { border:1px solid var(--line,#dededb);border-radius:12px;padding:clamp(14px,2.5vw,24px);min-width:0; }
+.eng-metrics strong { display:block;font-size:clamp(18px,2.5vw,29px);font-weight:650;letter-spacing:-.04em;overflow-wrap:anywhere; }
+.eng-metrics span,.eng-panel small { display:block;font-size:12px;color:var(--muted,#686866);margin-top:6px; }
+.eng-panel { margin:12px 0;background:#fff; }
+.eng-panel .case-type { margin:0 0 16px; }
+.eng-path { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
+.eng-path>div,.eng-dual>div { background:#f6f6f3;border-radius:8px;padding:14px;font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere; }
+.eng-note { font-size:13px;line-height:1.55;color:var(--muted,#686866);margin:16px 0 0; }
+.eng-bar { display:grid;grid-template-columns:minmax(105px,150px) minmax(0,1fr) 64px;align-items:center;gap:10px;margin:10px 0;font-size:13px; }
+.eng-bar>div { background:#eeede8;border-radius:3px;height:10px;overflow:hidden; }
+.eng-bar i { display:block;height:100%;background:#9b9d91;border-radius:3px; }
+.eng-bar i.eng-peak { background:#e37735; }
+.eng-bar strong { text-align:right;font-variant-numeric:tabular-nums; }
+.eng-dual { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px; }
+.eng-dual>span { color:var(--muted,#686866);font-size:12px; }
+.eng-links { display:grid;gap:10px; }
+.eng-links a { color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:14px;overflow-wrap:anywhere; }
+@media(max-width:680px) {
+  .eng-metrics { grid-template-columns:1fr;gap:8px; }
+  .eng-path { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .eng-dual { gap:8px; }
+  .eng-dual>div { padding:10px; }
+  .eng-bar { grid-template-columns:minmax(86px,105px) minmax(0,1fr) 58px;gap:8px;font-size:12px; }
+  .masthead-page nav { flex-wrap:wrap;justify-content:flex-end; }
+}
