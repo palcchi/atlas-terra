@@ -3,6 +3,13 @@
 Date: 2026-12-09. Engineering status: **software proof-of-concept**, **not a physical device or fabricated PCB**.
 Preserve the accepted Atlas exterior and iPod-size **62 × 104 × 15.5 mm provisional** target. No SIM or LTE.
 
+## Verified GitHub CI evidence
+- [M8 run #1](https://github.com/palcchi/atlas-terra/actions/runs/48281381976): **SUCCESS**, both independent jobs.
+- Host unit tests: Python GPIO collision/missing-feature cases, generated conservative blocker report, and pure-C JPEG file persistence tests **passed**.
+- ESP-IDF 5.4 build of the OV2640 JPEG → microSD source with pinned `espressif/esp32-camera` dependency **passed**; binary archive `atlas-m8-camera-sd-esp32s3` uploaded.
+- GPIO report archive `atlas-m8-gpio-blocker-report` uploaded. **Passing CI does not mean camera connected/captured photos.**
+- [M9 follow-up issue](https://github.com/palcchi/atlas-terra/issues/4) tracks missing microphone/power GPIO and full physical hardware validation.
+
 ## Delivered source
 1. [Candidate GPIO wiring table](../electronics/m8_pinplan.json) for an ESP32-S3 with octal PSRAM.
 2. [Collision/reserved-pin checker](../electronics/validate_m8.py) and [regression tests](../electronics/tests/test_m8.py). Report displays logical allocation and explicit fabrication blockers.
