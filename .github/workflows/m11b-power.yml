@@ -1,0 +1,49 @@
+name: Atlas M11b charger pinout and power budget gates
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m11/atlas_m11b_bq24074_pin_survey.kicad_sch'
+      - 'electronics/kicad/m11/bq24074_pinmap.json'
+      - 'electronics/kicad/m11/validate_bq24074.py'
+      - 'electronics/m11b_load_budget.json'
+      - 'electronics/validate_m11b_power.py'
+      - 'electronics/tests/test_m11b_power.py'
+      - '.github/workflows/m11b-power.yml'
+  workflow_dispatch:
+jobs:
+  power-assumptions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test power calculations and conservative USB500 blocker
+        run: |
+          python3 -m unittest discover -s electronics/tests -p 'test_m11b_power.py' -v
+          python3 electronics/validate_m11b_power.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m11b-power-headroom-report
+          path: electronics/m11b_load_budget_report.json
+          if-no-files-found: error
+  ti-charger-pinout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad CLI
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad
+      - name: Export pinout from actual schematic and match TI datasheet
+        run: |
+          mkdir -p build/m11b
+          kicad-cli sch export netlist -o build/m11b/charger_pin_survey.net electronics/kicad/m11/atlas_m11b_bq24074_pin_survey.kicad_sch
+          python3 electronics/kicad/m11/validate_bq24074.py build/m11b/charger_pin_survey.net
+      - name: Run schematic electrical rule checks
+        run: |
+          kicad-cli sch erc -o build/m11b/charger_pin_survey_erc.rpt electronics/kicad/m11/atlas_m11b_bq24074_pin_survey.kicad_sch
+          cat build/m11b/charger_pin_survey_erc.rpt
+          grep -Eq 'Errors 0 ' build/m11b/charger_pin_survey_erc.rpt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m11b-ti-charger-symbol-erc
+          path: build/m11b/
+          if-no-files-found: warn
