@@ -16,6 +16,7 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [Engineering audit and current implementation status](docs/ENGINEERING_AUDIT.md)
 - [Hardware V1 requirements, electrical concept and validation gates](docs/HARDWARE_V1.md)
 - [Mechanical assembly hierarchy, hinge and wheel requirements](docs/MECHANICAL_V1.md)
+- [M1 parametric internal packaging study](mechanical/m1/README.md) — assembled and exploded geometry generated from the same source; provisional dimensions only.
 
 Current status: no manufacturing CAD, real schematic/routed PCB, firmware, validated thermal measurements or physical prototype. Do not treat the GLB as dimensioned CAD or a browser canvas as embedded firmware.
 
