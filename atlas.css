@@ -227,3 +227,28 @@
   padding-inline: 7px;
 }
 .hardware-links { display: flex; column-gap: 20px; flex-wrap: wrap; }
+
+.atlas-lab.is-assembly { grid-template-columns: minmax(0, 1fr); }
+.atlas-lab.is-assembly #device-sim { display: none; }
+.atlas-lab.is-assembly #stage {
+  height: clamp(330px, 56vw, 570px);
+  background: radial-gradient(ellipse at 50% 46%, #fdfcf9, #eae6de);
+}
+.build-sequence {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1px;
+  margin: 1.5rem 0 1rem;
+  padding: 0;
+  border: 1px solid #d9d1c3;
+  border-radius: 9px;
+  overflow: hidden;
+  list-style: none;
+  background: #d9d1c3;
+}
+.build-sequence li { display: grid; gap: 6px; padding: 14px; background: var(--atlas-paper); }
+.build-sequence span { color: var(--muted); font-size: 13px; }
+@media (max-width: 560px) {
+  .build-sequence { grid-template-columns: minmax(0,1fr); }
+}
+.atlas-lab.is-assembly :is(#flip, #exterior-export, .atlas-menu) { display: none; }
