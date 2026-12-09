@@ -12,7 +12,7 @@
 <body class="case-atlas">
   <header class="masthead masthead-page">
     <a class="wordmark" href="./">Valliant Works / Atlas</a>
-    <nav aria-label="Primary"><a href="#lab">Simulator</a><a href="#atlas-features">Hardware</a><a href="#atlas-reference">Figma</a></nav>
+    <nav aria-label="Primary"><a href="#lab">Simulator</a><a href="#atlas-features">Hardware</a><a href="#atlas-limits">Limits</a><a href="#atlas-reference">Figma</a></nav>
   </header>
   <main class="case-main case-detail atlas-main">
     <header class="case-header atlas-heading">
@@ -25,7 +25,7 @@
     <section id="lab" class="atlas-lab" aria-label="Atlas simulator">
       <figure class="atlas-figure">
         <div id="stage" tabindex="0" aria-label="Interactive Atlas model" aria-describedby="tip">
-          <div class="stage-note" aria-hidden="true">104 × 62 × 14 mm <span>H × W × D</span></div>
+          <div class="stage-note" aria-hidden="true">104 × 74.5 × 14 mm <span>H × W × D</span></div>
           <div id="surface"></div>
           <img id="atlas-fallback" hidden src="./assets/viewer/atlas-cutout.webp" alt="Atlas exterior">
           <div id="pins" role="group" aria-label="Atlas hardware callouts"></div>
@@ -36,6 +36,13 @@
             <button class="control" id="spin" type="button" aria-pressed="false" disabled>Auto-rotate</button>
             <button class="control" id="flip" type="button" aria-pressed="false" disabled>Flip camera</button>
             <button class="control" id="assembly-mode" type="button" aria-pressed="false" disabled>Exploded view</button>
+            <div class="controls atlas-views" role="group" aria-label="Exterior views">
+              <button class="control" type="button" data-view="front" disabled>Front</button>
+              <button class="control" type="button" data-view="rear" disabled>Rear</button>
+              <button class="control" type="button" data-view="left" disabled>Left</button>
+              <button class="control" type="button" data-view="bottom" disabled>Bottom</button>
+            </div>
+            <button class="control" id="exterior-export" type="button" disabled>Exterior OBJ</button>
             <div class="atlas-menu" role="group" aria-label="Model wheel controls">
               <button class="control" id="wheel-prev" type="button" aria-label="Previous menu item" disabled>−</button>
               <button class="control" id="wheel-press" type="button" aria-label="Press model wheel" disabled><span id="menu-label">Home</span></button>
@@ -49,7 +56,7 @@
             <p id="assembly-detail" role="status"></p>
           </div>
           <p id="tip">Drag the body to orbit. Drag the orange wheel to browse. Press it to open or select.</p>
-          <p id="fallback-link" hidden><a href="./assets/models/atlas.glb" download>Download the exterior model</a></p>
+          <p id="fallback-link" hidden><a href="./assets/models/atlas.glb" download>Download the earlier exterior GLB</a></p>
         </figcaption>
       </figure>
 
@@ -59,6 +66,22 @@
           <span>Interaction demo</span>
         </div>
         <div id="device-screen" aria-label="Atlas device screen"></div>
+        <form id="terra-command" hidden>
+          <label for="voice-language">Command language</label>
+          <div class="terra-controls">
+            <select id="voice-language">
+              <option value="id-ID">Bahasa Indonesia</option>
+              <option value="en-US">English</option>
+            </select>
+            <button class="control" type="button" data-action="listen" aria-pressed="false">Use microphone</button>
+          </div>
+          <p>Your browser may send microphone audio to its speech service.</p>
+          <label for="voice-text">Try typing a command</label>
+          <div class="terra-controls">
+            <input id="voice-text" type="text" placeholder="putar lagu" maxlength="120" required>
+            <button class="control" type="submit">Run</button>
+          </div>
+        </form>
         <div id="device-media" hidden>
           <label for="local-media">Open local media</label>
           <input id="local-media" type="file">
@@ -85,7 +108,7 @@
 
     <div class="case-narrative">
       <section><p class="case-type">Design question</p><h2>Can a media player work through touch alone?</h2><p>The orange wheel browses the library, the raised pad moves through screens and games, and a dedicated shutter goes straight to the camera.</p></section>
-      <section><p class="case-type">Size reference</p><h2>iPod-sized, with room for a camera.</h2><p>The 104 × 62 mm body nearly matches the 120 GB iPod classic footprint. The 14 mm design target adds depth for the internal stack. The lens, controls, and strap loop extend past the body.</p></section>
+      <section><p class="case-type">Size reference</p><h2>iPod-sized, with room for a camera.</h2><p>The 104 mm height is close to the iPod classic. Matching the Figma proportions makes the enclosure 74.5 mm wide, about 12.7 mm wider than that reference. The 14 mm body depth is a packaging target. The lens, controls, and strap loop extend past the body.</p></section>
     </div>
     <section class="case-chapter" aria-labelledby="atlas-features">
       <div class="case-chapter-header">
@@ -98,7 +121,19 @@
         <div><dt>Modular electronics</dt><dd>Use a compute module for a bench prototype. A custom carrier can organise the physical controls, display, camera, power and audio once the parts are selected.</dd></div>
         <div><dt>Wi-Fi before LTE</dt><dd>Prototype the connected library over Wi-Fi. Optional cellular media adds modem volume, power demands and antenna clearance. Defer the SIM tray until standalone streaming has a clear use case.</dd></div>
       </dl>
-      <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/ENGINEERING.md">Read the mechanical and electrical study <span class="arrow" aria-hidden="true"></span></a>
+      <div class="hardware-links">
+        <a class="project-link" href="./hardware/atlas-r2-placement.kicad_pcb" download>Download KiCad placement <span class="arrow" aria-hidden="true"></span></a>
+        <a class="project-link" href="https://github.com/palcchi/atlas-terra/blob/atlas-simulation/docs/ENGINEERING.md">Read the mechanical and electrical study <span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </section>
+    <section class="case-chapter" aria-labelledby="atlas-limits">
+      <div class="case-chapter-header"><h2 id="atlas-limits">What fits the concept</h2></div>
+      <dl class="case-feature-list">
+        <div><dt>Short voice commands</dt><dd>Terra listens on demand for a small English or Indonesian command list. The web demo also accepts typed commands. A physical unit needs an on-device model validated in noise.</dd></div>
+        <div><dt>Siri-scale assistance</dt><dd>Open-ended conversation, an always-listening wake word, and playing any song by title are outside this prototype. Start with play, pause and opening Music.</dd></div>
+        <div><dt>Camera and streaming</dt><dd>The portfolio flip demonstrates two lens positions. Compact optics, flex life, and lens clearance need a physical validation. Protected streaming services need separate integrations. LTE needs its own radio, antenna and power budget.</dd></div>
+        <div><dt>Parts and fit</dt><dd>The KiCad file includes the carrier outline and movable placement blocks. Real footprints, circuitry, thermal design and manufacturing tolerances are the next engineering pass.</dd></div>
+      </dl>
     </section>
     <section class="case-chapter" aria-labelledby="atlas-reference">
       <div class="case-chapter-header"><h2 id="atlas-reference">Design reference</h2><p>The original orthographic study shows how the controls, camera hinge, and ports fit into the enclosure.</p></div>
