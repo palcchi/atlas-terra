@@ -1,22 +1,116 @@
 import { THREE } from './vendor/three-runtime.js';
 
-export const body = [62, 104, 14];
+import { carrier } from './pcb.js';
+
+export const body = [242 * 104 / 338, 104, 14];
 export const worldPerMm = 3.38 / body[1];
 
 // Coordinates in mm from the body centre. +Z faces the display.
 export const components = [
-  { id: 'cover', name: 'Cover lens', size: [57, 55, 0.8], at: [0, 22, 6.4], color: 0x171d21, spread: 35, detail: 'Hard-coated clear polycarbonate for the first mock-up. Evaluate glass after drop testing.' },
-  { id: 'lcd', name: 'LCD assembly', size: [54, 43, 2.5], at: [0, 22, 4.5], color: 0x789ba6, spread: 24, detail: 'Target a 2.5-inch 4:3 active panel, with a candidate 480 × 360 frame. Allow space for the flex and connector.' },
-  { id: 'controls', name: 'Front button board', size: [52, 32, 1], at: [0, -26, 3.8], color: 0xaf7547, spread: 24, detail: 'Raised PC/ABS buttons over tactile switches with a silicone return layer. Shutter and Terra use distinct actions.' },
-  { id: 'wheel', name: 'Wheel and encoder', size: [7.5, 16, 6], at: [-26, 16, 0], color: 0xf46a39, spread: 10, detail: 'Textured orange rotor, detented encoder and separate press switch. Shaft shape and ingress sealing need a mock-up.' },
-  { id: 'compute', name: 'Compute module envelope', size: [40, 55, 2], at: [1, 11.5, 1.7], color: 0x3f815d, spread: 9, detail: 'The 55 × 40 mm CM4 outline is rotated. The 2 mm height is a visual allocation. Model the actual components and mating connectors before choosing this stack.' },
-  { id: 'pcb', name: 'Custom carrier PCB', size: [43, 56, 1.2], at: [0, 11.5, -0.8], color: 0x285745, spread: -4, detail: 'FR-4 outline for power, media, display, camera and inputs. The green board and routing marks represent packaging volumes.' },
-  { id: 'battery', name: 'Battery envelope', size: [34, 26, 4.5], at: [-5, -30, -1.4], color: 0xd1ad6d, spread: -16, detail: 'Allocate room for a protected pouch cell, connector, retention and expansion. Capacity and runtime depend on the selected cell and measured draw.' },
-  { id: 'speaker', name: 'Speaker chamber', size: [13, 18, 3.5], at: [20, -27, -2], color: 0x424b52, spread: -16, detail: 'A gasketed cavity beside the cell. The acoustic duct to the rear grille still needs routing and tuning.' },
-  { id: 'usb', name: 'USB-C daughterboard', size: [20, 8, 4], at: [0, -47.5, 0], color: 0x729280, spread: -6, detail: 'A replaceable connector board for charging and data. USB audio is a separate validation item.' },
-  { id: 'camera', name: 'Camera hinge keep-out', size: [29, 9, 6.5], at: [-12, 46, -1.5], color: 0x59565e, spread: -15, detail: 'Internal space for the fixed hinge and flex exit. Orbit the exterior model to compare the two positions of the external camera.' },
-  { id: 'antenna', name: 'Wi-Fi antenna reserve', size: [15, 8, 3], at: [19, 46, -2], color: 0x9694b5, spread: -15, detail: 'Reserve a polymer RF window plus antenna clearance. LTE would need its own modem, antenna and power design.' },
+  { id: 'cover', name: 'Clear cover and black mask', size: [66.7, 50.7, 0.8], at: [0, 22, 6.4], color: 0x66808c, spread: 45, detail: 'Tint-free hard-coated PC cover, with an opaque printed bezel. Use perimeter adhesive and leave a repair release point.' },
+  { id: 'lcd', name: 'LCD and flex', size: [54, 43, 2.5], at: [0, 22, 4.45], color: 0x355461, spread: 28, detail: 'Target a bare 2.4–2.5-inch, 320 × 240 IPS panel in landscape. The commercial Waveshare SPI board is a bench candidate. The Figma-sized cover leaves a border around this smaller active area.' },
+  { id: 'controls', name: 'Front control PCB', size: [65, 36, 1], at: [0, -26, 3.8], color: 0x316753, spread: 23, detail: 'A switch PCB under the raised d-pad and buttons. Four tactile switches receive d-pad motion, and two handle shutter/Terra. Use silicone return, travel stops and a keyed flex.' },
+  { id: 'wheel', name: 'Wheel and encoder', size: [8, 14, 6], at: [-32.8, 15.7, -0.35], color: 0xf57342, spread: 8, detail: 'Flush side pocket with orange rim, detents and axial press. The concept uses quadrature A/B and a tactile select switch. Verify rotor capture, press travel and thumb clearance.' },
+  { id: 'pcb', name: 'Atlas R2 carrier PCB', size: carrier.size, at: carrier.at, color: 0x245c45, spread: -3, detail: '52 × 62 FR-4 carrier, four mechanical holes, ten placement regions. Select it to examine power, audio, camera, LCD and input connectors. The KiCad design is for placement and mechanical review.' },
+  { id: 'battery', name: 'Protected cell envelope', size: [38, 26, 4.5], at: [-5, -33, -1.4], color: 0xb8b5aa, spread: -20, detail: 'Reserved pouch volume with a pull tab, foam isolation and allowance for swelling. Actual cell plus leads, NTC and connector need a vendor drawing and load validation.' },
+  { id: 'speaker', name: 'Speaker and gasket', size: [15, 19, 3.5], at: [25.5, -30, -2], color: 0x424b52, spread: -20, detail: 'One enclosed mono speaker and compressible seal. Route an acoustic chamber to the rear outlet and keep the bottom mic port separated.' },
+  { id: 'mic', name: 'Bottom-port MEMS microphone', size: [7, 5, 2], at: [26, -47, -0.2], color: 0x4d5968, spread: -14, detail: 'Budget a gasketed bottom port next to the perforation array. An I²S or PDM microphone supports one-shot Terra commands. Keep it mechanically isolated from the speaker.' },
+  { id: 'usb', name: 'USB-C daughterboard', size: [22, 6, 3.4], at: [0, -48.6, 0], color: 0x438265, spread: -7, detail: 'Bottom USB-C for charge and USB 2.0 data, with CC, ESD and mechanical strain relief. USB audio and accessory interoperability require further testing.' },
+  { id: 'hinge', name: 'Hinge and flex exit', size: [29, 7, 5.2], at: [-17, 47.5, -2], color: 0x59565e, spread: -15, detail: 'Keyed shaft, hard stops at 0° and 180°, strain relief at both ends. Reserve a dynamic-rated flex service loop and validate minimum bend radius with the cable supplier.' },
+  { id: 'camera', name: 'Lens and camera head outside shell', size: [16, 16, 7], at: [-17, 25, -11], color: 0x262e3b, spread: -26, detail: 'A 16 × 16 × 7 mm package is an allocation for a compact CSI camera. The Sony IMX219 Camera Module 2 reference board is a bench unit and does not fit this allocation.' },
+  { id: 'antenna', name: 'Wi-Fi antenna reserve', size: [15, 8, 2.4], at: [22, 47, -2.3], color: 0x9694b5, spread: -14, detail: 'Leave a polymer RF window by the top-right corner and review antenna clearance with the selected host and enclosure. The metal strap ring must be accounted for.' },
 ];
+
+function box(group, size, color, at, metalness = 0) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({color, metalness, roughness: .47}));
+  mesh.position.set(...at);
+  group.add(mesh);
+  return mesh;
+}
+
+function cylinder(group, radius, depth, color, position) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,32), new THREE.MeshStandardMaterial({color,roughness:.33,metalness:.28}));
+  mesh.rotation.x = Math.PI / 2;
+  mesh.position.set(...position);
+  group.add(mesh);
+}
+
+function boardMesh(group) {
+  const [w,h,d] = carrier.size;
+  const outline = new THREE.Shape();
+  outline.moveTo(-w/2,-h/2);
+  outline.lineTo(w/2,-h/2);
+  outline.lineTo(w/2,h/2);
+  outline.lineTo(-w/2,h/2);
+  outline.closePath();
+  for (const [x,y] of carrier.holes) {
+    const hole = new THREE.Path();
+    hole.absarc(x,y,1.1,0,2*Math.PI,true);
+    outline.holes.push(hole);
+  }
+  const geometry = new THREE.ExtrudeGeometry(outline,{depth:d,bevelEnabled:false,curveSegments:14});
+  geometry.translate(0,0,-d/2);
+  group.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x245c45,roughness:.43})));
+  for (const { ref, x, y, w, h, depth, color } of carrier.places) {
+    const part = box(group,[w,h,depth],color,[x,y,d/2+depth/2],.15);
+    part.name = ref;
+    if (ref.startsWith('J')) {
+      for (let i=1;i<8;i++) {
+        const vertical = h > w;
+        box(group, vertical ? [w*.75,.24,.08] : [.24,h*.75,.08], 0xe5bc6a,
+          [x + (vertical ? 0 : w*(i/8-.5)),y + (vertical ? h*(i/8-.5) : 0),d/2+depth+.05], .6);
+      }
+    }
+  }
+}
+
+function detailMesh(group, part) {
+  if (part.id === 'pcb') {
+    boardMesh(group);
+    return;
+  }
+  const [w,h,d] = part.size;
+  const mesh = box(group,part.size,part.color,[0,0,0],part.id === 'usb' ? .4 : .11);
+  if (part.id === 'cover') {
+    mesh.material.transparent = true;
+    mesh.material.opacity = .55;
+    return;
+  }
+  if (part.id === 'lcd') {
+    box(group,[49,36.7,.08],0x121c26,[0,1,d/2+.05],.16);
+    box(group,[15,6,.15],0xa96b2f,[11,-22,d/2-.2]);
+  } else if (part.id === 'controls') {
+    for (const [x,y] of [[-13,5],[-13,-9],[-20,-2],[-6,-2],[20,9],[20,-12]]) {
+      box(group,[4.2,4.2,.7],0x92999c,[x,y,.85],.42);
+      cylinder(group,1.65,.35,0x31373a,[x,y,1.4]);
+    }
+  } else if (part.id === 'wheel') {
+    cylinder(group,5.8,1.1,0xff7341,[0,0,d/2+.25]);
+    cylinder(group,2.3,1.2,0x303438,[0,0,d/2+1.05]);
+  } else if (part.id === 'battery') {
+    box(group,[9,4,.3],0xd19245,[0,h/2+1.3,0]);
+    box(group,[w-3,h-3,.16],0xd5d4cb,[0,0,d/2+.1],.35);
+  } else if (part.id === 'speaker') {
+    cylinder(group,6.5,1.1,0x272b30,[0,0,d/2+.35]);
+    cylinder(group,4.6,.4,0x555d65,[0,0,d/2+.95]);
+  } else if (part.id === 'camera') {
+    cylinder(group,5.4,1.6,0x11171d,[0,0,-d/2-.55]);
+    cylinder(group,3.75,.45,0x344c68,[0,0,-d/2-1.45]);
+  } else if (part.id === 'hinge') {
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,31,32),
+      new THREE.MeshStandardMaterial({color:0x9da1a9,metalness:.65,roughness:.28}));
+    axle.rotation.z = Math.PI / 2;
+    axle.position.z = -d/2-.05;
+    group.add(axle);
+    const flex = new THREE.CatmullRomCurve3([[-9,-3,2],[-9,1,4],[-2,6,3],[3,7,-1],[3,4,-3]].map(p=>new THREE.Vector3(...p)));
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(flex,24,.48,8,false),new THREE.MeshStandardMaterial({color:0xcf8e35})));
+  } else if (part.id === 'usb') {
+    box(group,[10,6.8,2.7],0xa7aeb6,[0,-1.8,.5],.6);
+    box(group,[7.6,.35,1.4],0x202426,[0,-5.24,.5]);
+  } else if (part.id === 'mic') {
+    cylinder(group,.57,.22,0x141c21,[1,0,d/2+.12]);
+  }
+}
 
 export function createAssembly(subject) {
   const assembly = new THREE.Group();
@@ -31,18 +125,7 @@ export function createAssembly(subject) {
   const meshes = components.map(part => {
     const group = new THREE.Group();
     group.name = part.name;
-    const geometry = new THREE.BoxGeometry(...part.size);
-    const surface = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-      color: part.color, roughness: 0.53, metalness: part.id === 'usb' ? 0.48 : 0.15,
-    }));
-    group.add(surface, new THREE.LineSegments(new THREE.EdgesGeometry(geometry),
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.29 })));
-    if (part.id === 'pcb' || part.id === 'compute') {
-      const chip = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 0.03),
-        new THREE.MeshStandardMaterial({ color: 0x202a27, roughness: 0.75 }));
-      chip.position.set(-3, 5, part.size[2] / 2 + 0.02);
-      group.add(chip);
-    }
+    detailMesh(group, part);
     assembly.add(group);
     return group;
   });
