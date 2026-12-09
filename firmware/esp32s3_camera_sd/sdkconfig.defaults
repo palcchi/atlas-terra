@@ -1,0 +1,7 @@
+# Proof-of-concept target: ESP32-S3-WROOM-1-N8R8 (8MB octal PSRAM).
+# Verify exact module identity before flashing a physical board.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
