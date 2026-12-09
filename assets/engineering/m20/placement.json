@@ -7,7 +7,7 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 0,
+  "routed_tracks": 1,
   "component_count": 145,
   "footprints": [
     {
@@ -2049,7 +2049,7 @@
       ],
       "x_mm": 22.75,
       "y_mm": 30.25,
-      "rotation_deg": 0.0,
+      "rotation_deg": 180.0,
       "courtyard_mm": [
         21.815,
         29.765,
@@ -2763,7 +2763,7 @@
     }
   ],
   "warnings": [
-    "No routing or copper zones",
+    "Only the VAUX bypass link is routed; board integration and copper planes remain open",
     "Integrated draft: bench headers retained",
     "No housing/connector/mechanical collision proof",
     "High-speed and power placement unreviewed",
@@ -2781,5 +2781,5 @@
   "library_model_available_count": 128,
   "dnp_count": 10,
   "glb_meshes": 133,
-  "source_commit": "e7a022ecd5dba96e2be1dfafb9c3a0d8b7b2744e"
+  "source_commit": "fd6d70db02b19b9391d926cb7be4877d53ecb497"
 }
