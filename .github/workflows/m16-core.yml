@@ -1,0 +1,59 @@
+name: Atlas M16 ESP32-P4X core netlist
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m16/atlas_m16_p4x_core.kicad_sch'
+      - 'electronics/kicad/m16/p4x_core_design.json'
+      - 'electronics/kicad/m16/p4x_vendor_pinmap.json'
+      - 'electronics/kicad/m16/AtlasVendor.pretty/**'
+      - 'electronics/kicad/m16/validate_core.py'
+      - '.github/workflows/m16-core.yml'
+  workflow_dispatch:
+jobs:
+  core-eda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad and footprint library
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Export real netlist and compare vendor pad map
+        run: |
+          mkdir -p build/m16core
+          kicad-cli sch export netlist -o build/m16core/core.net electronics/kicad/m16/atlas_m16_p4x_core.kicad_sch
+          python3 electronics/kicad/m16/validate_core.py build/m16core/core.net | tee build/m16core/netlist-check.json
+        shell: bash
+      - name: Record and review ERC
+        run: |
+          kicad-cli sch erc -o build/m16core/erc.rpt electronics/kicad/m16/atlas_m16_p4x_core.kicad_sch
+          cat build/m16core/erc.rpt
+          grep -Eq 'Errors 0 ' build/m16core/erc.rpt
+      - name: Verify assigned footprints exist and have matching pins
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json,pcbnew
+          from pathlib import Path
+          root=Path('electronics/kicad/m16')
+          spec=json.loads((root/'p4x_core_design.json').read_text())
+          for p in spec['components']:
+              if not p['footprint']:
+                  print('BLOCKED footprint unassigned: '+p['ref'])
+                  continue
+              lib,name=p['footprint'].split(':')
+              directory=root/'AtlasVendor.pretty' if lib=='AtlasVendor' else Path('/usr/share/kicad/footprints')/(lib+'.pretty')
+              fp=pcbnew.FootprintLoad(str(directory),name)
+              if fp is None:raise RuntimeError('missing footprint '+p['footprint'])
+              pins={pad.GetNumber() for pad in fp.Pads() if pad.GetNumber()}
+              if pins!=set(p['pins']):raise RuntimeError('pin mismatch '+p['ref']+': '+repr(pins^set(p['pins'])))
+          print('Assigned footprints matched by pad identity; mechanical fit and land pattern review remain open.')
+          PY
+      - name: Export schematic SVG
+        run: |
+          mkdir -p build/m16core/schematic
+          kicad-cli sch export svg -o build/m16core/schematic/ electronics/kicad/m16/atlas_m16_p4x_core.kicad_sch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m16-p4x-core-engineering-draft
+          path: build/m16core/
+          if-no-files-found: warn
