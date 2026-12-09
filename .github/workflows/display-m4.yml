@@ -1,0 +1,29 @@
+name: Atlas M4 LCD active area audit
+on:
+  push:
+    paths:
+      - 'electronics/check_display_m4.py'
+      - 'electronics/tests/test_display_m4.py'
+      - 'electronics/component_candidates.json'
+      - '.github/workflows/display-m4.yml'
+  pull_request:
+    paths:
+      - 'electronics/check_display_m4.py'
+      - 'electronics/tests/test_display_m4.py'
+      - 'electronics/component_candidates.json'
+      - '.github/workflows/display-m4.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert LCD audit behavior
+        run: python3 -m unittest discover -s electronics/tests -p 'test_display_m4.py' -v
+      - name: Produce display mismatch report
+        run: python3 electronics/check_display_m4.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-display-fit-M4
+          path: electronics/display_fit_m4_results.json
+          if-no-files-found: error
