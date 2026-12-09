@@ -1,0 +1,33 @@
+{
+  "device": "BQ24074RGT",
+  "manufacturer": "Texas Instruments",
+  "source": "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
+  "source_section": "Section 7, Figure 7-2, BQ24074 RGT0016B 16-pin VQFN top view",
+  "package": "VQFN RGT0016B (3x3mm nominal), exposed center thermal pad",
+  "pins": {
+    "1": "TS",
+    "2": "BAT",
+    "3": "BAT",
+    "4": "CE",
+    "5": "EN2",
+    "6": "EN1",
+    "7": "PGOOD",
+    "8": "VSS",
+    "9": "CHG",
+    "10": "OUT",
+    "11": "OUT",
+    "12": "ILIM",
+    "13": "IN",
+    "14": "TMR",
+    "15": "ITERM",
+    "16": "ISET",
+    "17": "THERMAL_PAD"
+  },
+  "critical_notes": [
+    "Pin 15 is ITERM specifically on BQ24074; do not confuse BQ24072/BQ24073 TD or BQ24075 SYSOFF.",
+    "BQ24074 does NOT expose SYSOFF; independent hardware power switch remains required.",
+    "Two BAT and two OUT pins must be connected correctly in actual completed charger schematic.",
+    "Thermal pad mechanical connection, TS/NTC network, ILIM, ISET and thermal copper MUST be engineered before physical power.",
+    "This table is a pinout audit only; no PCB footprint is approved."
+  ]
+}
