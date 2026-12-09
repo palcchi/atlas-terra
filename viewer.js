@@ -1,5 +1,27 @@
 import { THREE, OrbitControls, GLTFLoader, RoomEnvironment } from './vendor/three-runtime.js';
 
+import { body, worldPerMm, components, createAssembly, exportPackaging } from './hardware.js';
+import { createSimulator } from './simulator.js';
+
+const device = { screen: 'Home', detail: '', menu: null, cameraFront: false };
+let onScreenChange = () => {};
+let onCameraChange = () => {};
+const simulator = createSimulator({
+  showMenuOnModel(index) {
+    device.menu = index;
+    onScreenChange();
+  },
+  showScreenOnModel(screen, detail) {
+    Object.assign(device, { screen, detail, menu: null });
+    onScreenChange();
+  },
+  flipCamera() {
+    device.cameraFront = !device.cameraFront;
+    onCameraChange();
+  },
+  getCameraSide: () => device.cameraFront,
+});
+
 const elements = {
   stage: document.querySelector('#stage'),
   surface: document.querySelector('#surface'),
@@ -11,14 +33,14 @@ const elements = {
 };
 const front = [0, 0, 1], back = [0, 0, -1], right = [1,0,0], left = [-1,0,0], bottom = [0,-1,0];
 const presets = {
-  angle: [2.7, 1, 6.7], front: [0, .08, 7], rear: [0, .12, -7],
+  angle: [-2.9, .9, 6.6], assembly: [6, 2.7, 4.6], front: [0, .08, 7], rear: [0, .12, -7],
   left: [-7, .16, 0], wheel: [-5.1, .55, 5.5], right: [7, .16, 0], top: [.05, 7, .08], bottom: [.05,-7,.45],
 };
 const parts = [
-  { id:'screen', name:'Display', text:'White at rest. The wheel opens the menu.', normal:front, view:'front', side:'left' },
+  { id:'screen', name:'Display', text:'The radial launcher and app states appear on the LCD.', normal:front, view:'front', side:'left' },
   { id:'navigation', name:'Directional pad', text:'Moves through the interface.', normal:front, view:'front', side:'left' },
   { id:'shutter', name:'Shutter', text:'Takes a photo. Press twice for Home.', normal:front, view:'front', side:'right' },
-  { id:'terra', name:'Terra button', text:'Activates the microphone for Terra.', normal:front, view:'front', side:'right' },
+  { id:'terra', name:'Terra button', text:'Opens the Terra concept screen.', normal:front, view:'front', side:'right' },
   { id:'wheel', name:'Scroll wheel', text:'Press to open. Roll to browse.', normal:left, view:'wheel', side:'left' },
   { id:'keyring', name:'Strap loop', text:'A fixed loop for a strap or keychain.', normal:front, view:'front', side:'right' },
   { id:'power', name:'Power', text:'Turns Atlas on and off.', normal:right, view:'right', side:'right' },
@@ -60,6 +82,18 @@ async function start() {
   const gltf = await new GLTFLoader().loadAsync(new URL('./assets/models/atlas.glb', import.meta.url).href);
   const subject=gltf.scene;
   scene.add(subject);
+  const enclosure = new THREE.Box3();
+  for (const name of ['Mid-frame', 'Front shell', 'Rear shell']) {
+    enclosure.union(new THREE.Box3().setFromObject(subject.getObjectByName(name.replaceAll(' ', '_'))));
+  }
+  const size = enclosure.getSize(new THREE.Vector3());
+  if (![size.x, size.y, size.z].every(value => Number.isFinite(value) && value > 0)) {
+    throw Error('Housing meshes missing');
+  }
+  subject.scale.set(...body.map((value, axis) => value * worldPerMm / size.getComponent(axis)));
+  const showAssembly = createAssembly(subject);
+  const brand = new Image();
+  brand.src = './assets/reference/atlas-logo.svg';
 
   const rotor=subject.getObjectByName('Scroll_wheel_rotor');
   const display=subject.getObjectByName('Figma_display');
@@ -78,11 +112,18 @@ async function start() {
   display.material.map=lcdTexture;
   display.material.toneMapped=false;
   display.material.needsUpdate=true;
-  const menuItems=['Terra','Camera','Music','Album'];
+  const menuItems=['Terra','Camera','Music','Album','Videos','Games','Network'];
   const detent=Math.PI/7;
   const reelLength=menuItems.length;
   let menuTarget=1, menuPosition=1, wheelAngle=0, drag=null;
-  let menuOpen=false, menuReveal=0, menuDirty=false;
+  let menuOpen=false, menuReveal=0, menuDirty=true;
+  brand.addEventListener('load', () => { menuDirty = true; });
+  onScreenChange = () => {
+    if (device.menu !== null) menuTarget = device.menu;
+    menuOpen = device.menu !== null;
+    menuDirty = true;
+    elements.menuLabel.textContent = menuOpen ? menuAt(Math.round(menuTarget)) : device.screen;
+  };
 
   const wrapIndex=index=>((index%reelLength)+reelLength)%reelLength;
   const menuAt=index=>menuItems[wrapIndex(index)];
@@ -94,8 +135,19 @@ async function start() {
     paint.beginPath();
     paint.roundRect(5,5,207,155,8);
     paint.clip();
-    paint.fillStyle='#fff';
+    paint.fillStyle = device.screen === 'Off' ? '#101112' : device.screen === 'Home' ? '#1e2224' : '#f1eee7';
     paint.fillRect(5,5,207,155);
+    paint.textAlign = 'left';
+    paint.textBaseline = 'alphabetic';
+    if (device.screen === 'Home' && brand.complete && brand.naturalWidth) {
+      paint.drawImage(brand, 30, 42, 157, 65);
+    } else if (device.screen !== 'Off') {
+      paint.fillStyle = '#202426';
+      paint.font = '700 23px system-ui';
+      paint.fillText(device.screen, 20, 75);
+      paint.font = '500 12px system-ui';
+      paint.fillText(device.detail, 21, 98);
+    }
 
     if(menuReveal>0){
       paint.globalAlpha=menuReveal;
@@ -147,26 +199,18 @@ async function start() {
         }
       }
     }
+    if (menuReveal > 0.98) {
+      paint.globalAlpha = 1;
+      paint.fillStyle = '#24282a';
+      paint.font = '600 11px ui-monospace, monospace';
+      paint.textAlign = 'right';
+      paint.fillText(`${wrapIndex(Math.round(menuPosition)) + 1} / ${reelLength}`, 194, 141);
+    }
     paint.restore();
     lcdTexture.needsUpdate=true;
   }
 
-  function showMenu(open) {
-    menuOpen=open;
-    menuDirty=true;
-    const label=open?menuAt(Math.round(menuTarget)):'Menu closed';
-    if(elements.menuLabel.textContent!==label)elements.menuLabel.textContent=label;
-  }
-  function setMenu(position) {
-    menuTarget=position;
-    showMenu(true);
-  }
-  function switchMenu(step) {
-    setMenu(Math.round(menuTarget)+step);
-  }
-  function toggleMenu() {
-    showMenu(!menuOpen);
-  }
+  onScreenChange();
   paintMenu();
 
   const hinge = subject.getObjectByName('Camera_hinge');
@@ -178,6 +222,7 @@ async function start() {
   action.paused=true;
   let flipProgress=0;
   let flipState=false;
+  let assemblyActive = false;
   let tween=null;
   let resizeScale=1;
 
@@ -244,21 +289,34 @@ async function start() {
     controls.enableDamping=!event.matches;
     if(event.matches)stopSpin();
   });
-  document.querySelector('#wheel-prev').addEventListener('click',()=>{pose('wheel');switchMenu(-1);});
-  document.querySelector('#wheel-next').addEventListener('click',()=>{pose('wheel');switchMenu(1);});
+  document.querySelector('#wheel-prev').addEventListener('click',()=>{pose('wheel');simulator.turn(Math.round(menuTarget) - 1);});
+  document.querySelector('#wheel-next').addEventListener('click',()=>{pose('wheel');simulator.turn(Math.round(menuTarget) + 1);});
+  document.querySelector('#wheel-press').addEventListener('click',()=>{pose('wheel');simulator.press();});
   const wheelRay=new THREE.Raycaster();
   const pointer=new THREE.Vector2();
   const detentPixels=15;
-  function wheelHit(event) {
+  function hitAt(event) {
+    if (assemblyActive) return undefined;
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
     wheelRay.setFromCamera(pointer,camera);
-    const first=wheelRay.intersectObject(subject,true)[0]?.object;
-    return first?.parent===rotor;
+    return wheelRay.intersectObject(subject,true)[0];
   }
+  const wheelHit = event => hitAt(event)?.object.parent === rotor;
+  const hardwareActions = {
+    Camera_shutter_and_Home: 'shutter',
+    Terra_microphone_button: 'terra',
+    Power_key: 'power',
+  };
+  let clickStart;
   const canvas=renderer.domElement;
   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||drag||!wheelHit(event))return;
+    if(event.button!==0||drag)return;
+    if (!wheelHit(event)) {
+      clickStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      return;
+    }
+    clickStart = undefined;
     stopSpin();
     tween=null;
     controls.enabled=false;
@@ -275,7 +333,7 @@ async function start() {
     if(drag.id!==event.pointerId)return;
     const distance=event.clientY-drag.startY;
     drag.moved ||= Math.abs(distance)>4;
-    if(drag.moved)setMenu(drag.base+distance/detentPixels);
+    if(drag.moved)simulator.turn(drag.base+distance/detentPixels);
   });
   function finishWheel(event) {
     if(!drag||drag.id!==event.pointerId)return;
@@ -283,17 +341,32 @@ async function start() {
     drag=null;
     if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
     controls.enabled=true;
-    if(event.type==='pointerup'&&!variant.moved)toggleMenu();
-    else if(variant.moved)setMenu(Math.round(menuTarget));
+    if(event.type==='pointerup'&&!variant.moved)simulator.press();
+    else if(variant.moved)simulator.turn(Math.round(menuTarget));
   }
-  canvas.addEventListener('pointerup',finishWheel);
+  canvas.addEventListener('pointerup', event => {
+    finishWheel(event);
+    const start = clickStart;
+    clickStart = undefined;
+    if (!start || start.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 5) return;
+    const hit = hitAt(event);
+    if (!hit) return;
+    const command = hardwareActions[hit.object.name];
+    if (command) simulator.activate(command);
+    if (hit.object.name === 'Directional_navigation_pad') {
+      const delta = hit.point.clone().sub(hit.object.getWorldPosition(new THREE.Vector3()));
+      simulator.activate(Math.max(Math.abs(delta.x), Math.abs(delta.y)) < 0.1
+        ? 'select' : ((Math.abs(delta.x) >= Math.abs(delta.y) ? delta.x : -delta.y) > 0 ? 'next' : 'previous'));
+    }
+  });
+  canvas.addEventListener('pointercancel', () => { clickStart = undefined; });
   canvas.addEventListener('pointercancel',finishWheel);
   canvas.addEventListener('lostpointercapture',finishWheel);
   canvas.addEventListener('wheel',event=>{
     if(!event.deltaY||!wheelHit(event))return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    switchMenu(Math.sign(event.deltaY));
+    simulator.turn(Math.round(menuTarget) + Math.sign(event.deltaY));
   },{capture:true,passive:false});
 
   controls.addEventListener('start',()=>{tween=null;stopSpin();});
@@ -315,11 +388,49 @@ async function start() {
     }
   });
 
-  elements.flip.addEventListener('click',()=>{
-    flipState=!flipState;
-    elements.flip.setAttribute('aria-pressed',String(flipState));
-    pose(flipState?'front':'rear');
+  elements.flip.addEventListener('click', () => simulator.activate('flip'));
+  onCameraChange = () => {
+    flipState = device.cameraFront;
+    elements.flip.setAttribute('aria-pressed', String(flipState));
+    if (!assemblyActive) pose(flipState ? 'front' : 'rear');
+  };
+  if (device.cameraFront) onCameraChange();
+
+  const mode = document.querySelector('#assembly-mode');
+  const slider = document.querySelector('#assembly-spread');
+  const isolation = document.querySelector('#assembly-part');
+  const detail = document.querySelector('#assembly-detail');
+  document.querySelector('#assembly-export').addEventListener('click', () => {
+    const geometry = new Blob([exportPackaging(isolation.value)], { type: 'text/plain' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(geometry);
+    link.download = `atlas-${isolation.value || 'packaging'}.obj`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
+  for (const part of components) isolation.add(new Option(part.name, part.id));
+
+  function updateAssembly() {
+    showAssembly(assemblyActive, Number(slider.value) / 100, isolation.value);
+    const part = components.find(item => item.id === isolation.value);
+    detail.textContent = part
+      ? `${part.name} · ${part.size.join(' × ')} mm (W × H × D). ${part.detail}`
+      : 'The outline is the 62 × 104 × 14 mm body. Drag to orbit or choose a component to inspect its dimensions.';
+  }
+  mode.addEventListener('click', () => {
+    assemblyActive = !assemblyActive;
+    mode.setAttribute('aria-pressed', String(assemblyActive));
+    document.querySelector('#assembly-settings').hidden = !assemblyActive;
+    elements.pins.hidden = assemblyActive;
+    elements.flip.disabled = assemblyActive;
+    document.querySelectorAll('#wheel-prev,#wheel-next,#wheel-press').forEach(button => { button.disabled = assemblyActive; });
+    slider.value = assemblyActive ? 72 : 0;
+    isolation.value = '';
+    updateAssembly();
+    pose(assemblyActive ? 'assembly' : (flipState ? 'front' : 'angle'));
+  });
+  slider.addEventListener('input', updateAssembly);
+  isolation.addEventListener('change', updateAssembly);
 
   const sphere=new THREE.Spherical();
   const center=new THREE.Vector3();
@@ -329,6 +440,7 @@ async function start() {
   const hingeWorld=new THREE.Quaternion();
   const ray=new THREE.Raycaster();
   function placeCallouts() {
+    if (assemblyActive) return;
     hinge.getWorldQuaternion(hingeWorld);
     const width=elements.stage.clientWidth,height=elements.stage.clientHeight;
     const rows={left:[],right:[]};
@@ -384,7 +496,7 @@ async function start() {
     controls.update();
   }).observe(elements.stage);
 
-  document.querySelectorAll('#spin,#flip,#wheel-prev,#wheel-next').forEach(b=>{b.disabled=false;});
+  document.querySelectorAll('#spin,#flip,#wheel-prev,#wheel-next,#wheel-press,#assembly-mode').forEach(b=>{b.disabled=false;});
   elements.status.hidden=true;
   setSpin(!motion.matches);
   let lastCalloutFrame=0;
@@ -437,5 +549,6 @@ start().catch(error=>{
   document.querySelector('#fallback-link').hidden = false;
   document.querySelector('#tip').hidden = true;
   document.querySelector('.controls').hidden = true;
+  elements.surface.replaceChildren();
   elements.status.textContent = 'The interactive model is unavailable in this browser.';
 });
