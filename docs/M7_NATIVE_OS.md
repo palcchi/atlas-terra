@@ -17,6 +17,7 @@ Date: 2026-12-09. Milestone: executable embedded LCD interface and robust input 
 - RGB565 rendering without floating point or heap allocation; static 5x7 uppercase glyphs.
 - Two-channel Gray-code encoder logic: four electrical transitions per detent, illegal jump rejection, clockwise/counterclockwise and reverse option.
 - Portable C display and encoder unit tests; separately-built ESP-IDF application and CI.
+- Host renderer exports **actual framebuffer pixels** as PNG previews through GitHub Actions, so screen states can be reviewed without hardware.
 
 ## Physical constraints and mismatch
 Original reference LCD is approx **217 x 165 px**, aspect 1.315. Rotated Waveshare 240 x 280 LCD is **280 x 240**, aspect 1.167. This is an interpreted composition, **not pixel-identical Figma**. Actual LCD panel remains unapproved for the final enclosure.
@@ -26,7 +27,7 @@ Original reference LCD is approx **217 x 165 px**, aspect 1.315. Rotated Wavesha
 - SPI display and input pinout are bench-only; not a full GPIO map with camera, storage and I2S.
 
 ## Proof gates
-1. Host tests: blank Home, menu rendering, bounds, selection, bounce and direction.
+1. Host tests: blank Home, menu rendering, bounds, selection, bounce and direction. The CI run also publishes Home, Camera-menu, Music-menu and app-placeholder PNGs as build artifacts.
 2. ESP-IDF CI build and firmware artifact (compiler pass only).
 3. Unmet: real USB-powered board + LCD photograph, wheel scope traces, latency, power and memory measurements.
 4. Unmet: camera, Album storage, Music, Terra speech, safe charger circuit and custom PCB.
