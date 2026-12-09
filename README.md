@@ -17,6 +17,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [Hardware V1 requirements, electrical concept and validation gates](docs/HARDWARE_V1.md)
 - [Mechanical assembly hierarchy, hinge and wheel requirements](docs/MECHANICAL_V1.md)
 - [M1 parametric internal packaging study](mechanical/m1/README.md) — assembled and exploded geometry generated from the same source; provisional dimensions only.
+- [Executable ESP32-S3 controls firmware](firmware/README.md) — host-tested menu logic and USB-powered GPIO bench probe.
+- [Physical electronics gate and manufacturer references](docs/PROTOTYPE_ELECTRONICS.md) — component candidates, wiring limits and remaining tests.
 
 Current status: no manufacturing CAD, real schematic/routed PCB, firmware, validated thermal measurements or physical prototype. Do not treat the GLB as dimensioned CAD or a browser canvas as embedded firmware.
 
