@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "atlas_input.h"
+#include "atlas_encoder.h"
 #include "atlas_display.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
@@ -104,7 +105,8 @@ void app_main(void){
  inputs_init();
  esp_lcd_panel_handle_t panel=lcd_init();
  atlas_state_t state;atlas_init(&state);
- int prev_a=gpio_get_level((gpio_num_t)WHEEL_A);
+ atlas_encoder_t wheel;
+ atlas_encoder_init(&wheel,gpio_get_level((gpio_num_t)WHEEL_A),gpio_get_level((gpio_num_t)WHEEL_B),0);
  int key_prev[4]={0},key_stable[4]={0};
  uint32_t changed_ms[4]={0};
  const int keys[]={WHEEL_PUSH,SELECT_KEY,SHUTTER_KEY,TERRA_KEY};
@@ -112,13 +114,9 @@ void app_main(void){
  ESP_LOGI(TAG,"Bench app running: wheel, menu, shutter, Terra. No photo/audio drivers.");
  for(;;){
   uint32_t now=(uint32_t)(esp_timer_get_time()/1000ULL);
-  int a=gpio_get_level((gpio_num_t)WHEEL_A);
-  if(a!=prev_a&&a==0){
-   int b=gpio_get_level((gpio_num_t)WHEEL_B);
-   atlas_wheel_step(&state,b?1:-1);
-   dirty=true;
-  }
-  prev_a=a;
+  int step=atlas_encoder_feed(&wheel,
+    gpio_get_level((gpio_num_t)WHEEL_A),gpio_get_level((gpio_num_t)WHEEL_B));
+  if(step){atlas_wheel_step(&state,step);dirty=true;}
   for(int i=0;i<4;i++){
    int key=gpio_get_level((gpio_num_t)keys[i])==0;
    if(key!=key_prev[i]){key_prev[i]=key;changed_ms[i]=now;}
