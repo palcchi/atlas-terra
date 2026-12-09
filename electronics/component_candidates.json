@@ -1,0 +1,127 @@
+{
+  "revision": "M2-candidate-0",
+  "units": "mm",
+  "status": "datasheet dimensional study; not fit approved",
+  "outer_envelope": {
+    "width": 65,
+    "height": 108,
+    "thickness": 19,
+    "source": "mechanical/m1/atlas_m1.scad",
+    "confidence": "provisional"
+  },
+  "zones": [
+    {
+      "id": "display_cutout",
+      "width": 42,
+      "height": 34,
+      "kind": "opening",
+      "source": "mechanical/m1/atlas_m1.scad",
+      "confidence": "provisional"
+    },
+    {
+      "id": "main_pcb",
+      "width": 49,
+      "height": 44,
+      "kind": "board_limit",
+      "source": "mechanical/m1/atlas_m1.scad",
+      "confidence": "provisional"
+    },
+    {
+      "id": "battery_volume",
+      "width": 43,
+      "height": 38,
+      "depth": 5,
+      "kind": "component_limit",
+      "source": "mechanical/m1/atlas_m1.scad",
+      "confidence": "provisional"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "MCU-001",
+      "name": "ESP32-S3-WROOM-1",
+      "manufacturer": "Espressif",
+      "width": 18,
+      "height": 25.5,
+      "depth": 3.1,
+      "dimension_tolerance_mm": 0.2,
+      "placement_zone": "main_pcb",
+      "rotation_allowed": true,
+      "status": "candidate-only",
+      "source": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+      "notes": "Antenna keepout, PSRAM variant, copper and mounting constraints still unvalidated; overlap with other PCB parts untested."
+    },
+    {
+      "id": "LCD-001",
+      "name": "Waveshare 1.69inch LCD Module",
+      "manufacturer": "Waveshare",
+      "width": 31.5,
+      "height": 39,
+      "placement_zone": "display_cutout",
+      "rotation_allowed": true,
+      "status": "candidate-only",
+      "source": "https://www.waveshare.com/wiki/1.69inch_LCD_Module",
+      "notes": "Board dimensions, NOT active area; module orientation and visible opening are different; actual active area is ~27.972 x 32.634 mm. Do not equate opening fit with display stack fit."
+    },
+    {
+      "id": "CHG-001",
+      "name": "BQ24074 RGT",
+      "manufacturer": "Texas Instruments",
+      "width": 3,
+      "height": 3,
+      "placement_zone": "main_pcb",
+      "rotation_allowed": true,
+      "status": "candidate-only",
+      "source": "https://www.ti.com/product/BQ24074",
+      "notes": "3x3 mm IC package only; thermal copper, capacitors, resistors, traces, ESD, NTC and system layout require more area."
+    },
+    {
+      "id": "CAM-001",
+      "name": "OV2640 camera module (exact SKU TBD)",
+      "manufacturer": "Arducam / OEM TBD",
+      "placement_zone": null,
+      "status": "requires-exact-part",
+      "source": "https://www.arducam.com/2mp-ov2640-camera-module.html",
+      "notes": "Select exact flex module and FPC spec before dimension checks; module-to-hinge dynamic flex is high risk."
+    },
+    {
+      "id": "WHEEL-001",
+      "name": "Thin wheel, axle and actuator custom mechanical assembly",
+      "manufacturer": "Atlas custom",
+      "placement_zone": null,
+      "status": "custom-design",
+      "notes": "Cannot treat encoder body as identical to wheel outer diameter. Select real encoder and 3D print test coupon first."
+    },
+    {
+      "id": "BAT-001",
+      "name": "Protected 1S Li-ion pouch with NTC",
+      "manufacturer": "TBD",
+      "placement_zone": "battery_volume",
+      "status": "requires-exact-part",
+      "notes": "Do not design a custom lithium pouch cell for V1. Buy certified protected pack with traceable datasheet; dimensions and tolerances required."
+    }
+  ],
+  "policy": {
+    "buildable_definition": "supplied manufacturer part, correct interface, validated dimensional stack and measured test",
+    "custom_allowed": [
+      "PCB outline and copper routing",
+      "mechanical wheel tire and bracket",
+      "camera carrier and hinge bracket",
+      "button plungers",
+      "enclosure and midframe",
+      "small passive interconnect or flex PCB from qualified manufacturer"
+    ],
+    "custom_not_v1": [
+      "bare lithium battery chemistry",
+      "custom silicon sensor/SoC",
+      "uncertified cellular RF system"
+    ],
+    "evidence_required": [
+      "manufacturer PN and rev",
+      "actual dimensions and clearance",
+      "electrical compatibility",
+      "supplier footprint and 3D model",
+      "bench test"
+    ]
+  }
+}
