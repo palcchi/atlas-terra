@@ -1,0 +1,20 @@
+name: Atlas firmware core unit tests
+on:
+  push:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware-core.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware-core.yml'
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run pure-C state-machine tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/core firmware/core/atlas_input.c firmware/tests/test_input.c -o /tmp/atlas_core_test
+          /tmp/atlas_core_test
