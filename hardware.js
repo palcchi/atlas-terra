@@ -1,7 +1,7 @@
 import { THREE } from './vendor/three-runtime.js';
 
 import { carrier } from './pcb.js';
-import { atlasParts } from './r4-parts.js';
+import { atlasParts } from './r5-parts.js';
 import { keysLayout } from './keys-layout.js';
 import { fastenerGuides, loadMechanicalGroups, mechanicalParts } from './mechanical.js';
 
@@ -10,17 +10,16 @@ export const worldPerMm = 3.38 / body[1];
 
 // Coordinates in mm from the body centre. +Z faces the display.
 export const components = [
-  { id: 'lcd', ...atlasParts.lcd, color: 0x355461, spread: 42, detail: '2.4-inch IPS ST7789V in landscape, with 48.96 × 36.72 mm active area. The panel sits behind the smoked cover. The indicated side flex needs a connector and bend-radius check.' },
+  { id: 'lcd', ...atlasParts.lcd, color: 0x355461, spread: 42, detail: 'Custom landscape IPS target with a 59 × 43 mm active window. The backing bridge carries panel loads. A side FPC connects DSI and backlight.' },
   { id: 'controls', ...atlasParts.keys, name: 'Atlas R4 routed key PCB', color: 0x316753, spread: 33, detail: 'Six Omron B3U-1000P switches on a routed two-layer PCB. A rear-mounted 7-pin JST SH carries six active-low inputs and ground.' },
   { id: 'wheel', name: 'Wheel and encoder', size: [8, 14, 6], at: [-32.8, 15.7, -0.35], color: 0xf57342, spread: 8, detail: 'Flush side pocket with orange rim, detents and axial press. The concept uses quadrature A/B and a tactile select switch. Verify rotor capture, press travel and thumb clearance.' },
-  { id: 'pcb', name: 'Atlas R4 CM4 carrier study', size: carrier.size, at: carrier.at, color: 0x245c45, spread: 5, detail: 'Carrier reference placement, with the CM4 on the rear face. Mainboard circuitry and controlled-impedance routing are still open.' },
-  { id: 'battery', ...atlasParts.battery, color: 0xb8b5aa, spread: -28, detail: '3.7 V, 500 mAh protected pouch. The displayed body excludes leads and the JST plug. Bench testing uses a regulated supply until battery and transient-load qualification.' },
+  { id: 'pcb', name: 'Atlas custom logic board', size: carrier.size, at: carrier.at, color: 0x245c45, spread: 5, detail: 'Single board with media SoC, memory, flash, charger, audio and separate flex connectors. This is placement for schematic and routing review.' },
+  { id: 'battery', ...atlasParts.battery, color: 0xb8b5aa, spread: -28, detail: '1S protected custom pouch. 1050 mAh is a packaging and sourcing target. Add NTC, approved protection, a harness, release tab and supplier-defined swelling allowance.' },
   { id: 'speaker', name: 'Speaker and gasket', size: [15, 19, 3.5], at: [25.5, -30, -2], color: 0x424b52, spread: -28, detail: 'One enclosed mono speaker and compressible seal. Route an acoustic chamber to the rear outlet and keep the bottom mic port separated.' },
   { id: 'mic', name: 'Bottom-port MEMS microphone', size: [7, 5, 2], at: [26, -47, -0.2], color: 0x4d5968, spread: -14, detail: 'Budget a gasketed bottom port next to the perforation array. An I²S or PDM microphone supports one-shot Terra commands. Keep it mechanically isolated from the speaker.' },
   { id: 'usb', name: 'USB-C daughterboard', size: [22, 6, 3.4], at: [0, -48.6, 0], color: 0x438265, spread: -7, detail: 'Bottom USB-C for charge and USB 2.0 data, with CC, ESD and mechanical strain relief. USB audio and accessory interoperability require further testing.' },
   { id: 'hinge', name: 'Hinge and flex exit', size: [29, 7, 5.2], at: [-17, 47.5, -2], color: 0x59565e, spread: -15, detail: 'Keyed shaft, hard stops at 0° and 180°, strain relief at both ends. Reserve a dynamic-rated flex service loop and validate minimum bend radius with the cable supplier.' },
-  { id: 'camera', ...atlasParts.camera, at: atlasParts.camera.pivot.map((value,i)=>value+atlasParts.camera.local[i]), color: 0x30684e, spread: -33, detail: '8 MP fixed-focus CSI-2 board and lens envelope inside the rotating pod. Camera cable, socket stack and dynamic flex are engineering checks.' },
-  { id: 'compute', ...atlasParts.compute, color: 0x275747, spread: -12, detail: 'The shorter board-to-board stack is mounted behind the carrier. The 5.078 mm allocation includes the vendor mating stack, so it is not the CM4 board thickness alone.' },
+  { id: 'camera', ...atlasParts.camera, at: atlasParts.camera.pivot.map((value,i)=>value+atlasParts.camera.local[i]), color: 0x30684e, spread: -33, detail: 'Custom fixed-focus CSI-2 head. Small optical carrier, lens barrel and separate dynamic flex. Optics and sensor availability remain engineering checks.' },
   { id: 'antenna', name: 'Wi-Fi antenna reserve', size: [15, 8, 2.4], at: [22, 47, -2.3], color: 0x9694b5, spread: -14, detail: 'Leave a polymer RF window by the top-right corner and review antenna clearance with the selected host and enclosure. The metal strap ring must be accounted for.' },
 ];
 
@@ -57,6 +56,10 @@ function boardMesh(group) {
   for (const { ref, x, y, w, h, depth, color } of carrier.places) {
     const part = box(group,[w,h,depth],color,[x,y,d/2+depth/2],.15);
     part.name = ref;
+    if (ref.startsWith('U')) {
+      for (const side of [-1,1]) for (let i=1;i<7;i++)
+        box(group,[.65,.23,.08],0xc6ae76,[x+side*(w/2+.22),y+h*(i/7-.5),d/2+.05],.5);
+    }
     if (ref.startsWith('J')) {
       for (let i=1;i<8;i++) {
         const vertical = h > w;
@@ -124,15 +127,11 @@ function detailMesh(group, part) {
     cylinder(group,6.5,1.1,0x272b30,[0,0,d/2+.35]);
     cylinder(group,4.6,.4,0x555d65,[0,0,d/2+.95]);
   } else if (part.id === 'camera') {
-    mesh.scale.z=1.2/d;
-    mesh.position.z=d/2-.6;
-    box(group,[8.5,8.5,7.55],0x242529,[0,0,-.575]).name='IMX219_optical_package';
-    cylinder(group,3.8,.15,0x344c68,[0,0,-d/2+.09]);
-  } else if (part.id === 'compute') {
-    mesh.scale.z=1.2/d;
-    mesh.position.z=-d/2+.6;
-    box(group,[14,14,2.05],0x252a2a,[0,4,-.3]).name='CM4_SOC_reference';
-    for (const x of [-15,15]) box(group,[3.6,29,2.3],0xb4a781,[x,0,1.32]);
+    mesh.scale.z=.7/d;
+    mesh.position.z=d/2-.35;
+    box(group,[8.2,8.2,2.4],0x23262a,[0,0,-.1]).name='CSI_camera_sensor';
+    cylinder(group,3.7,1.3,0x344c68,[0,0,-d/2+.65]);
+    box(group,[7,2.7,.7],0xb79d63,[0,-6.5,1.4]).name='Camera_flex_socket';
   } else if (part.id === 'hinge') {
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,31,32),
       new THREE.MeshStandardMaterial({color:0x9da1a9,metalness:.65,roughness:.28}));
@@ -157,7 +156,7 @@ export const assemblyParts = [
 
 export async function createAssembly(subject) {
   const assembly = new THREE.Group();
-  assembly.name = 'Atlas R4 assembly';
+  assembly.name = 'Atlas design assembly';
   assembly.scale.setScalar(worldPerMm);
   subject.parent.add(assembly);
   assembly.visible = false;
