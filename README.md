@@ -27,6 +27,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M6 ESP32-S3 LCD and wheel bench application](firmware/esp32s3_lcd/README.md) — actual SPI display driver source plus physical GPIO controls; not yet verified on a device.
 - [M6 hardware verification status](docs/M6_LCD_STATUS.md) — original portrait display proof baseline.
 - [M7 native radial Atlas OS](docs/M7_NATIVE_OS.md) — landscape LCD with angled black wheel-menu pills, orange selected app, tested GPIO encoder and CI-rendered UI previews; still not a physical proof.
+- [M8 camera, microSD and GPIO integration](docs/M8_CAMERA_STORAGE_PINPLAN.md) — candidate full-device pin allocation with explicit missing microphone/power lines, testable JPEG storage, and ESP32-S3 capture-to-SD firmware prototype.
+- [M8 GPIO source](electronics/m8_pinplan.json), [validator](electronics/validate_m8.py), [camera/SD application](firmware/esp32s3_camera_sd/main/main.c) and [photo file writer](firmware/storage/atlas_photo.c).
 - [M5 evidence-gate checker](electronics/validate_m5.py) and [evidence inputs](electronics/m5_evidence.json) — generates a fail-closed manufacturing readiness report.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
