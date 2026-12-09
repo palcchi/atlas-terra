@@ -12,7 +12,7 @@ Atlas is an offline-first pocket player. The revision follows the orthographic F
 | Camera halfway through pivot | Approx. 54.1 mm overall depth | Requires free space behind the player while flipping. The hinge rotates outward from the rear. |
 | Cover and display | 66.7 × 50.7 mm cover; 54 × 43 × 2.5 mm allocated LCD package | The black surround follows Figma. A candidate panel's visible area will be smaller. Validate bezel masking and the flex route. |
 | Main board | 52 × 62 × 1.2 mm | Four 2.2 mm non-plated mounting holes and ten placement regions. The highest allocated component sits 2.8 mm above the board face. |
-| Battery | 38 × 26 × 4.5 mm placeholder | Recheck vendor drawing, tab protection, expansion space, thermistor, connector and retention under load. |
+| Battery | 38 × 25 × 4.5 mm placeholder | Recheck vendor drawing, tab protection, expansion space, thermistor, connector and retention under load. |
 
 Start with a pearl-white PA12 mock-up, a clear hard-coated polycarbonate cover, orange and black PC/ABS keycaps, silicone returns, a matte-black polymer camera pod and a stainless-steel hinge pin. For moulded housing, evaluate PC/ABS and local metal inserts. A polymer RF window avoids placing a continuous metal shell around the antenna. The metal strap loop needs its own structural insert and RF check. No water-resistance rating is assumed.
 
@@ -20,7 +20,7 @@ Start with a pearl-white PA12 mock-up, a clear hard-coated polycarbonate cover, 
 
 ## Mechanical sequence
 
-- **Wheel.** Orange rotor rotates on a captured axle. Quadrature A/B advances one launcher detent. A separate axial switch selects. Tie the software direction to the encoder pin assignment and detent threshold. The simulator uses a single positive detent to move the exposed left rim downward and advance the reel in the same direction.
+- **Wheel.** Orange rotor rotates on a captured axle. Quadrature A/B advances one launcher detent. A separate axial switch selects. Tie the software direction to the encoder pin assignment and detent threshold. A downwards drag moves the exposed left rim and the visible reel down together. Next advances the logical app order, bringing the item below upwards into focus.
 - **Front keys.** Raised d-pad over four tact switches and two separate buttons over their switches. Use an anti-tilt guide and return membrane. Shutter opens Camera and captures in Camera. A double press goes to Home. Terra opens the voice-command screen.
 - **Camera pod.** Hinge axis across the top-left rear edge, 0° parked rear-facing and 180° open front-facing. Add hard stops, a friction or sprung detent, and a dynamic-rated CSI flex in a protected service loop. Route the flex across the hinge through strain relief on both ends. Check supplier bend radius, electrical integrity through the sweep, cycle life, drop protection and body clearance. A fixed rear pod is the fallback.
 - **Bottom edge.** USB-C centered. Perforations on either side preserve Figma's layout. A bottom-port MEMS mic needs its own gasket and acoustic path. The mono speaker uses a separate sealed volume and duct to the rear star grille.
