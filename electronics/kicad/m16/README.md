@@ -6,7 +6,7 @@
 - [M15 P4 firmware build](https://github.com/palcchi/atlas-terra/actions/runs/48292932813): success.
 - [M16 SDMMC revised CI](https://github.com/palcchi/atlas-terra/actions/runs/48294469222): actual netlist 51 connected nodes, 16 nets, 17 footprints; ERC 0 errors / 17 warnings; placement DRC 3 silkscreen warnings, 38 unconnected pads. Reference-board SDMMC probe compiled. No physical card test.
 - [M16 revised core CI](https://github.com/palcchi/atlas-terra/actions/runs/48295546235): actual netlist 105-pad P4X, 205 connected physical nodes, 46 nets, 70 components; no unassigned footprints; all footprint pin-number sets matched. ERC 0 errors / 76 library registration warnings (not waived or considered clean).
-- [M16 core placement CI](https://github.com/palcchi/atlas-terra/actions/runs/48295937810): generated placement is an unrouted study; consult run conclusion, DRC and artifacts before use.
+- [M16 core placement CI](https://github.com/palcchi/atlas-terra/actions/runs/48295937810): successfully generated actual 46 × 40 mm, 4-layer PCB with 70 footprints and zero tracks; DRC reports 110 violations and 170 unconnected items. Default 0.20 mm clearance conflicts with fine-pitch pads (0.15 mm actual in examples); do not waive clearance without fabricator capability and full rule review. [Artifact bundle](https://github.com/palcchi/atlas-terra/actions/runs/48295937810/artifacts/16280271635). CI success means the report was generated, not that DRC passed.
 
 ## Open the engineering files
 - `atlas_m16_p4x_core.kicad_sch`: integrated processor, flash, clock, core rail converter, reset/boot/debug, decoupling, removable SDMMC socket.
