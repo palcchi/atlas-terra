@@ -424,9 +424,34 @@ async function start() {
       ? `${part.name}${dimensions}. ${part.detail}`
       : 'Layers separate along the enclosure split. Dashed lines trace the closure screws and PCB mounting axes.';
   }
+  function frameAssemblyPart() {
+    const part = assemblyParts.find(item => item.id === isolation.value);
+    if (!part) {
+      controls.target.set(0,.14,0);
+      controls.minDistance = 3.4;
+      pose('assembly');
+      return;
+    }
+    const object = assembly.root.children.find(child => child.name === part.name);
+    const bounds = new THREE.Box3().setFromObject(object);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const viewDirection = camera.position.clone().sub(controls.target).normalize();
+    const vertical = THREE.MathUtils.degToRad(camera.fov / 2);
+    const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+    const distance = Math.max(1.4, 1.18 * sphere.radius / Math.sin(Math.min(vertical,horizontal)));
+    stopSpin();
+    tween = null;
+    controls.minDistance = 1.25;
+    controls.target.copy(sphere.center);
+    camera.position.copy(sphere.center).addScaledVector(viewDirection,distance);
+    controls.update();
+  }
+
   mode.addEventListener('click', () => {
     if (!assembly) return;
     assemblyActive = !assemblyActive;
+    controls.target.set(0,.14,0);
+    controls.minDistance = 3.4;
     closeSweep();
     sweepButton.disabled = assemblyActive || !sweep;
     lab.classList.toggle('is-assembly', assemblyActive);
@@ -450,7 +475,7 @@ async function start() {
     button.addEventListener('click', () => pose(button.dataset.view));
   });
   slider.addEventListener('input', updateAssembly);
-  isolation.addEventListener('change', updateAssembly);
+  isolation.addEventListener('change', () => { updateAssembly(); frameAssemblyPart(); });
 
   const sphere=new THREE.Spherical();
   const center=new THREE.Vector3();
