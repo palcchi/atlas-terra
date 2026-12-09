@@ -38,6 +38,7 @@ jobs:
           test -s build/m10/atlas_m10_usb5v_erc.rpt
           echo '--- Intentional ERC findings (not waived) ---'
           cat build/m10/atlas_m10_usb5v_erc.rpt
+          grep -Eq 'Errors 0 ' build/m10/atlas_m10_usb5v_erc.rpt
       - name: Validate mechanical outline by PCB SVG export
         run: |
           kicad-cli pcb export svg -l Edge.Cuts -o build/m10/atlas_m10_board_outline.svg electronics/kicad/m10/atlas_m10_board.kicad_pcb
