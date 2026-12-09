@@ -1,0 +1,33 @@
+name: Atlas M15 ESP32-P4 firmware
+on:
+  push:
+    paths:
+      - 'firmware/esp32p4_atlas/**'
+      - 'firmware/core/**'
+      - 'firmware/display/**'
+      - '.github/workflows/m15-p4.yml'
+  workflow_dispatch:
+jobs:
+  p4-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: espressif/idf:release-v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual ESP32-P4 image
+        working-directory: firmware/esp32p4_atlas
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32p4
+          idf.py build
+          idf.py size
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m15-p4-bringup
+          path: |
+            firmware/esp32p4_atlas/build/*.bin
+            firmware/esp32p4_atlas/build/flash_args
+            firmware/esp32p4_atlas/build/sdkconfig
+          if-no-files-found: error
