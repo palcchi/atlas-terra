@@ -31,3 +31,8 @@ CI now checks the actual exported KiCad CC net relationships and requires **zero
 4. Select real packages with 3D bodies; place into the 46 × 40 mm board limit and re-run mechanical overlap.
 5. Run DRC with proper fabrication stackup and independently review electric power/ESD and lithium safety.
 6. Verify a USB-only functional board first; test charging later under controlled conditions.
+
+## Last verified GitHub CI
+[KiCad run #16](https://github.com/palcchi/atlas-terra/actions/runs/48285032060) **passed** on 2026-12-09 using KiCad 9.0.8. Confirmed: netlist exports, automated CC1/CC2/GND connectivity check passes, VBUS intentionally has no connection, ERC has **0 errors / 3 remaining warnings**, board outline SVG exports, and empty-board DRC reports **0 violations**. Power safety evidence tests pass while returning **BLOCKED** as designed.
+
+**Remaining three ERC warnings**: custom `Atlas` symbol library is not included in the CLI symbol library configuration even though the symbols are embedded and the local library files are committed. These warnings require library table/project configuration review. A zero-error draft is not an approved electrical design, and the 0 DRC count does not validate unrouted copper/footprints.
