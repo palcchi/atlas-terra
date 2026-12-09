@@ -5,12 +5,12 @@ export function appIndex(position) {
 }
 
 export function wheelRotation(position) {
-  return (position - 1) * Math.PI / 7;
+  return (1 - position) * Math.PI / 7;
 }
 
 export function reelOffset(position, index) {
   const half = apps.length / 2;
-  return ((position - index + half) % apps.length + apps.length) % apps.length - half;
+  return ((index - position + half) % apps.length + apps.length) % apps.length - half;
 }
 
 export function commandIntent(transcript) {
