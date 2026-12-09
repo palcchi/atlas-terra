@@ -1,8 +1,9 @@
 import { THREE, OrbitControls, RoomEnvironment } from './vendor/three-runtime.js';
 
-import { body, components, createAssembly, exportPackaging } from './hardware.js';
+import { assemblyParts, createAssembly } from './hardware.js';
 import { createSimulator } from './simulator.js';
-import { createExterior, exteriorObj } from './exterior.js';
+import { createExterior } from './exterior.js';
+import { meshObj } from './mesh-obj.js';
 import { apps, appIndex, reelOffset, wheelRotation } from './launcher.js';
 
 const device = { screen: 'Home', detail: '', menu: null, cameraFront: false };
@@ -35,7 +36,7 @@ const elements = {
 };
 const front = [0, 0, 1], back = [0, 0, -1], right = [1,0,0], left = [-1,0,0], bottom = [0,-1,0];
 const presets = {
-  angle: [-2.9, .9, 6.6], assembly: [6, 2.7, 4.6], front: [0, .08, 7], rear: [0, .12, -7],
+  angle: [-2.9, .9, 6.6], assembly: [6.8, 2.3, 4.3], front: [0, .08, 7], rear: [0, .12, -7],
   left: [-7, .16, 0], wheel: [-5.1, .55, 5.5], right: [7, .16, 0], top: [.05, 7, .08], bottom: [.05,-7,.45],
 };
 const parts = [
@@ -101,10 +102,13 @@ async function start() {
   lcdTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const { subject, rotor, hinge } = createExterior(lcdTexture);
   scene.add(subject);
-  const showAssembly = createAssembly(subject);
+  const assemblyReady = createAssembly(subject).catch(error => {
+    console.warn(error);
+    return null;
+  });
   const exteriorExport = document.querySelector('#exterior-export');
   exteriorExport.disabled = false;
-  exteriorExport.addEventListener('click', () => downloadObj(exteriorObj(subject), 'atlas-r2-exterior.obj'));
+  exteriorExport.addEventListener('click', () => downloadObj(meshObj(subject, 'Atlas exterior'), 'atlas-exterior.obj'));
 
   let menuTarget=1, menuPosition=1, wheelAngle=0, drag=null;
   let menuOpen=false, menuReveal=0, menuDirty=true;
@@ -354,30 +358,51 @@ async function start() {
   const slider = document.querySelector('#assembly-spread');
   const isolation = document.querySelector('#assembly-part');
   const detail = document.querySelector('#assembly-detail');
+  const axes = document.querySelector('#assembly-axes');
+  const lab = document.querySelector('#lab');
+  const assembly = await assemblyReady;
+  mode.disabled = !assembly;
+  if (!assembly) mode.title = 'Mechanical assembly could not be loaded.';
   document.querySelector('#assembly-export').addEventListener('click', () => {
-    downloadObj(exportPackaging(isolation.value), `atlas-${isolation.value || 'packaging'}.obj`);
+    assembly.position(0, isolation.value, false);
+    try {
+      const label = 'Atlas R3 ' + (isolation.value || 'mechanical assembly');
+      downloadObj(meshObj(assembly.root, label), `atlas-r3-${isolation.value || 'assembly'}.obj`);
+    } finally {
+      updateAssembly();
+    }
   });
-  for (const part of components) isolation.add(new Option(part.name, part.id));
+  for (const part of assemblyParts) isolation.add(new Option(part.name, part.id));
 
   function updateAssembly() {
-    showAssembly(assemblyActive, Number(slider.value) / 100, isolation.value);
-    const part = components.find(item => item.id === isolation.value);
+    if (!assembly) return;
+    assembly.show(assemblyActive);
+    assembly.position(Number(slider.value) / 100, isolation.value, axes.checked);
+    const part = assemblyParts.find(item => item.id === isolation.value);
+    const dimensions = part?.size ? ` · ${part.size.join(' × ')} mm (W × H × D)` : '';
     detail.textContent = part
-      ? `${part.name} · ${part.size.join(' × ')} mm (W × H × D). ${part.detail}`
-      : 'The outline is the 74.5 × 104 × 14 mm body. Drag to orbit or choose a component to inspect its dimensions.';
+      ? `${part.name}${dimensions}. ${part.detail}`
+      : 'Layers separate along the enclosure split. Dashed lines trace the closure screws and PCB mounting axes.';
   }
   mode.addEventListener('click', () => {
+    if (!assembly) return;
     assemblyActive = !assemblyActive;
+    lab.classList.toggle('is-assembly', assemblyActive);
+    document.querySelector('#tip').textContent = assemblyActive
+      ? 'Drag to orbit the assembly. Use the spacing slider to inspect how the layers join.'
+      : 'Drag the body to orbit. Drag the orange wheel to browse. Press it to open or select.';
     mode.setAttribute('aria-pressed', String(assemblyActive));
     document.querySelector('#assembly-settings').hidden = !assemblyActive;
     elements.pins.hidden = assemblyActive;
     elements.flip.disabled = assemblyActive;
+    exteriorExport.disabled = assemblyActive;
     document.querySelectorAll('#wheel-prev,#wheel-next,#wheel-press').forEach(button => { button.disabled = assemblyActive; });
-    slider.value = assemblyActive ? 72 : 0;
+    slider.value = assemblyActive ? 92 : 0;
     isolation.value = '';
     updateAssembly();
     pose(assemblyActive ? 'assembly' : (flipState ? 'front' : 'angle'));
   });
+  axes.addEventListener('change', updateAssembly);
   document.querySelectorAll('[data-view]').forEach(button => {
     button.disabled = false;
     button.addEventListener('click', () => pose(button.dataset.view));
@@ -440,7 +465,7 @@ async function start() {
   new ResizeObserver(()=>{
     const w=elements.stage.clientWidth,h=elements.stage.clientHeight;
     camera.aspect=w/h;
-    const scale=Math.max(1,.84/camera.aspect);
+    const scale=Math.max(1,(assemblyActive ? 1.2 : .84)/camera.aspect);
     const offset=camera.position.clone().sub(controls.target).multiplyScalar(scale/resizeScale);
     camera.position.copy(controls.target).add(offset);
     resizeScale=scale;
@@ -449,9 +474,10 @@ async function start() {
     controls.update();
   }).observe(elements.stage);
 
-  document.querySelectorAll('#spin,#flip,#wheel-prev,#wheel-next,#wheel-press,#assembly-mode').forEach(b=>{b.disabled=false;});
+  document.querySelectorAll('#spin,#flip,#wheel-prev,#wheel-next,#wheel-press').forEach(b=>{b.disabled=false;});
   elements.status.hidden=true;
   setSpin(!motion.matches);
+  if (assembly && new URLSearchParams(location.search).get('view') === 'assembly') mode.click();
   let lastCalloutFrame=0;
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
