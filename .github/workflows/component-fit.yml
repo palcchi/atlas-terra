@@ -1,0 +1,25 @@
+name: Atlas M2 candidate envelope audit
+on:
+  push:
+    paths:
+      - 'electronics/component_candidates.json'
+      - 'electronics/check_candidates.py'
+      - '.github/workflows/component-fit.yml'
+  pull_request:
+    paths:
+      - 'electronics/component_candidates.json'
+      - 'electronics/check_candidates.py'
+      - '.github/workflows/component-fit.yml'
+  workflow_dispatch:
+jobs:
+  dimensional-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Evaluate supplied 2D envelopes
+        run: python3 electronics/check_candidates.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m2-candidate-fit-report
+          path: electronics/candidate_fit_results.json
+          if-no-files-found: error
