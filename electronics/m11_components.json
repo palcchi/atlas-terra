@@ -1,0 +1,67 @@
+{
+  "revision": "M11-connector-evidence-0",
+  "design_intent": "USB-C USB2.0 sink footprint/schematic selection for USB-powered bench-only Atlas board; no battery supply design or fabrication release",
+  "connector": {
+    "manufacturer": "GCT",
+    "part_number": "USB4105-GF-A",
+    "type": "USB 2.0 Type-C receptacle, 16 electrical contacts plus shell mounting",
+    "manufacturer_drawing": "https://www.mouser.com/datasheet/2/837/Global_Connector_Technology_usb4105-3106202.pdf",
+    "schematic_symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
+    "candidate_footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+    "approved_footprint": false,
+    "verified_assembly_mating": false,
+    "verified_supplier_stock": false,
+    "pin_to_signal": {
+      "A1": "GND",
+      "B12": "GND",
+      "A4": "VBUS",
+      "B9": "VBUS",
+      "A5": "CC1",
+      "B5": "CC2",
+      "A6": "DP1",
+      "B6": "DP2",
+      "A7": "DN1",
+      "B7": "DN2",
+      "A8": "SBU1",
+      "B8": "SBU2",
+      "A9": "VBUS",
+      "B4": "VBUS",
+      "A12": "GND",
+      "B1": "GND"
+    },
+    "design_policy": {
+      "CC1": "single independent 5.1 kOhm pull-down to GND",
+      "CC2": "single independent 5.1 kOhm pull-down to GND",
+      "VBUS": "leave isolated until input ESD, current protection, power path and measurements defined",
+      "USB_D": "reserve for native USB2 data in future; do not connect to random GPIO",
+      "SBU": "unconnected on USB2-only device",
+      "SHIELD": "mechanical shield/return/ESD strategy to be designed"
+    }
+  },
+  "power_candidates": [
+    {
+      "part": "BQ24074RGT",
+      "maker": "TI",
+      "purpose": "single cell Li-ion charging with power-path",
+      "package": "VQFN-16, 3x3mm",
+      "source": "https://www.ti.com/product/BQ24074",
+      "state": "datasheet candidate, NOT full schematic"
+    },
+    {
+      "part": "TPS63031",
+      "maker": "TI",
+      "purpose": "fixed 3.3V buck-boost candidate",
+      "source": "https://www.ti.com/product/TPS63031",
+      "state": "REJECT_PENDING_LOAD_PROOF",
+      "reason": "TI specifies up to 500mA at 3.3V in boost mode in given condition; Atlas ESP32 WiFi camera LCD audio simultaneous peaks unmeasured. Never approve only from small footprint."
+    }
+  ],
+  "prohibited_claims": [
+    "power supply completed",
+    "battery ready",
+    "USB PD supported",
+    "footprint checked against supplier drawing",
+    "PCB Gerber or DRC approved",
+    "production hardware"
+  ]
+}
