@@ -1,0 +1,45 @@
+name: Atlas M10 native KiCad EDA parse and draft checks
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m10/**'
+      - '.github/workflows/kicad-m10.yml'
+  pull_request:
+    paths:
+      - 'electronics/kicad/m10/**'
+      - '.github/workflows/kicad-m10.yml'
+  workflow_dispatch:
+jobs:
+  kicad-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install distro KiCad CLI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y kicad
+          kicad-cli version
+      - name: Validate schematic serialization by netlist export
+        run: |
+          mkdir -p build/m10
+          kicad-cli sch export netlist -o build/m10/atlas_m10_usb5v.net electronics/kicad/m10/atlas_m10_usb5v.kicad_sch
+          test -s build/m10/atlas_m10_usb5v.net
+      - name: Generate schematic ERC report (findings not waived)
+        run: |
+          kicad-cli sch erc -o build/m10/atlas_m10_usb5v_erc.rpt electronics/kicad/m10/atlas_m10_usb5v.kicad_sch
+          test -s build/m10/atlas_m10_usb5v_erc.rpt
+      - name: Validate mechanical outline by PCB SVG export
+        run: |
+          kicad-cli pcb export svg -l Edge.Cuts -o build/m10/ electronics/kicad/m10/atlas_m10_board.kicad_pcb
+          ls -la build/m10
+      - name: Generate board DRC report (does not approve a PCB)
+        run: |
+          kicad-cli pcb drc -o build/m10/atlas_m10_board_drc.rpt electronics/kicad/m10/atlas_m10_board.kicad_pcb
+          test -s build/m10/atlas_m10_board_drc.rpt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m10-kicad-draft-review
+          path: build/m10/
+          if-no-files-found: warn
