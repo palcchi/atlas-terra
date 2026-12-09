@@ -39,8 +39,9 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M5 evidence-gate checker](electronics/validate_m5.py) and [evidence inputs](electronics/m5_evidence.json) — generates a fail-closed manufacturing readiness report.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
-### Current direction — M19 ESP32-P4X
+### Current direction — M20 ESP32-P4X
 
+- [M20 combined power schematic](electronics/kicad/m20/README.md) — 145 component entries, seven DNP isolation links and tested power-key intent; not a functional integrated supply.
 - [M19 BQ25895 charger schematic and diagnostics](electronics/kicad/m19/README.md) — separate 22-component reference-derived charging circuit, no cell connector or approved charging operation; portable diagnostic firmware.
 - [M18 system regulator and fuel gauge](electronics/kicad/m18/README.md) — isolated reference-based TPS63070 3.3 V and MAX17048 circuits; tested read-only gauge code, no battery/charger release.
 - [M17 USB high-speed and input protection draft](electronics/kicad/m17/README.md) — 88-component integrated P4X core + microSD + USB schematic; separate eFuse test output, no charging release.
