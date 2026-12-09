@@ -11,9 +11,11 @@
 | [archive/atlas-first-model.glb](../archive/atlas-first-model.glb) | An earlier GLB iteration kept as a reference. |
 | [archive/atlas-360-offline.html](../archive/atlas-360-offline.html) | A previous self-contained viewer with model and assets embedded. |
 | [viewer.js](../viewer.js) | Current browser behavior, including orbit controls, animated display, camera flip, and hardware callouts. |
+| [hardware.js](../hardware.js) | Millimetre geometry for the eleven packaging volumes and exploded view. |
+| [simulator.js](../simulator.js) | Device state and the accessible Atlas OS companion panel. |
 | [vendor](../vendor/) | The bundled Three.js runtime and its license. |
 
-The Blender scene preserves the exported mesh geometry and animation. The original modifier stack, construction history, and manufacturing dimensions are model-development work. The standalone logo from Figma has yet to be exported into this repository.
+The Blender scene preserves the exported mesh geometry and animation. The original modifier stack, construction history, and manufacturing dimensions are model-development work. The [original outlined logo export](../assets/reference/atlas-logo.svg) serves the portfolio heading and simulated Home screen.
 
 ## Material study
 
@@ -25,7 +27,7 @@ The viewer locates pieces by their GLB names. Keep the names below or update the
 
 | GLB name | Used for |
 | --- | --- |
-| `Figma display` | Display surface. The embedded texture is used when the menu is centered on Camera. The viewer draws the white Home screen and animated menu states onto the display at runtime. |
+| `Figma display` | Display surface. The embedded texture is used when the menu is centered on Camera. The viewer draws the branded Home screen, app states, and animated menu onto the display at runtime. |
 | `Scroll wheel rotor` | Rotating wheel assembly. The viewer checks for hits on its direct child meshes and then maps pointer motion to menu steps. |
 | `Camera hinge` | Pivot for the moving camera and its callout. |
 | `Camera flip` | Animation clip for the hinged camera, played in both directions. |
@@ -37,7 +39,7 @@ Three.js normalizes the three hardware names with spaces to `Figma_display`, `Sc
 ## Check an export
 
 - Export glTF Binary with animations and textures included. Keep the existing orientation and scale so the viewer's orbit framing and callouts stay aligned.
-- Serve the repository over HTTP and open the root viewer. Check the white Home state, each menu detent, front and rear camera positions, callout alignment, and the attachment loop.
+- Serve the repository over HTTP and open the root viewer. Check the branded Home screen, launcher detents, front and rear lens positions, callout alignment, and the attachment loop. Open Exploded view to check isolation and layer spacing.
 - Check reduced-motion behavior, where the viewer waits for input before rotating. Check the poster and GLB download on a browser without WebGL.
 - Open the Blender file on its own and check that its materials and camera animation load without external files.
 
