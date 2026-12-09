@@ -1,0 +1,32 @@
+name: Atlas M6 ESP-IDF firmware build
+on:
+  push:
+    paths:
+      - 'firmware/esp32s3_lcd/**'
+      - 'firmware/display/**'
+      - 'firmware/core/**'
+      - '.github/workflows/esp-idf-m6.yml'
+  workflow_dispatch:
+jobs:
+  esp-idf-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: espressif/idf:release-v5.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP32-S3 LCD hardware probe
+        working-directory: firmware/esp32s3_lcd
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32s3
+          idf.py build
+      - name: Publish firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m6-esp32s3-lcd-build
+          path: |
+            firmware/esp32s3_lcd/build/*.bin
+            firmware/esp32s3_lcd/build/flash_args
+          if-no-files-found: error
