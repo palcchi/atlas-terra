@@ -1,0 +1,854 @@
+{
+  "revision": "M16-CORE-0",
+  "status": "actual P4X core, flash, oscillator, core DCDC and SDMMC schematic draft; no final fabrication",
+  "source": "https://github.com/espressif/kicad-libraries/blob/3.2.0/symbols/Espressif.kicad_sym",
+  "reference_schematic": "https://github.com/espressif/esp-hardware-design-guidelines/blob/master/docs/_static/esp32p4/esp32p4-core-schematic_rev3.0-and-later.png",
+  "reference_buck": "https://github.com/espressif/esp-hardware-design-guidelines/blob/master/docs/_static/esp32p4/esp32p4-TLV62569-rev3.0-and-later.png",
+  "notes": [
+    "external regulated 3.3V input only; not tested, no charger or battery",
+    "ESP32-P4NRW32X rev3.x, pad 54 routed via 0 ohm to core rail",
+    "TLV62569DBVR with 499k/499k, 22pF, 2.2uH, 4.7uF in and 22uF out per Espressif rev3+ figure; do not use active-discharge variant",
+    "Winbond W25Q256JVFIQ 32MB SOIC-16 (not final footprint fit), 3.3V flash default, six zero-ohm tuning links, CS pullup",
+    "Epson FA-128 Q22FA1280009418 40MHz 8pF +/-10ppm; 12pF initial load caps derived from 2pF assumed stray, tune physically",
+    "SDMMC slot 0 GPIO39..44 and GPIO5 proposed detect; VDDO_4 to VDD_IO_5 and pull-ups; 3.3V card supply, requires firmware LDO setup",
+    "USB, MIPI, wireless, audio, buttons not wired; VDD_USBPHY and VDD_MIPI_DPHY NC until these interfaces designed",
+    "Passive MPNs/voltage/derating not yet frozen; L1 footprint blank, other footprint assignments candidate",
+    "No current/thermal/clock/boot/USB ESD/SD ESD or physical power-on proof"
+  ],
+  "components": [
+    {
+      "ref": "U1",
+      "mpn_or_value": "ESP32-P4NRW32X",
+      "footprint": "AtlasVendor:ESP32-P4",
+      "dnp": false,
+      "pins": {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": "CARD_DETECT",
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": "SYS_3V3",
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null,
+        "20": null,
+        "21": "SYS_3V3",
+        "22": null,
+        "23": null,
+        "24": null,
+        "25": null,
+        "26": "VDD_HP",
+        "27": "P4_FLASH_CS",
+        "28": "P4_FLASH_Q",
+        "29": "P4_FLASH_WP",
+        "30": "VDD_FLASH",
+        "31": "P4_FLASH_HD",
+        "32": "P4_FLASH_CLK",
+        "33": "P4_FLASH_D",
+        "34": null,
+        "35": null,
+        "36": null,
+        "37": null,
+        "38": null,
+        "39": null,
+        "40": null,
+        "41": null,
+        "42": null,
+        "43": null,
+        "44": null,
+        "45": null,
+        "46": null,
+        "47": null,
+        "48": null,
+        "49": null,
+        "50": null,
+        "51": null,
+        "52": null,
+        "53": null,
+        "54": "VDD_HP1",
+        "55": null,
+        "56": null,
+        "57": null,
+        "58": null,
+        "59": "VDD_PSRAM",
+        "60": null,
+        "61": null,
+        "62": "SYS_3V3",
+        "63": null,
+        "64": null,
+        "65": null,
+        "66": "BOOT_N",
+        "67": "VDD_PSRAM",
+        "68": "BOOT_GPIO36",
+        "69": "UART_TX",
+        "70": "UART_RX",
+        "71": "VDD_FLASH",
+        "72": "VDD_PSRAM",
+        "73": "VDDO_3",
+        "74": "SD_IO_VDD",
+        "75": "SYS_3V3",
+        "76": "VDD_HP",
+        "77": "SYS_3V3",
+        "78": "FB_DCDC",
+        "79": "EN_DCDC",
+        "80": "HOST_D0",
+        "81": "HOST_D1",
+        "82": "HOST_D2",
+        "83": "HOST_D3",
+        "84": "HOST_CLK",
+        "85": "SD_IO_VDD",
+        "86": "HOST_CMD",
+        "87": null,
+        "88": null,
+        "89": null,
+        "90": null,
+        "91": "VDD_HP",
+        "92": null,
+        "93": null,
+        "94": null,
+        "95": null,
+        "96": "SYS_3V3",
+        "97": null,
+        "98": null,
+        "99": "P4_XTAL_N",
+        "100": "P4_XTAL_P",
+        "101": "SYS_3V3",
+        "102": "VDD_BAT",
+        "103": "CHIP_PU",
+        "104": null,
+        "105": "GND"
+      }
+    },
+    {
+      "ref": "U2",
+      "mpn_or_value": "TLV62569DBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "dnp": false,
+      "pins": {
+        "1": "EN_DCDC",
+        "2": "GND",
+        "3": "DCDC_SW",
+        "4": "SYS_3V3",
+        "5": "FB_DCDC"
+      }
+    },
+    {
+      "ref": "U3",
+      "mpn_or_value": "W25Q256JVFIQ",
+      "footprint": "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+      "dnp": false,
+      "pins": {
+        "1": "FLASH_HD",
+        "2": "VDD_FLASH",
+        "3": "VDD_FLASH",
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": "FLASH_CS",
+        "8": "FLASH_Q",
+        "9": "FLASH_WP",
+        "10": "GND",
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": null,
+        "15": "FLASH_D",
+        "16": "FLASH_CLK"
+      }
+    },
+    {
+      "ref": "Y1",
+      "mpn_or_value": "Q22FA1280009418 40MHz",
+      "footprint": "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm",
+      "dnp": false,
+      "pins": {
+        "1": "XTAL_P",
+        "2": "GND",
+        "3": "XTAL_N",
+        "4": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "mpn_or_value": "EXTERNAL REGULATED 3V3 BENCH",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "mpn_or_value": "UART RESET BOOT BENCH",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+      "dnp": false,
+      "pins": {
+        "1": "GND",
+        "2": "UART_TX",
+        "3": "UART_RX",
+        "4": "CHIP_PU",
+        "5": "BOOT_N"
+      }
+    },
+    {
+      "ref": "J3",
+      "mpn_or_value": "DM3AT-SF-PEJM5",
+      "footprint": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
+      "dnp": false,
+      "pins": {
+        "1": "CARD_D2",
+        "2": "CARD_D3",
+        "3": "CARD_CMD",
+        "4": "SYS_3V3",
+        "5": "CARD_CLK",
+        "6": "GND",
+        "7": "CARD_D0",
+        "8": "CARD_D1",
+        "9": "CARD_DETECT",
+        "10": "GND",
+        "11": "GND"
+      }
+    },
+    {
+      "ref": "L1",
+      "mpn_or_value": "XFL4020-222MEC 2.2uH",
+      "footprint": "",
+      "dnp": false,
+      "pins": {
+        "1": "DCDC_SW",
+        "2": "VDD_HP"
+      }
+    },
+    {
+      "ref": "R1",
+      "mpn_or_value": "499k 1%",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "FB_DCDC"
+      }
+    },
+    {
+      "ref": "R2",
+      "mpn_or_value": "499k 1%",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "FB_DCDC",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C1",
+      "mpn_or_value": "22pF C0G",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "FB_DCDC"
+      }
+    },
+    {
+      "ref": "C2",
+      "mpn_or_value": "4.7uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "mpn_or_value": "22uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R3",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "VDD_HP1"
+      }
+    },
+    {
+      "ref": "C4",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_HP",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C9",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C10",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C11",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C12",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C13",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C14",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C15",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C16",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C17",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R4",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "VDD_BAT"
+      }
+    },
+    {
+      "ref": "C18",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_BAT",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C19",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_BAT",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C20",
+      "mpn_or_value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_FLASH",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C21",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_FLASH",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C22",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_FLASH",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C23",
+      "mpn_or_value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_PSRAM",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C24",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_PSRAM",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C25",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_PSRAM",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C26",
+      "mpn_or_value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDDO_3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C27",
+      "mpn_or_value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C28",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R5",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_CS",
+        "2": "FLASH_CS"
+      }
+    },
+    {
+      "ref": "R6",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_Q",
+        "2": "FLASH_Q"
+      }
+    },
+    {
+      "ref": "R7",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_WP",
+        "2": "FLASH_WP"
+      }
+    },
+    {
+      "ref": "R8",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_HD",
+        "2": "FLASH_HD"
+      }
+    },
+    {
+      "ref": "R9",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_CLK",
+        "2": "FLASH_CLK"
+      }
+    },
+    {
+      "ref": "R10",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_FLASH_D",
+        "2": "FLASH_D"
+      }
+    },
+    {
+      "ref": "R11",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "VDD_FLASH",
+        "2": "FLASH_CS"
+      }
+    },
+    {
+      "ref": "R12",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_XTAL_P",
+        "2": "XTAL_P"
+      }
+    },
+    {
+      "ref": "R13",
+      "mpn_or_value": "0R",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "P4_XTAL_N",
+        "2": "XTAL_N"
+      }
+    },
+    {
+      "ref": "C29",
+      "mpn_or_value": "12pF C0G (tune)",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "XTAL_P",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C30",
+      "mpn_or_value": "12pF C0G (tune)",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "XTAL_N",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R14",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "CHIP_PU"
+      }
+    },
+    {
+      "ref": "C31",
+      "mpn_or_value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "CHIP_PU",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R15",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "BOOT_N"
+      }
+    },
+    {
+      "ref": "R16",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "BOOT_GPIO36"
+      }
+    },
+    {
+      "ref": "R17",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D0",
+        "2": "CARD_D0"
+      }
+    },
+    {
+      "ref": "R18",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D1",
+        "2": "CARD_D1"
+      }
+    },
+    {
+      "ref": "R19",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D2",
+        "2": "CARD_D2"
+      }
+    },
+    {
+      "ref": "R20",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D3",
+        "2": "CARD_D3"
+      }
+    },
+    {
+      "ref": "R21",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_CMD",
+        "2": "CARD_CMD"
+      }
+    },
+    {
+      "ref": "R22",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_CLK",
+        "2": "CARD_CLK"
+      }
+    },
+    {
+      "ref": "R23",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D0"
+      }
+    },
+    {
+      "ref": "R24",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D1"
+      }
+    },
+    {
+      "ref": "R25",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D2"
+      }
+    },
+    {
+      "ref": "R26",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D3"
+      }
+    },
+    {
+      "ref": "R27",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_CMD"
+      }
+    },
+    {
+      "ref": "R28",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_DETECT"
+      }
+    },
+    {
+      "ref": "C32",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C33",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SYS_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C34",
+      "mpn_or_value": "DNP CLK tune",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": true,
+      "pins": {
+        "1": "CARD_CLK",
+        "2": "GND"
+      }
+    }
+  ]
+}
