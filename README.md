@@ -29,6 +29,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M7 native radial Atlas OS](docs/M7_NATIVE_OS.md) — landscape LCD with angled black wheel-menu pills, orange selected app, tested GPIO encoder and CI-rendered UI previews; still not a physical proof.
 - [M8 camera, microSD and GPIO integration](docs/M8_CAMERA_STORAGE_PINPLAN.md) — candidate full-device pin allocation with explicit missing microphone/power lines, testable JPEG storage, and ESP32-S3 capture-to-SD firmware prototype.
 - [M9 dual-controller design](docs/M9_DUAL_CONTROLLER.md) — companion MCU candidate frees ESP32-S3 GPIO for microphone input and PMIC status; no fabricated PCB or slave firmware yet.
+- [M10 KiCad-native PCB outline and USB 5 V CC schematic](electronics/kicad/m10/README.md) — EDA draft only; **abstract USB-C interface**, no charger or battery circuitry, ERC/DRC issues must be reviewed.
+- [M10 power safety evidence](electronics/m10_power_tree.json) and [automated blockers](electronics/validate_m10_power.py) — fail-closed charger, NTC, protected cell, power latch and supply rail gates.
 - [M9 GPIO candidate](electronics/m9_pinplan.json), [validation](electronics/validate_m9.py), [CRC-protected control protocol](firmware/companion/atlas_control_protocol.c).
 - [M8 GPIO source](electronics/m8_pinplan.json), [validator](electronics/validate_m8.py), [camera/SD application](firmware/esp32s3_camera_sd/main/main.c) and [photo file writer](firmware/storage/atlas_photo.c).
 - [M5 evidence-gate checker](electronics/validate_m5.py) and [evidence inputs](electronics/m5_evidence.json) — generates a fail-closed manufacturing readiness report.
