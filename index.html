@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Atlas — Interactive product study</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./atlas.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body class="case-atlas">
+  <header class="masthead masthead-page">
+    <a class="wordmark" href="./">Atlas</a>
+    <nav aria-label="Primary"><a href="#atlas-features">Controls</a><a href="#atlas-reference">Design reference</a></nav>
+  </header>
+  <main class="case-main case-detail atlas-main">
+    <header class="case-header atlas-heading">
+      <p class="case-type">Industrial design · Product concept</p>
+      <h1>Atlas</h1>
+      <p>A pocket device concept for taking photos, listening to music, and talking to Terra through a handful of physical controls.</p>
+    </header>
+    <figure class="atlas-figure">
+      <div id="stage" tabindex="0" aria-label="Interactive Atlas model" aria-describedby="tip">
+        <div id="surface"></div>
+        <img id="atlas-fallback" hidden src="./assets/viewer/atlas-cutout.webp" alt="Atlas with a white display">
+        <div id="pins" role="group" aria-label="Atlas hardware callouts"></div>
+        <p id="status" role="status">Loading the Atlas model…</p>
+      </div>
+      <figcaption class="atlas-caption">
+        <p id="tip">Drag to explore. Drag the orange wheel to open and scroll the display menu.</p>
+        <div class="controls" role="group" aria-label="Model controls">
+          <button class="control" id="spin" type="button" aria-pressed="false" disabled>Auto-rotate</button>
+          <button class="control" id="flip" type="button" aria-pressed="false" disabled>Flip camera</button>
+          <div class="atlas-menu" aria-label="Scroll wheel controls" role="group">
+            <button class="control" id="wheel-prev" type="button" aria-label="Previous menu item" disabled>−</button>
+            <output id="menu-label" aria-live="polite">Menu closed</output>
+            <button class="control" id="wheel-next" type="button" aria-label="Next menu item" disabled>+</button>
+          </div>
+        </div>
+        <p id="fallback-link" hidden><a href="./assets/models/atlas.glb" download>Download the 3D model</a></p>
+      </figcaption>
+    </figure>
+    <div class="case-narrative">
+      <section><p class="case-type">The problem</p><h2>How much can a pocket device do with a few controls?</h2><p>Atlas explores the space between a camera, a music player, and a voice assistant. Its iPod-sized form leaves little room for controls, so each one needs a recognizable shape and a clear function.</p></section>
+      <section><p class="case-type">The approach</p><h2>Put the actions in the hardware.</h2><p>The layout gives the most frequent actions distinct shapes and positions. The display leaves navigation to a side wheel, while the front face keeps the directional pad and two dedicated buttons within reach.</p></section>
+    </div>
+    <section class="case-chapter" aria-labelledby="atlas-features">
+      <div class="case-chapter-header">
+        <h2 id="atlas-features">How the controls work</h2>
+        <p>The interactive 3D study demonstrates the enclosure, camera hinge, and menu behavior.</p>
+      </div>
+      <dl class="case-feature-list">
+        <div><dt>Thumb wheel and radial menu</dt><dd>The orange wheel on the left opens the menu. Turning it moves between Terra, Camera, Music, and Album. The display begins on a plain white screen.</dd></div>
+        <div><dt>Front controls</dt><dd>The raised directional pad is designed for navigation. Two round buttons give shutter and microphone access their own physical controls.</dd></div>
+        <div><dt>Reversible camera</dt><dd>The hinged camera rotates 180 degrees, so the concept can point the lens toward the scene or back toward the user.</dd></div>
+        <div><dt>Carry and connect</dt><dd>A fixed strap loop sits on the top corner. The rear speaker grille and a bottom USB-C port are visible as the model turns.</dd></div>
+      </dl>
+    </section>
+    <section class="case-chapter" aria-labelledby="atlas-reference">
+      <div class="case-chapter-header"><h2 id="atlas-reference">Design reference</h2><p>The original orthographic study shows how the controls, camera hinge, and ports fit into the enclosure.</p></div>
+      <figure class="case-cover atlas-reference"><img loading="lazy" src="./assets/reference/atlas-design-board.png" alt="Atlas design board with front, rear, side, top, and bottom views"></figure>
+      <a class="project-link" href="https://www.figma.com/design/wk9kOcwTPmuqGD1WT8W6J5/-1-Project?node-id=0-1" target="_blank" rel="noopener noreferrer">Open the Figma design <span class="arrow" aria-hidden="true"></span></a>
+    </section>
+    <a class="project-link back-work" href="https://www.valliant.works/studycase/atlas">Open the portfolio case study <span class="arrow" aria-hidden="true"></span></a>
+  </main>
+</body>
+</html>

@@ -1,1 +1,31 @@
-# atlas-terra
+# Atlas
+
+Atlas is an industrial design concept for an iPod-sized device that brings a camera, music playback, and the Terra assistant into a pocket form. Its design study asks how a small number of distinct physical controls can cover those actions. **Atlas** is the product name, **Terra** is the assistant, and **atlas-terra** is the repository.
+
+- [Portfolio case study](https://www.valliant.works/studycase/atlas)
+- [Original Figma design](https://www.figma.com/design/wk9kOcwTPmuqGD1WT8W6J5/-1-Project?node-id=0-1)
+- [Product brief, controls, and interaction states](docs/PRODUCT.md)
+- [Asset inventory, viewer behavior, and maintenance](docs/VIEWER.md)
+- [Open decisions and validation plan](docs/ROADMAP.md)
+
+## Start detailing the model
+
+Open [atlas.blend](assets/models/atlas.blend) in Blender 4.3 or later. It contains editable geometry, materials, packaged textures, hardware anchors, and the imported camera animation. This is a Blender scene reconstructed from the exported GLB. The project also includes the [canonical portfolio GLB](assets/models/atlas.glb) as it was published.
+
+Use the [design board](assets/reference/atlas-design-board.png) and the separate front, rear, and side views in [assets/reference](assets/reference/) for shape review. Housing, wheel, and camera objects are individually editable. Preserve the named parts listed in [Viewer maintenance](docs/VIEWER.md) when you make a web export.
+
+## Run the current viewer
+
+From the repository root:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000/. The viewer is plain HTML, CSS, and JavaScript with a bundled Three.js runtime. The product spins automatically when motion is allowed. Drag to inspect it, use the callouts to focus on parts, and drag the orange wheel to browse the display menu. **Flip camera** plays the hinge animation. A poster and GLB download are available when WebGL cannot initialize.
+
+The [archived offline viewer](archive/atlas-360-offline.html) is a self-contained earlier version. Download the raw HTML to open it as a local file. The root viewer is the version to maintain.
+
+## Scope of this prototype
+
+The 3D study demonstrates form, control placement, the radial display menu, and the camera hinge. Camera capture, audio playback, microphone input, and the Terra assistant are product intentions. The exact physical dimensions, engineering specifications, and original logo export are open items.
