@@ -1,0 +1,37 @@
+name: Atlas M9 dual controller design gates
+on:
+  push:
+    paths:
+      - 'electronics/m9_pinplan.json'
+      - 'electronics/validate_m9.py'
+      - 'electronics/tests/test_m9.py'
+      - 'firmware/companion/**'
+      - 'firmware/tests/test_control_protocol.c'
+      - '.github/workflows/m9-integration.yml'
+  pull_request:
+    paths:
+      - 'electronics/m9_pinplan.json'
+      - 'electronics/validate_m9.py'
+      - 'electronics/tests/test_m9.py'
+      - 'firmware/companion/**'
+      - 'firmware/tests/test_control_protocol.c'
+      - '.github/workflows/m9-integration.yml'
+  workflow_dispatch:
+jobs:
+  host-architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify alternative pinplan constraints
+        run: python3 -m unittest discover -s electronics/tests -p 'test_m9.py' -v
+      - name: Export explicit pin mapping blockers
+        run: python3 electronics/validate_m9.py
+      - name: Compile and test control companion framing
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/companion firmware/companion/atlas_control_protocol.c firmware/tests/test_control_protocol.c -o /tmp/atlas_m9_proto
+          /tmp/atlas_m9_proto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m9-gpio-and-fabrication-blockers
+          path: electronics/m9_gpio_report.json
+          if-no-files-found: error
