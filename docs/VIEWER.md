@@ -19,4 +19,4 @@ After changing the board data, regenerate the KiCad placement file.
 node --input-type=module -e "import { kicadPlacement } from './pcb.js'; import { writeFileSync } from 'node:fs'; writeFileSync('hardware/atlas-r2-placement.kicad_pcb', kicadPlacement());"
 ```
 
-Test reduced-motion mode and the poster fallback in addition to a WebGL browser. On the 3D LCD, verify a downwards wheel drag advances the detent with the same movement of the visible reel, and verify Camera uses the same live renderer as every other detent.
+Test reduced-motion mode and the poster fallback in addition to a WebGL browser. On the 3D LCD, verify a downwards wheel drag moves the exposed rim and the reel down together, and verify Camera uses the same live renderer as every other detent.
