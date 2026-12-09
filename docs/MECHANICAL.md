@@ -1,5 +1,7 @@
 # Atlas R3 mechanical assembly
 
+The current part selection, measured hinge sweep and R4 boards are in the [R4 report](R4.md).
+
 The exploded view shows part separation along the actual enclosure split and fastener axes. The case geometry is authored as millimetre solids in [atlas_mechanics.py](../hardware/atlas_mechanics.py). The web viewer uses the tessellation of those same solids for the two shells, glass, keycaps, gasket sections, inserts and screws. The electronics are detailed placement models based on the R2 board envelope.
 
 ## Assembly order
