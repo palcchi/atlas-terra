@@ -7,6 +7,7 @@ on:
       - 'electronics/kicad/m16/p4x_vendor_pinmap.json'
       - 'electronics/kicad/m16/AtlasVendor.pretty/**'
       - 'electronics/kicad/m16/validate_core.py'
+      - 'electronics/kicad/m16/place_p4x_core.py'
       - '.github/workflows/m16-core.yml'
   workflow_dispatch:
 jobs:
@@ -51,6 +52,12 @@ jobs:
         run: |
           mkdir -p build/m16core/schematic
           kicad-cli sch export svg -o build/m16core/schematic/ electronics/kicad/m16/atlas_m16_p4x_core.kicad_sch
+      - name: Generate actual 4-layer core placement (unrouted)
+        run: |
+          /usr/bin/python3 electronics/kicad/m16/place_p4x_core.py build/m16core/atlas_m16_p4x_core_placement.kicad_pcb build/m16core/placement.json
+          kicad-cli pcb drc -o build/m16core/placement_drc.rpt build/m16core/atlas_m16_p4x_core_placement.kicad_pcb
+          head -n 60 build/m16core/placement_drc.rpt
+          kicad-cli pcb export svg --layers F.Cu,F.SilkS,Edge.Cuts -o build/m16core/placement.svg build/m16core/atlas_m16_p4x_core_placement.kicad_pcb
       - uses: actions/upload-artifact@v4
         if: always()
         with:
