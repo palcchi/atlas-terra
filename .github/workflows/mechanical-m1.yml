@@ -1,0 +1,27 @@
+name: Atlas M1 mechanical export
+on:
+  push:
+    paths:
+      - 'mechanical/m1/**'
+      - '.github/workflows/mechanical-m1.yml'
+  workflow_dispatch:
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSCAD
+        run: sudo apt-get update && sudo apt-get install -y openscad
+      - name: Export assembled and exploded STL
+        run: |
+          mkdir -p build/m1
+          openscad -o build/m1/atlas_m1_assembled.stl -D 'exploded=false' mechanical/m1/atlas_m1.scad
+          openscad -o build/m1/atlas_m1_exploded.stl -D 'exploded=true' mechanical/m1/atlas_m1.scad
+          test -s build/m1/atlas_m1_assembled.stl
+          test -s build/m1/atlas_m1_exploded.stl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m1-provisional-stl
+          path: build/m1/*.stl
+          if-no-files-found: error
