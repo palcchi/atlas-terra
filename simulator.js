@@ -163,8 +163,8 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     } else if (page === 'Home') {
       markup = '<div class="sim-home"><img src="./assets/reference/atlas-logo.svg" alt="Atlas"><span>Press wheel to browse</span></div>';
     } else if (page === 'Menu') {
-      markup = `<div class="sim-list">${menus.map(name =>
-        `<button type="button" data-app="${name}" class="${name === app ? 'current' : ''}">${name}</button>`).join('')}</div>`;
+      markup = `<div class="sim-launcher"><div class="sim-launcher-status"><span>Library</span><span>${appIndex(selected)+1} / ${menus.length}</span></div><div class="sim-list">${menus.map(name =>
+        `<button type="button" data-app="${name}" aria-pressed="${name === app}" class="${name === app ? 'current' : ''}">${name}</button>`).join('')}</div></div>`;
     } else {
       const photo = album[photoIndex];
       const content = {
@@ -183,6 +183,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
         Games: `Signal Catch · ${score} pts`, Network: wifi ? 'Wi-Fi demo connected' : 'Offline',
       })[page];
     }
+    screen.classList.toggle('sim-menu-active', page === 'Menu' && powered);
     screen.innerHTML = markup;
     if (page === 'Menu') {
       dial.setAttribute('aria-label', 'Scroll wheel. Selected ' + app);
