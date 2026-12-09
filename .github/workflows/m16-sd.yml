@@ -1,0 +1,63 @@
+name: Atlas M16 microSD circuit and P4 storage probe
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m16/**'
+      - 'firmware/esp32p4_sd_probe/**'
+      - '.github/workflows/m16-sd.yml'
+  workflow_dispatch:
+jobs:
+  sdmmc-eda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad and footprint library
+        run: sudo apt-get update -qq && sudo apt-get install -y kicad kicad-footprints
+      - name: Export actual KiCad connectivity
+        run: |
+          mkdir -p build/m16
+          kicad-cli sch export netlist -o build/m16/sdmmc.net electronics/kicad/m16/atlas_m16_sdmmc.kicad_sch
+          python3 electronics/kicad/m16/validate_sdmmc.py build/m16/sdmmc.net | tee build/m16/connectivity.json
+        shell: bash
+      - name: Record ERC and render schematic
+        run: |
+          kicad-cli sch erc -o build/m16/erc.rpt electronics/kicad/m16/atlas_m16_sdmmc.kicad_sch
+          cat build/m16/erc.rpt
+          grep -Eq 'Errors 0 ' build/m16/erc.rpt
+          mkdir -p build/m16/schematic
+          kicad-cli sch export svg -o build/m16/schematic/ electronics/kicad/m16/atlas_m16_sdmmc.kicad_sch
+      - name: Generate actual footprint placement board (UNROUTED)
+        run: |
+          /usr/bin/python3 electronics/kicad/m16/place_sdmmc.py build/m16/atlas_m16_sdmmc_placement.kicad_pcb
+          kicad-cli pcb drc -o build/m16/drc_unrouted.rpt build/m16/atlas_m16_sdmmc_placement.kicad_pcb
+          cat build/m16/drc_unrouted.rpt
+          kicad-cli pcb export svg --layers F.Cu,F.SilkS,Edge.Cuts -o build/m16/placement.svg build/m16/atlas_m16_sdmmc_placement.kicad_pcb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m16-sdmmc-engineering-draft
+          path: build/m16/
+          if-no-files-found: warn
+  p4-sd-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: espressif/idf:release-v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross compile P4 reference-board 4-bit SD probe
+        working-directory: firmware/esp32p4_sd_probe
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32p4
+          idf.py build
+          idf.py size
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m16-p4-sd-read-probe
+          path: |
+            firmware/esp32p4_sd_probe/build/*.bin
+            firmware/esp32p4_sd_probe/build/flash_args
+          if-no-files-found: error
