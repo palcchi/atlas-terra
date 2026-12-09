@@ -44,8 +44,7 @@ def audit(g):
   for node in goal:
    if node in g and (g[node]-goal):
     errors.append("UNEXPECTED_CONNECTION:"+str(node)+":"+str(sorted(g[node]-goal)))
- if ("J1","1") not in g:errors.append("MISSING_VBUS_PIN")
- elif len(g[("J1","1")])!=1:errors.append("VBUS_UNPROTECTED_NET_CONNECTED_TO_SOMETHING")
+ if ("J1","1") in g:errors.append("UNPROTECTED_VBUS_NOT_LEFT_DISCONNECTED")
  if ("J1","2") in g and ("J1","3") in g and g[("J1","2")]==g[("J1","3")]:
   errors.append("CC1_CC2_SHORTED")
  return sorted(set(errors))
