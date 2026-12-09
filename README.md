@@ -30,6 +30,8 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M8 camera, microSD and GPIO integration](docs/M8_CAMERA_STORAGE_PINPLAN.md) — candidate full-device pin allocation with explicit missing microphone/power lines, testable JPEG storage, and ESP32-S3 capture-to-SD firmware prototype.
 - [M9 dual-controller design](docs/M9_DUAL_CONTROLLER.md) — companion MCU candidate frees ESP32-S3 GPIO for microphone input and PMIC status; no fabricated PCB or slave firmware yet.
 - [M10 KiCad-native PCB outline and USB 5 V CC schematic](electronics/kicad/m10/README.md) — EDA draft only; **abstract USB-C interface**, no charger or battery circuitry, ERC/DRC issues must be reviewed.
+- [M11 manufacturer-grounded USB-C 16-contact schematic](electronics/kicad/m11/README.md) — real GCT pin mapping in KiCad, tested CC1/CC2 topology; VBUS is intentionally disconnected, no charger or routed board yet.
+- [M11 component evidence](electronics/m11_components.json) — GCT USB4105, TI BQ24074, and power regulator load limitations.
 - [M10 power safety evidence](electronics/m10_power_tree.json) and [automated blockers](electronics/validate_m10_power.py) — fail-closed charger, NTC, protected cell, power latch and supply rail gates.
 - [M9 GPIO candidate](electronics/m9_pinplan.json), [validation](electronics/validate_m9.py), [CRC-protected control protocol](firmware/companion/atlas_control_protocol.c).
 - [M8 GPIO source](electronics/m8_pinplan.json), [validator](electronics/validate_m8.py), [camera/SD application](firmware/esp32s3_camera_sd/main/main.c) and [photo file writer](firmware/storage/atlas_photo.c).
