@@ -18,3 +18,5 @@ jobs:
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/core firmware/core/atlas_input.c firmware/tests/test_input.c -o /tmp/atlas_core_test
           /tmp/atlas_core_test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -Ifirmware/storage firmware/storage/atlas_wav.c firmware/tests/test_wav.c -o /tmp/atlas_wav_test
+          /tmp/atlas_wav_test

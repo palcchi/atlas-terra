@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <dirent.h>
 #include "esp_log.h"
+#include "atlas_wav.h"
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
@@ -44,6 +45,17 @@ void app_main(void) {
       }
       closedir(dir);
     } else { ESP_LOGW(TAG, "Cannot open card directory"); }
+    FILE *wav = fopen("/sdcard/atlas.wav", "rb");
+    if (wav) {
+        atlas_wav_format format;
+        if (atlas_wav_open(wav, &format)) {
+            ESP_LOGI(TAG, "PCM16 file: %u Hz, %u channels, %u frames",
+                     (unsigned)format.rate, (unsigned)format.channels, (unsigned)format.frames);
+        } else {
+            ESP_LOGW(TAG, "atlas.wav is unsupported or truncated");
+        }
+        fclose(wav);
+    }
     ret = esp_vfs_fat_sdcard_unmount("/sdcard", card);
     if (ret != ESP_OK) { ESP_LOGE(TAG, "Unmount failed: %s", esp_err_to_name(ret)); return; }
     sd_pwr_ctrl_del_on_chip_ldo(ctrl);
