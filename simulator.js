@@ -15,6 +15,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
   const dial = root.querySelector('#device-dial');
   let page = 'Home';
   let powered = true;
+  let shutterTimer;
   let selected = 1;
   let frame = 0;
   let wifi = false;
@@ -43,6 +44,8 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
   }
 
   function setPage(next) {
+    clearTimeout(shutterTimer);
+    shutterTimer = undefined;
     page = next;
     if (next !== 'Videos') video.pause();
     render();
@@ -50,6 +53,8 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
 
   function setMenu(position) {
     if (!powered) return;
+    clearTimeout(shutterTimer);
+    shutterTimer = undefined;
     if (page === 'Videos') video.pause();
     page = 'Menu';
     selected = position;
@@ -106,6 +111,18 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     photoIndex = album.length - 1;
     announce(`Photo ${album.length} saved for this session.`);
     render();
+  }
+
+  function pressShutter() {
+    if (!powered) return;
+    if (shutterTimer !== undefined) {
+      setPage('Home');
+      return;
+    }
+    shutterTimer = setTimeout(() => {
+      shutterTimer = undefined;
+      shutter();
+    }, 280);
   }
 
   function togglePower() {
@@ -247,7 +264,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     select: confirm,
     wheel: wheelClick,
     home: () => powered && setPage('Home'),
-    shutter,
+    shutter: pressShutter,
     capture: shutter,
     terra: () => powered && setPage('Terra'),
     power: togglePower,
@@ -287,7 +304,6 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     event.preventDefault();
     choose(Math.sign(event.deltaY));
   }, { passive: false });
-  root.querySelector('[data-action="shutter"]').addEventListener('dblclick', actions.home);
   media.querySelector('input').addEventListener('change', selectLocal);
   for (const player of [audio, video]) {
     player.addEventListener('play', render);
