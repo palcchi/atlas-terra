@@ -20,6 +20,7 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [Executable ESP32-S3 controls firmware](firmware/README.md) — host-tested menu logic and USB-powered GPIO bench probe.
 - [Physical electronics gate and manufacturer references](docs/PROTOTYPE_ELECTRONICS.md) — component candidates, wiring limits and remaining tests.
 - [M2 make-or-buy / manufacturable component strategy](docs/MAKE_OR_BUY_M2.md) — selected vendor data, candidate fit checks, and release blockers.
+- [M3 iPod-class dimensions & engineering blockers](docs/IPOD_SIZE_M3.md) — Apple-referenced 62 × 104 × 15.5 mm provisional packaging target; exterior GLB unchanged.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
 Current status: no manufacturing CAD, real schematic/routed PCB, firmware, validated thermal measurements or physical prototype. Do not treat the GLB as dimensioned CAD or a browser canvas as embedded firmware.
