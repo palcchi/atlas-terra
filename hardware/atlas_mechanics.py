@@ -1,0 +1,168 @@
+"""Generate Atlas R3 enclosure solids and the tessellation used by the web assembly."""
+import argparse
+import array
+import base64
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import cadquery as cq
+
+WIDTH = 242 * 104 / 338
+HEIGHT = 104
+SEAM = 0.7
+CASE_FIXINGS = [(x, y) for x in (-32.5, 32.5) for y in (-43, 43)]
+PCB_FIXINGS = [(-22, -16), (-22, 40), (24, 40), (24, -16)]
+
+
+def slab(width, height, bottom, top, radius=0, x=0, y=0):
+    solid = cq.Workplane("XY").box(width, height, top - bottom, centered=(True, True, False))
+    if radius:
+        solid = solid.edges("|Z").fillet(radius)
+    return solid.translate((x, y, bottom))
+
+
+def cylinder(diameter, bottom, top, x, y):
+    return cq.Workplane("XY").center(x, y).circle(diameter / 2).extrude(top - bottom).translate((0, 0, bottom))
+
+
+def ring(width, height, inner_width, inner_height, bottom, top, radius):
+    return slab(width, height, bottom, top, radius).cut(
+        slab(inner_width, inner_height, bottom - 0.1, top + 0.1, radius - (width - inner_width) / 2)
+    )
+
+
+def cross(width, arm, bottom, top):
+    return slab(width, arm, bottom, top, 2.4, -13.2, -26).union(
+        slab(arm, width, bottom, top, 2.4, -13.2, -26)
+    )
+
+
+def shell_parts():
+    front = slab(WIDTH, HEIGHT, SEAM, 7, 4.8)
+    front = front.cut(slab(WIDTH - 3, HEIGHT - 3, SEAM - 0.1, 5.65, 3.3))
+    front = front.cut(slab(67, 51, 6.45, 7.1, 3, 0, 22))
+    front = front.cut(slab(54.4, 41.1, 5.5, 7.1, 2.2, 0, 22))
+    front = front.cut(cross(36.4, 7.9, 5.5, 7.2))
+    for y in (-16.7, -37.6):
+        front = front.cut(cylinder(15.2, 5.5, 7.2, 20, y))
+    rear = slab(WIDTH, HEIGHT, -7, SEAM, 4.8)
+    rear = rear.cut(slab(WIDTH - 3, HEIGHT - 3, -5.65, SEAM + 0.1, 3.3))
+
+    # Continuous seam groove and separately keyed side openings.
+    dimensions = (WIDTH - 0.95, HEIGHT - 0.95, WIDTH - 2.35, HEIGHT - 2.35)
+    front = front.cut(ring(*dimensions, SEAM - 0.04, SEAM + 0.23, 4.3))
+    rear = rear.cut(ring(*dimensions, SEAM - 0.37, SEAM + 0.04, 4.3))
+    seal = ring(WIDTH - 1.05, HEIGHT - 1.05, WIDTH - 2.25, HEIGHT - 2.25, 0.36, 0.89, 4.25)
+
+    wheel = slab(4.6, 16.5, -3.5, 3.5, 1.3, -WIDTH / 2, 15.7)
+    usb = slab(11.6, 4, -2.05, 2.05, 0.8, 0, -HEIGHT / 2)
+    power = slab(4.6, 11.2, -1.6, 1.6, 1.3, WIDTH / 2, 15.7)
+    for cut in (wheel, usb, power):
+        front = front.cut(cut)
+        rear = rear.cut(cut)
+        seal = seal.cut(cut)
+    # This gasket is interrupted at the controls and port. Local seals remain to be specified.
+    rear = rear.cut(slab(10, 4.2, -7.1, -5.55, 1.0, -15, 46))
+    for i in range(8):
+        slot = slab(1.5, 10.8, -7.1, -5.55, 0.7, 0, 11.8)
+        rear = rear.cut(slot.rotate((0, 0, 0), (0, 0, 1), i * 45).translate((0, -23.5, 0)))
+
+    for x, y in CASE_FIXINGS:
+        front = front.union(cylinder(4.9, -0.15, 5.73, x, y))
+        front = front.cut(cylinder(3.05, -0.25, 4.05, x, y))
+        rear = rear.union(cylinder(4.7, -5.75, -0.18, x, y))
+        rear = rear.cut(cylinder(2.3, -7.1, -0.12, x, y))
+        rear = rear.cut(cylinder(4.2, -7.15, -5.85, x, y))
+
+    for x, y in PCB_FIXINGS:
+        rear = rear.union(cylinder(4.4, -5.75, -2, x, y))
+        rear = rear.cut(cylinder(1.65, -5.3, -1.95, x, y))
+    # Low ribs beside the cell pocket and a stop below the carrier.
+    for x in (-25.5, 15.5):
+        rear = rear.union(slab(0.9, 23, -5.74, -3.72, 0, x, -32))
+    rear = rear.union(slab(39.5, 0.9, -5.74, -3.72, 0, -5, -19.9))
+    return front.clean(), rear.clean(), seal.clean()
+
+
+def assemblies():
+    front, rear, seal = shell_parts()
+    cases, inserts, board = None, None, None
+    for x, y in CASE_FIXINGS:
+        screw = cylinder(2, -6.05, 2.85, x, y).union(cylinder(3.8, -7, -5.96, x, y))
+        screw = screw.cut(slab(2.65, .52, -7.08, -6.65, .12, x, y))
+        screw = screw.cut(slab(.52, 2.65, -7.08, -6.65, .12, x, y))
+        cases = screw if cases is None else cases.union(screw)
+        insert = cylinder(3, -0.05, 3.8, x, y).cut(cylinder(1.8, -0.15, 3.9, x, y))
+        for z in (0.45, 1.25, 2.05, 2.85):
+            insert = insert.cut(cylinder(3.06, z, z + .18, x, y).cut(cylinder(2.7, z - .04, z + .22, x, y)))
+        inserts = insert if inserts is None else inserts.union(insert)
+    for x, y in PCB_FIXINGS:
+        screw = cylinder(1.9, -4.9, -.77, x, y).union(cylinder(3.55, -.86, .12, x, y))
+        screw = screw.cut(slab(2.5, .48, -.32, .17, .1, x, y))
+        board = screw if board is None else board.union(screw)
+    directional = cross(35.6, 7.25, 5.18, 8.75).union(cross(38.1, 9.6, 4.72, 5.24))
+    keys = [("Directional_cap", directional, 0xFF7543)]
+    keys += [(name, cylinder(14.5, 5.2, 8.65, 20, y).union(cylinder(16.3, 4.7, 5.28, 20, y)), 0x242628)
+             for name, y in [("Shutter_cap", -16.7), ("Terra_cap", -37.6)]]
+    specs = {
+        "glass": [("Cover_lens", slab(66.7, 50.7, 6.45, 7.25, 2.9, 0, 22), 0x83AAB5)],
+        "front": [("Front_shell", front, 0xEEEDEA)],
+        "gasket": [("Seam_gasket", seal, 0x36373C)],
+        "rear": [("Rear_tray", rear, 0xEEEDEA)],
+        "inserts": [("Insert_M2_set", inserts, 0xC9954A)],
+        "closure": [("Closure_screw_set", cases, 0xACADB0)],
+        "board_screws": [("PCB_screw_set", board, 0xB9B9B6)],
+        "keys": keys,
+    }
+    for group in specs.values():
+        for name, solid, _ in group:
+            assert solid.val().isValid(), name
+    return specs
+
+
+def mesh_data(solid):
+    points, faces = solid.val().tessellate(0.17, 0.4)
+    coords, indices = array.array("h"), array.array("H")
+    seen = {}
+    lookup = []
+    for point in points:
+        xyz = tuple(round(component * 100) for component in point.toTuple())
+        if xyz not in seen:
+            seen[xyz] = len(coords) // 3
+            coords.extend(xyz)
+        lookup.append(seen[xyz])
+    for face in faces:
+        indices.extend(lookup[index] for index in face)
+    if sys.byteorder != "little":
+        coords.byteswap()
+        indices.byteswap()
+    return [base64.b64encode(values.tobytes()).decode("ascii") for values in (coords, indices)]
+
+
+def outputs(step, web):
+    models = assemblies()
+    if step:
+        assembly = cq.Assembly(name="Atlas_R3_mechanical_study")
+        for group in models.values():
+            for name, solid, color in group:
+                rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
+                assembly.add(solid, name=name, color=cq.Color(*rgb))
+        assembly.export(str(step))
+    if web:
+        web.mkdir(parents=True, exist_ok=True)
+        for key, group in models.items():
+            data = [[name, color, *mesh_data(solid)] for name, solid, color in group]
+            payload = gzip.compress(json.dumps(data, separators=(",", ":")).encode(), mtime=0)
+            (web / f"{key}.b64").write_text(base64.b64encode(payload).decode("ascii") + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--step", type=Path, help="Optional STEP assembly output")
+    parser.add_argument("--web", type=Path, help="Optional web mesh directory")
+    args = parser.parse_args()
+    if not (args.step or args.web):
+        parser.error("Specify --step, --web, or both.")
+    outputs(args.step, args.web)
