@@ -1,7 +1,16 @@
 #include "atlas_display.h"
 #include <stdbool.h>
-#include <string.h>
-typedef struct { char ch; uint8_t bits[7]; } glyph_t;
+#include <stddef.h>
+#include <stdint.h>
+
+/*
+ * M7: A compact physical LCD rendering of the ORIGINAL Atlas left-side radial
+ * menu. Based on the Figma 217x165 landscape screen geometry and viewer.js.
+ * No LVGL, heap allocation, floating-point, or non-standard C dependencies.
+ * Not pixel-identical to Figma: logo, typography, easing and camera texture
+ * still require original asset export and physical LCD calibration.
+ */
+typedef struct { char glyph; uint8_t rows[7]; } glyph_t;
 static const glyph_t font[] = {
  {'A',{14,17,17,31,17,17,17}}, {'B',{30,17,17,30,17,17,30}},
  {'C',{14,17,16,16,16,17,14}}, {'D',{30,17,17,17,17,17,30}},
@@ -18,45 +27,106 @@ static const glyph_t font[] = {
  {'Y',{17,17,10,4,4,4,4}}, {'Z',{31,1,2,4,8,16,31}},
  {' ',{0,0,0,0,0,0,0}}, {'-',{0,0,0,31,0,0,0}}
 };
-static uint16_t rgb(uint8_t r,uint8_t g,uint8_t b){
- return (uint16_t)(((r&248)<<8)|((g&252)<<3)|(b>>3));
+static uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
+ return (uint16_t)((((uint16_t)r & 248u) << 8)
+                 | (((uint16_t)g & 252u) << 3) | ((uint16_t)b >> 3));
 }
-static void rect(uint16_t *dst,int x,int y,int w,int h,uint16_t color){
- if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}
+static void rect(uint16_t *dst,int x,int y,int w,int h,uint16_t color) {
+ if(x<0){w+=x;x=0;} if(y<0){h+=y;y=0;}
  if(x>=ATLAS_LCD_WIDTH||y>=ATLAS_LCD_HEIGHT||w<=0||h<=0)return;
  if(x+w>ATLAS_LCD_WIDTH)w=ATLAS_LCD_WIDTH-x;
  if(y+h>ATLAS_LCD_HEIGHT)h=ATLAS_LCD_HEIGHT-y;
- for(int row=y;row<y+h;row++)for(int col=x;col<x+w;col++)dst[row*ATLAS_LCD_WIDTH+col]=color;
+ for(int row=y;row<y+h;row++)
+  for(int col=x;col<x+w;col++)dst[row*ATLAS_LCD_WIDTH+col]=color;
 }
-static void text(uint16_t *dst,int x,int y,int scale,const char *s,uint16_t color){
+static void disc(uint16_t *dst,int cx,int cy,int radius,uint16_t color) {
+ for(int y=cy-radius;y<=cy+radius;y++){
+  if(y<0||y>=ATLAS_LCD_HEIGHT)continue;
+  for(int x=cx-radius;x<=cx+radius;x++){
+   if(x<0||x>=ATLAS_LCD_WIDTH)continue;
+   int dx=x-cx,dy=y-cy;
+   if(dx*dx+dy*dy<=radius*radius)dst[y*ATLAS_LCD_WIDTH+x]=color;
+  }
+ }
+}
+static void stroke(uint16_t *dst,int x0,int y0,int x1,int y1,int radius,uint16_t color) {
+ int dx=x1>x0?x1-x0:x0-x1,sx=x0<x1?1:-1;
+ int dy=-(y1>y0?y1-y0:y0-y1),sy=y0<y1?1:-1;
+ int err=dx+dy;
+ for(;;){
+  disc(dst,x0,y0,radius,color);
+  if(x0==x1&&y0==y1)break;
+  int e2=2*err;
+  if(e2>=dy){err+=dy;x0+=sx;}
+  if(e2<=dx){err+=dx;y0+=sy;}
+ }
+}
+static void pill(uint16_t *dst,int x,int y,int w,int h,uint16_t color) {
+ int r=h/2;
+ rect(dst,x+r,y,w-2*r,h,color);
+ disc(dst,x+r,y+r,r,color);
+ disc(dst,x+w-r,y+r,r,color);
+}
+static void text(uint16_t *dst,int x,int y,int scale,const char *s,uint16_t color) {
+ if(!s)return;
  for(;*s;s++,x+=6*scale){
   const uint8_t *bits=NULL;
-  for(size_t i=0;i<sizeof(font)/sizeof(font[0]);i++)if(font[i].ch==*s){bits=font[i].bits;break;}
+  for(size_t i=0;i<sizeof(font)/sizeof(font[0]);i++)
+   if(font[i].glyph==*s){bits=font[i].rows;break;}
   if(!bits)continue;
   for(int row=0;row<7;row++)for(int col=0;col<5;col++)
-   if(bits[row]&(1u<<(4-col)))rect(dst,x+col*scale,y+row*scale,scale,scale,color);
+   if(bits[row]&(1u<<(4-col)))
+    rect(dst,x+col*scale,y+row*scale,scale,scale,color);
  }
+}
+static int label_width(const char *s,int scale) {
+ int count=0;while(s && *s++){count++;}return count*6*scale;
+}
+static void menu(uint16_t *pixels,const atlas_state_t *state){
+ const uint16_t charcoal=rgb(19,19,20);
+ const uint16_t paper=rgb(238,238,236);
+ const uint16_t orange=rgb(255,107,56);
+ const uint16_t white=rgb(255,255,255);
+ /* Original 217x165 display mapped to an inset horizontal 280x213 region. */
+ rect(pixels,0,10,ATLAS_LCD_WIDTH,220,charcoal);
+ rect(pixels,6,16,ATLAS_LCD_WIDTH-12,208,paper);
+ /* Partial thick curves intentionally crop against the left LCD bezel. */
+ stroke(pixels,1,84,18,58,8,charcoal);
+ stroke(pixels,15,100,44,76,8,charcoal);
+ stroke(pixels,2,204,17,221,8,charcoal);
+ disc(pixels,13,145,3,orange);
+ static const char *names[4]={"TERRA","CAMERA","MUSIC","ALBUM"};
+ for(int i=0;i<4;i++){
+  /* Signed wrapped offset: selected app stays centred in the arc. */
+  int delta=(i-(int)state->selection+4)%4;
+  if(delta>=2)delta-=4;
+  int abs_delta=delta<0?-delta:delta;
+  int baseline=144+delta*29;
+  int x=abs_delta==0?29:(abs_delta==1?24:18);
+  bool focus=(delta==0);
+  const int scale=focus?2:2;
+  if(focus){
+   int width=label_width(names[i],scale)+18;
+   pill(pixels,x-7,baseline-7,width,28,orange);
+  }
+  text(pixels,x,baseline,scale,names[i],focus?white:charcoal);
+ }
+}
+static void active_placeholder(uint16_t *pixels,const atlas_state_t *state){
+ const uint16_t dark=rgb(22,22,22),orange=rgb(255,107,56);
+ /* App destinations are deliberately not represented as working apps. */
+ if(state->active_app==ATLAS_CAMERA)return; /* white Home */
+ rect(pixels,0,0,5,ATLAS_LCD_HEIGHT,orange);
+ text(pixels,36,38,3,"ATLAS",dark);
+ text(pixels,36,118,3,
+   state->active_app==ATLAS_TERRA?"TERRA":
+   state->active_app==ATLAS_MUSIC?"MUSIC":"ALBUM",orange);
+ text(pixels,36,194,1,"DEMO SCREEN",dark);
 }
 void atlas_display_render(uint16_t *pixels,size_t pixel_count,const atlas_state_t *state){
  if(!pixels||pixel_count<ATLAS_LCD_PIXELS||!state)return;
- const uint16_t white=rgb(255,255,255),black=rgb(21,21,24),orange=rgb(255,108,54);
+ const uint16_t white=rgb(255,255,255);
  for(size_t i=0;i<ATLAS_LCD_PIXELS;i++)pixels[i]=white;
- /* Bench UI is NOT original Figma radial design. Match Figma only after asset export. */
- if(state->menu_open){
-  rect(pixels,0,0,7,ATLAS_LCD_HEIGHT,black);
-  rect(pixels,7,126,5,26,orange);
-  text(pixels,43,26,3,"ATLAS",black);
-  const char *names[]={"TERRA","CAMERA","MUSIC","ALBUM"};
-  for(int i=0;i<4;i++){
-   int y=81+i*44;
-   bool selected=state->selection==(atlas_app_t)i;
-   if(selected)rect(pixels,24,y-11,198,37,orange);
-   text(pixels,44,y,2,names[i],selected?white:black);
-  }
-  text(pixels,30,258,1,"WHEEL TO BROWSE",black);
- }else if(state->active_app!=ATLAS_CAMERA){
-  text(pixels,42,112,3,"ATLAS",black);
-  text(pixels,56,162,2,
-    state->active_app==ATLAS_TERRA?"TERRA":state->active_app==ATLAS_MUSIC?"MUSIC":"ALBUM",orange);
- }
+ if(state->menu_open)menu(pixels,state);
+ else active_placeholder(pixels,state);
 }
