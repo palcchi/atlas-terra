@@ -1,0 +1,35 @@
+{
+  "revision": "M18-P4-power-scenarios",
+  "status": "ASSUMPTIONS_ONLY_NOT_MEASURED",
+  "rail_v": 3.3,
+  "system_conversion_efficiency": 0.85,
+  "charger_path_efficiency": 0.85,
+  "source_v": 5,
+  "source_modes_ma": [
+    100,
+    500,
+    1500,
+    3000
+  ],
+  "minimum_source_current_policy": "only an advertised and validated source mode is allowed; M17 0.46–0.52 A eFuse currently limits the path",
+  "battery_emulator_voltages": [
+    3,
+    3.7,
+    4.2
+  ],
+  "scenario_equivalent_3v3_load_ma": {
+    "idle": 180,
+    "music": 330,
+    "video": 750,
+    "camera": 850,
+    "wifi": 700,
+    "voice": 630,
+    "gaming": 850,
+    "simultaneous_peak": 1500
+  },
+  "notes": [
+    "All currents are provisional 3.3V-equivalent system loads, not datasheet or bench measurements. Include conversion losses downstream in later measurements.",
+    "Do not infer capacity, runtime, approved charge current or permissible pack current. No battery SKU selected.",
+    "Source current at higher modes is hypothetical; M17 must not be operated as a 1.5A/3A sink."
+  ]
+}
