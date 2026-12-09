@@ -1,0 +1,446 @@
+{
+  "status": "signal-interface study only; module pad identities verified from Espressif v1.8 Fig 3-1; peripheral connector pins abstract and unverified; power, boot, USB, ground intentionally not connected; no fabrication",
+  "part": "ESP32-S3-WROOM-1-N8R8",
+  "source": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+  "pads": [
+    {
+      "pad": "1",
+      "name": "GND",
+      "gpio": null,
+      "net": null
+    },
+    {
+      "pad": "2",
+      "name": "3V3",
+      "gpio": null,
+      "net": null
+    },
+    {
+      "pad": "3",
+      "name": "EN",
+      "gpio": null,
+      "net": null
+    },
+    {
+      "pad": "4",
+      "name": "IO4",
+      "gpio": 4,
+      "net": "I2S_DIN"
+    },
+    {
+      "pad": "5",
+      "name": "IO5",
+      "gpio": 5,
+      "net": "PMIC_STATUS"
+    },
+    {
+      "pad": "6",
+      "name": "IO6",
+      "gpio": 6,
+      "net": "I2C_SDA"
+    },
+    {
+      "pad": "7",
+      "name": "IO7",
+      "gpio": 7,
+      "net": "I2C_SCL"
+    },
+    {
+      "pad": "8",
+      "name": "IO15",
+      "gpio": 15,
+      "net": "CAM_D3"
+    },
+    {
+      "pad": "9",
+      "name": "IO16",
+      "gpio": 16,
+      "net": "CAM_D4"
+    },
+    {
+      "pad": "10",
+      "name": "IO17",
+      "gpio": 17,
+      "net": "CAM_D5"
+    },
+    {
+      "pad": "11",
+      "name": "IO18",
+      "gpio": 18,
+      "net": "CAM_D6"
+    },
+    {
+      "pad": "12",
+      "name": "IO8",
+      "gpio": 8,
+      "net": "LCD_RST"
+    },
+    {
+      "pad": "13",
+      "name": "IO19",
+      "gpio": 19,
+      "net": null
+    },
+    {
+      "pad": "14",
+      "name": "IO20",
+      "gpio": 20,
+      "net": null
+    },
+    {
+      "pad": "15",
+      "name": "IO3",
+      "gpio": 3,
+      "net": null
+    },
+    {
+      "pad": "16",
+      "name": "IO46",
+      "gpio": 46,
+      "net": null
+    },
+    {
+      "pad": "17",
+      "name": "IO9",
+      "gpio": 9,
+      "net": "LCD_DC"
+    },
+    {
+      "pad": "18",
+      "name": "IO10",
+      "gpio": 10,
+      "net": "LCD_CS"
+    },
+    {
+      "pad": "19",
+      "name": "IO11",
+      "gpio": 11,
+      "net": "SPI2_MOSI"
+    },
+    {
+      "pad": "20",
+      "name": "IO12",
+      "gpio": 12,
+      "net": "SPI2_SCLK"
+    },
+    {
+      "pad": "21",
+      "name": "IO13",
+      "gpio": 13,
+      "net": "LCD_BL"
+    },
+    {
+      "pad": "22",
+      "name": "IO14",
+      "gpio": 14,
+      "net": "CAM_D2"
+    },
+    {
+      "pad": "23",
+      "name": "IO21",
+      "gpio": 21,
+      "net": "CAM_D7"
+    },
+    {
+      "pad": "24",
+      "name": "IO47",
+      "gpio": 47,
+      "net": "I2S_WS"
+    },
+    {
+      "pad": "25",
+      "name": "IO48",
+      "gpio": 48,
+      "net": "I2S_DOUT"
+    },
+    {
+      "pad": "26",
+      "name": "IO45",
+      "gpio": 45,
+      "net": null
+    },
+    {
+      "pad": "27",
+      "name": "IO0",
+      "gpio": 0,
+      "net": null
+    },
+    {
+      "pad": "28",
+      "name": "IO35",
+      "gpio": 35,
+      "net": null
+    },
+    {
+      "pad": "29",
+      "name": "IO36",
+      "gpio": 36,
+      "net": null
+    },
+    {
+      "pad": "30",
+      "name": "IO37",
+      "gpio": 37,
+      "net": null
+    },
+    {
+      "pad": "31",
+      "name": "IO38",
+      "gpio": 38,
+      "net": "CAM_VSYNC"
+    },
+    {
+      "pad": "32",
+      "name": "IO39",
+      "gpio": 39,
+      "net": "CAM_HREF"
+    },
+    {
+      "pad": "33",
+      "name": "IO40",
+      "gpio": 40,
+      "net": "CAM_PCLK"
+    },
+    {
+      "pad": "34",
+      "name": "IO41",
+      "gpio": 41,
+      "net": "CAM_XCLK"
+    },
+    {
+      "pad": "35",
+      "name": "IO42",
+      "gpio": 42,
+      "net": "I2S_BCLK"
+    },
+    {
+      "pad": "36",
+      "name": "RXD0",
+      "gpio": 44,
+      "net": "SD_CS"
+    },
+    {
+      "pad": "37",
+      "name": "TXD0",
+      "gpio": 43,
+      "net": "SD_MISO"
+    },
+    {
+      "pad": "38",
+      "name": "IO2",
+      "gpio": 2,
+      "net": "CAM_D1"
+    },
+    {
+      "pad": "39",
+      "name": "IO1",
+      "gpio": 1,
+      "net": "CAM_D0"
+    },
+    {
+      "pad": "40",
+      "name": "GND",
+      "gpio": null,
+      "net": null
+    },
+    {
+      "pad": "41",
+      "name": "EPAD",
+      "gpio": null,
+      "net": null
+    }
+  ],
+  "groups": [
+    {
+      "ref": "J1",
+      "subsystem": "LCD",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "SPI_MOSI",
+          "net": "SPI2_MOSI"
+        },
+        {
+          "pin": "2",
+          "name": "SPI_SCLK",
+          "net": "SPI2_SCLK"
+        },
+        {
+          "pin": "3",
+          "name": "CS",
+          "net": "LCD_CS"
+        },
+        {
+          "pin": "4",
+          "name": "DC",
+          "net": "LCD_DC"
+        },
+        {
+          "pin": "5",
+          "name": "RST",
+          "net": "LCD_RST"
+        },
+        {
+          "pin": "6",
+          "name": "BACKLIGHT",
+          "net": "LCD_BL"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "subsystem": "CAMERA",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "D0",
+          "net": "CAM_D0"
+        },
+        {
+          "pin": "2",
+          "name": "D1",
+          "net": "CAM_D1"
+        },
+        {
+          "pin": "3",
+          "name": "D2",
+          "net": "CAM_D2"
+        },
+        {
+          "pin": "4",
+          "name": "D3",
+          "net": "CAM_D3"
+        },
+        {
+          "pin": "5",
+          "name": "D4",
+          "net": "CAM_D4"
+        },
+        {
+          "pin": "6",
+          "name": "D5",
+          "net": "CAM_D5"
+        },
+        {
+          "pin": "7",
+          "name": "D6",
+          "net": "CAM_D6"
+        },
+        {
+          "pin": "8",
+          "name": "D7",
+          "net": "CAM_D7"
+        },
+        {
+          "pin": "9",
+          "name": "VSYNC",
+          "net": "CAM_VSYNC"
+        },
+        {
+          "pin": "10",
+          "name": "HREF",
+          "net": "CAM_HREF"
+        },
+        {
+          "pin": "11",
+          "name": "PCLK",
+          "net": "CAM_PCLK"
+        },
+        {
+          "pin": "12",
+          "name": "XCLK",
+          "net": "CAM_XCLK"
+        },
+        {
+          "pin": "13",
+          "name": "SCCB_SDA",
+          "net": "I2C_SDA"
+        },
+        {
+          "pin": "14",
+          "name": "SCCB_SCL",
+          "net": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "subsystem": "MICROSD",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "MOSI",
+          "net": "SPI2_MOSI"
+        },
+        {
+          "pin": "2",
+          "name": "SCLK",
+          "net": "SPI2_SCLK"
+        },
+        {
+          "pin": "3",
+          "name": "MISO",
+          "net": "SD_MISO"
+        },
+        {
+          "pin": "4",
+          "name": "CS",
+          "net": "SD_CS"
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "subsystem": "CONTROL_MCU",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "SDA",
+          "net": "I2C_SDA"
+        },
+        {
+          "pin": "2",
+          "name": "SCL",
+          "net": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "ref": "J5",
+      "subsystem": "AUDIO",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "I2S_BCLK",
+          "net": "I2S_BCLK"
+        },
+        {
+          "pin": "2",
+          "name": "I2S_WS",
+          "net": "I2S_WS"
+        },
+        {
+          "pin": "3",
+          "name": "I2S_DOUT",
+          "net": "I2S_DOUT"
+        },
+        {
+          "pin": "4",
+          "name": "I2S_DIN",
+          "net": "I2S_DIN"
+        }
+      ]
+    },
+    {
+      "ref": "J6",
+      "subsystem": "POWER",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "PMIC_STATUS",
+          "net": "PMIC_STATUS"
+        }
+      ]
+    }
+  ]
+}
