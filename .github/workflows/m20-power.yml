@@ -1,0 +1,30 @@
+name: Atlas M20 combined isolated power schematic
+on:
+  push:
+    paths:
+      - 'electronics/kicad/m20/**'
+      - '.github/workflows/m20-power.yml'
+  workflow_dispatch:
+jobs:
+  eda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y kicad
+      - name: Verify actual native netlist and DNP boundaries
+        run: |
+          mkdir -p build/m20/schematic
+          kicad-cli sch export netlist -o build/m20/integrated.net electronics/kicad/m20/atlas_m20_power_integration.kicad_sch
+          python3 electronics/kicad/m20/validate_integration.py build/m20/integrated.net
+      - name: Record ERC and SVG
+        run: |
+          kicad-cli sch erc -o build/m20/erc.rpt electronics/kicad/m20/atlas_m20_power_integration.kicad_sch
+          cat build/m20/erc.rpt
+          kicad-cli sch export svg -o build/m20/schematic/ electronics/kicad/m20/atlas_m20_power_integration.kicad_sch
+          grep -Eq 'Errors 0 ' build/m20/erc.rpt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-m20-combined-isolated-power-draft
+          path: build/m20/
+          if-no-files-found: warn
