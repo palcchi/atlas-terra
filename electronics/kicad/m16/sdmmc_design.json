@@ -1,0 +1,248 @@
+{
+  "revision": "M16-SD-0",
+  "status": "unpowered independent storage sheet / bench breakout candidate; not integrated P4 board or fabrication release",
+  "connector": {
+    "mpn": "DM3AT-SF-PEJM5",
+    "manufacturer": "Hirose",
+    "body_mm": [
+      13.85,
+      15.95,
+      1.68
+    ],
+    "eject_travel_mm": 4,
+    "footprint": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
+    "source": "https://www.digikey.com/en/resources/datasheets/hirose/dm3-series-microsd",
+    "pinmap": {
+      "1": "DAT2",
+      "2": "DAT3",
+      "3": "CMD",
+      "4": "VDD",
+      "5": "CLK",
+      "6": "VSS",
+      "7": "DAT0",
+      "8": "DAT1",
+      "9": "DET_B",
+      "10": "DET_A",
+      "11": "SHIELD"
+    }
+  },
+  "host": {
+    "board": "ESP32-P4-Function-EV-Board reference mapping; custom P4 pad/IO bank circuit still required",
+    "slot": 0,
+    "width": 4,
+    "clock_mhz": 20,
+    "gpio": {
+      "D0": 39,
+      "D1": 40,
+      "D2": 41,
+      "D3": 42,
+      "CLK": 43,
+      "CMD": 44
+    },
+    "source": "https://github.com/espressif/esp-bsp/tree/master/bsp/esp32_p4_function_ev_board",
+    "detect": "not yet assigned P4 GPIO"
+  },
+  "rails": {
+    "card": "3.3V regulated external supply",
+    "signal_pullups": "SD_IO_VDD, same domain as VDD_IO_5, 3.3V initial only; must be engineered if 1.8V switching is enabled"
+  },
+  "blocking": [
+    "ESD part/layout pending",
+    "IO bank power/LDO sequencing pending",
+    "actual P4 pad mapping pending",
+    "card supply/load switch pending",
+    "bench insertion/case aperture pending",
+    "routing pending",
+    "read/write/hot-removal tests pending",
+    "no card formatting on probe"
+  ],
+  "components": [
+    {
+      "ref": "J1",
+      "mpn_or_value": "DM3AT-SF-PEJM5",
+      "footprint": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
+      "dnp": false,
+      "pins": {
+        "1": "CARD_D2",
+        "2": "CARD_D3",
+        "3": "CARD_CMD",
+        "4": "SD_CARD_3V3",
+        "5": "CARD_CLK",
+        "6": "GND",
+        "7": "CARD_D0",
+        "8": "CARD_D1",
+        "9": "CARD_DETECT",
+        "10": "GND",
+        "11": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "mpn_or_value": "BENCH_HEADER_1x10",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D0",
+        "2": "HOST_D1",
+        "3": "HOST_D2",
+        "4": "HOST_D3",
+        "5": "HOST_CMD",
+        "6": "HOST_CLK",
+        "7": "CARD_DETECT",
+        "8": "SD_CARD_3V3",
+        "9": "SD_IO_VDD",
+        "10": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D0",
+        "2": "CARD_D0"
+      }
+    },
+    {
+      "ref": "R2",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D1",
+        "2": "CARD_D1"
+      }
+    },
+    {
+      "ref": "R3",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D2",
+        "2": "CARD_D2"
+      }
+    },
+    {
+      "ref": "R4",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_D3",
+        "2": "CARD_D3"
+      }
+    },
+    {
+      "ref": "R5",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_CMD",
+        "2": "CARD_CMD"
+      }
+    },
+    {
+      "ref": "R6",
+      "mpn_or_value": "0R series",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "HOST_CLK",
+        "2": "CARD_CLK"
+      }
+    },
+    {
+      "ref": "R7",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D0"
+      }
+    },
+    {
+      "ref": "R8",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D1"
+      }
+    },
+    {
+      "ref": "R9",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D2"
+      }
+    },
+    {
+      "ref": "R10",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_D3"
+      }
+    },
+    {
+      "ref": "R11",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_CMD"
+      }
+    },
+    {
+      "ref": "R12",
+      "mpn_or_value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_IO_VDD",
+        "2": "CARD_DETECT"
+      }
+    },
+    {
+      "ref": "C1",
+      "mpn_or_value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_CARD_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "mpn_or_value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "dnp": false,
+      "pins": {
+        "1": "SD_CARD_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "mpn_or_value": "DNP CLK tune",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "dnp": true,
+      "pins": {
+        "1": "CARD_CLK",
+        "2": "GND"
+      }
+    }
+  ]
+}
