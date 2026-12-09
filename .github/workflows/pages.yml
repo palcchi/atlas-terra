@@ -35,6 +35,7 @@ jobs:
           cp *.html *.css *.js _site/
           cp -a assets vendor _site/
           touch _site/.nojekyll
+          (cd _site && sha256sum index.html engineering-m20.html engineering-m20.css engineering-m20.js             assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
           test -s _site/engineering-m20.html
           test -s _site/assets/engineering/m20/atlas-m20.glb
           test -s _site/assets/engineering/m20/placement.svg
@@ -60,16 +61,17 @@ jobs:
       - name: Deploy actual site
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify public HTML and model bytes
+      - name: Verify public HTML, modules and model bytes
+        env:
+          ATLAS_PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          url="${{ steps.deployment.outputs.page_url }}"
-          curl --retry 5 --retry-all-errors --fail --location "${url%/}/engineering-m20.html" -o /tmp/engineering.html
-          grep -q 'DIMENSIONED PACKAGING STUDY' /tmp/engineering.html
-          curl --retry 5 --retry-all-errors --fail --location "${url%/}/assets/engineering/m20/atlas-m20.glb" -o /tmp/atlas.glb
-          python3 - <<'PY'
-          from pathlib import Path
-          import struct
-          d=Path('/tmp/atlas.glb').read_bytes()
-          assert d[:4]==b'glTF' and len(d)==struct.unpack_from('<I',d,8)[0]
-          print('Public GLB verified:',len(d),'bytes')
-          PY
+          set -euo pipefail
+          url="${ATLAS_PAGES_URL%/}"
+          curl --retry 5 --retry-all-errors --fail --location "$url/preview.sha256?run=$GITHUB_RUN_ID" -o /tmp/preview.sha256
+          mkdir -p /tmp/atlas-public
+          cd /tmp/atlas-public
+          while read -r digest path; do
+            mkdir -p "$(dirname "$path")"
+            curl --retry 5 --retry-all-errors --fail --location "$url/$path?run=$GITHUB_RUN_ID" -o "$path"
+          done < /tmp/preview.sha256
+          sha256sum --check /tmp/preview.sha256
