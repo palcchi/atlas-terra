@@ -36,7 +36,10 @@ function orientBoard(obj){const sz=dimensions(obj);const a=[sz.x,sz.y,sz.z].map(
 // glTF uses metres. KiCad exports the PCB in that standard unit.
 const unit=1000;
 const axes=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
-const x=axes[a[1].i],y=axes[a[0].i],z=x.clone().cross(y);const matrix=new THREE.Matrix4().makeBasis(x,y,z).invert();obj.applyMatrix4(matrix);obj.scale.multiplyScalar(unit);obj.updateMatrixWorld(true);board.add(obj);recenter(board);return dimensions(board)}
+const x=axes[a[1].i],y=axes[a[0].i],z=x.clone().cross(y);const matrix=new THREE.Matrix4().makeBasis(x,y,z).invert();obj.applyMatrix4(matrix);obj.scale.multiplyScalar(unit);
+// The KiCad component side faces the negative model normal after axis mapping.
+obj.rotateOnWorldAxis(new THREE.Vector3(0,1,0),Math.PI);
+obj.updateMatrixWorld(true);board.add(obj);recenter(board);return dimensions(board)}
 async function fetchJSON(path){const r=await fetch(raw+path);if(!r.ok)throw Error('Generated assets not published');return r.json()}
 function inventory(filter=''){const q=filter.toLowerCase();$('#inventory').replaceChildren();for(const p of meta?.footprints||[]){if(![p.ref,p.value,p.footprint].join(' ').toLowerCase().includes(q))continue;const row=document.createElement('div');row.className='item';const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('small'),d=document.createElement('span');a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row)}}
 $('#search').addEventListener('input',e=>inventory(e.target.value));
