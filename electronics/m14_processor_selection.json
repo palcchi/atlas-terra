@@ -1,0 +1,30 @@
+{
+  "revision": "M14-architecture-decision",
+  "status": "preferred P4 evaluation, not production freeze",
+  "primary": "ESP32-P4NRW32X",
+  "package_mm": [
+    10,
+    10
+  ],
+  "psram_mb": 32,
+  "wireless": "ESP32-C6-MINI-1 candidate, SDIO link",
+  "storage": {
+    "required": true,
+    "type": "microSD removable",
+    "interface": "dedicated 4-bit SDMMC preferred; physical socket SKU, detection and enclosure opening TBD",
+    "sim_card": false
+  },
+  "references": [
+    "https://www.espressif.com/en/products/socs/esp32-p4/datasheet",
+    "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4-function-ev-board/user_guide.html",
+    "https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/solution-introduction/multimedia/component-description/esp-h264.html"
+  ],
+  "constraints": [
+    "P4 chip size is not total system size; external flash, clock, power rails, wireless module, antenna clearance required",
+    "No hardware H264 decoder; benchmark playback at actual display resolution",
+    "S3 M13 schematic retained as fallback; do not route it as final board until P4 feasibility verified",
+    "Recompute power and battery budget for P4 and C6",
+    "Choose exact camera and display interfaces; preserve exterior",
+    "No SIM/modem; no fabrication release"
+  ]
+}
