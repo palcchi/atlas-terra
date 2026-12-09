@@ -396,7 +396,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
   dial.addEventListener('wheel', event => {
     if (!event.deltaY) return;
     event.preventDefault();
-    choose(Math.sign(event.deltaY));
+    choose(-Math.sign(event.deltaY));
   }, { passive: false });
   media.querySelector('input').addEventListener('change', selectLocal);
   for (const player of [audio, video]) {
