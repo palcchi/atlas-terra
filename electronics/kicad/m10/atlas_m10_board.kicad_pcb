@@ -6,6 +6,7 @@
   (layers
     (0 "F.Cu" signal)
     (31 "B.Cu" signal)
+    (40 "Dwgs.User" user)
     (44 "Edge.Cuts" user)
     (45 "Margin" user)
     (46 "B.CrtYd" user)
