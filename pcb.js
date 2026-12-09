@@ -1,11 +1,13 @@
+import { atlasParts } from './r4-parts.js';
+
 // Placement coordinates in mm from the carrier centre. +Y points toward the lens hinge.
 export const carrier = {
   size: [52, 62, 1.2],
-  at: [1, 12, -1.4],
+  at: [1, 12, atlasParts.carrierZ],
   holes: [[-23, -28], [-23, 28], [23, 28], [23, -28]],
   places: [
-    { ref: 'U1', label: 'Host SoM reserve', x: 0, y: 2, w: 30, h: 31, depth: 2.8, color: 0x24332e },
-    { ref: 'J1', label: 'LCD FPC', x: 0, y: 24, w: 21, h: 4, depth: 1.2, color: 0xccad77 },
+    { ref: 'U1', label: 'LCD logic and backlight stage', x: 4, y: 7, w: 12, h: 13, depth: 1.4, color: 0x24332e },
+    { ref: 'J1', label: 'LCD FPC 40-pin reserve', x: 21, y: 10, w: 4, h: 23, depth: 1.2, color: 0xccad77 },
     { ref: 'J2', label: 'CSI camera FPC', x: -16, y: 25, w: 9, h: 4, depth: 1.2, color: 0xccad77 },
     { ref: 'J3', label: 'USB-C daughterboard', x: -2, y: -27, w: 11, h: 4, depth: 1.25, color: 0xcbad6c },
     { ref: 'J4', label: 'Wheel and buttons FPC', x: -21, y: 7, w: 4, h: 11, depth: 1.1, color: 0xccad77 },
@@ -13,7 +15,7 @@ export const carrier = {
     { ref: 'U2', label: 'BQ24074 charger zone', x: -13, y: -24, w: 6, h: 5, depth: 1, color: 0x2d3437 },
     { ref: 'U3', label: 'I²S class-D audio zone', x: 19, y: -13, w: 6, h: 7, depth: 1, color: 0x27342d },
     { ref: 'U4', label: 'Power regulator zone', x: 13, y: -24, w: 11, h: 7, depth: 1.8, color: 0x3c3b33 },
-    { ref: 'J6', label: 'Speaker and mic harness', x: 21, y: -3, w: 4, h: 8, depth: 1.15, color: 0xd6c4a0 },
+    { ref: 'J6', label: 'Speaker and mic harness', x: 21, y: -8, w: 4, h: 8, depth: 1.15, color: 0xd6c4a0 },
   ],
 };
 
@@ -49,7 +51,7 @@ export function kicadPlacement() {
     (47 "F.CrtYd" user "F.Courtyard") (48 "B.Fab" user) (49 "F.Fab" user))
   (setup (pad_to_mask_clearance 0))
   ${outline}
-  (gr_text "ATLAS R2 / PLACEMENT STUDY" (at 100 133) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15))))
+  (gr_text "ATLAS R4 / CM4 CARRIER PLACEMENT" (at 100 133) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15))))
   ${footprints.join('\n  ')}
 )\n`;
 }

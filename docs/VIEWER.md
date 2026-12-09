@@ -1,5 +1,7 @@
 # Atlas viewer and assets
 
+The current part selection, measured hinge sweep and R4 boards are in the [R4 report](R4.md).
+
 | Source | Purpose |
 | --- | --- |
 | [exterior.js](../exterior.js) | Editable millimetre geometry derived from Figma frame 25:21 and the orthographic board 32:356. Keeps named wheel, button, camera and annotation anchors. |

@@ -1,5 +1,7 @@
 # Atlas R2 engineering study
 
+The current part selection, measured hinge sweep and R4 boards are in the [R4 report](R4.md).
+
 Atlas is an offline-first pocket player. The revision follows the orthographic Figma board, reproduces the external geometry in the browser, and reserves space for a custom carrier, LCD, speaker, microphone, battery and reversible camera.
 
 ## Dimensions and materials

@@ -5,7 +5,8 @@ Atlas is a pocket media-player design study. A thumb wheel opens a music and vid
 - [Current Figma design](https://www.figma.com/design/BXWO8O79f3Dveksw6SJCbC/-1-Project--Copy-?node-id=32-356)
 - [Portfolio case study](https://www.valliant.works/studycase/atlas)
 - [R3 mechanical assembly and production gates](docs/MECHANICAL.md)
-- [Engineering study and product trade-offs](docs/ENGINEERING.md)
+- [R4 part selection, hinge clearance and boards](docs/R4.md)
+- [Earlier engineering study and trade-offs](docs/ENGINEERING.md)
 - [Product and input behaviour](docs/PRODUCT.md)
 - [Model assets and viewer maintenance](docs/VIEWER.md)
 - [Prototype roadmap](docs/ROADMAP.md)
@@ -16,7 +17,7 @@ Atlas is a pocket media-player design study. A thumb wheel opens a music and vid
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/ in a browser. Drag the product to orbit it. Scroll or drag the orange wheel on the model to browse, then press it to select. Open **Exploded view** to inspect the R3 shell, gasket, keys, PCB, standoffs and fastener axes. **Export OBJ** downloads the selected model parts or the full assembly at their installed coordinates. Coordinates are in millimetres. Use an import scale of 0.001 in a metre-based scene. **Flip camera** animates the two positions.
+Open http://localhost:8000/ in a browser. Drag the product to orbit it. Scroll or drag the orange wheel on the model to browse, then press it to select. Open **Exploded view** to inspect the R3 shell, gasket, keys, PCB, standoffs and fastener axes. **Export OBJ** downloads the selected model parts or the full assembly at their installed coordinates. Coordinates are in millimetres. Use an import scale of 0.001 in a metre-based scene. **Flip camera** animates the two positions. **Check hinge** exposes the sampled separation at each angle.
 
 The Atlas OS panel supports local MP3 and compatible MP4 files, a generated test melody, a simulated camera and album, and the Signal Catch minigame. The Wi-Fi screen demonstrates connection states. Press Terra to try short music commands by typing or using your browser’s speech recognition. Files selected for playback stay in the browser. If WebGL fails, the app controls remain available next to the exterior poster.
 

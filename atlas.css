@@ -252,3 +252,19 @@
   .build-sequence { grid-template-columns: minmax(0,1fr); }
 }
 .atlas-lab.is-assembly :is(#flip, #exterior-export, .atlas-menu) { display: none; }
+#hinge-settings {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  color: var(--ink);
+  font-size: 13px;
+}
+#hinge-settings[hidden], .atlas-lab.is-assembly #hinge-check { display: none; }
+#hinge-settings label { display: flex; gap: 8px; align-items: center; }
+#hinge-settings input { accent-color: var(--accent); }
+#hinge-output { font-variant-numeric: tabular-nums; }
+#hinge-summary { flex-basis: 100%; color: var(--muted); margin: 0; }
+#assembly-settings label { min-width: 0; }
+#assembly-settings #assembly-part { max-width: min(56vw, 330px); }

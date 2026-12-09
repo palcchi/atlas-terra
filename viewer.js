@@ -36,7 +36,7 @@ const elements = {
 };
 const front = [0, 0, 1], back = [0, 0, -1], right = [1,0,0], left = [-1,0,0], bottom = [0,-1,0];
 const presets = {
-  angle: [-2.9, .9, 6.6], assembly: [6.8, 2.3, 4.3], front: [0, .08, 7], rear: [0, .12, -7],
+  angle: [-2.9, .9, 6.6], assembly: [6.8, 2.3, 4.3], hinge: [-6.2, 2.1, -3.1], front: [0, .08, 7], rear: [0, .12, -7],
   left: [-7, .16, 0], wheel: [-5.1, .55, 5.5], right: [7, .16, 0], top: [.05, 7, .08], bottom: [.05,-7,.45],
 };
 const parts = [
@@ -102,6 +102,12 @@ async function start() {
   lcdTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const { subject, rotor, hinge } = createExterior(lcdTexture);
   scene.add(subject);
+  const sweepReady = fetch('./hardware/hinge-clearance.json')
+    .then(response => {
+      if (!response.ok) throw new Error('Clearance report could not load');
+      return response.json();
+    })
+    .catch(error => { console.warn(error); return null; });
   const assemblyReady = createAssembly(subject).catch(error => {
     console.warn(error);
     return null;
@@ -179,6 +185,7 @@ async function start() {
   onScreenChange();
   paintMenu();
   let flipProgress = 0;
+  let sweepAngle = null;
   let flipState=false;
   let assemblyActive = false;
   let tween=null;
@@ -346,8 +353,41 @@ async function start() {
     }
   });
 
+  const sweepButton = document.querySelector('#hinge-check');
+  const sweepOptions = document.querySelector('#hinge-settings');
+  const degree = document.querySelector('#hinge-angle');
+  const clearance = document.querySelector('#hinge-output');
+  let sweep;
+  function closeSweep() {
+    if (sweepAngle !== null) flipProgress = sweepAngle / Math.PI;
+    sweepAngle = null;
+    sweepOptions.hidden = true;
+    sweepButton.setAttribute('aria-pressed','false');
+  }
+  function updateSweep() {
+    const angle = Number(degree.value);
+    sweepAngle = angle * Math.PI / 180;
+    clearance.textContent = `${angle}° · ${sweep.samples[angle].toFixed(2)} mm nominal separation`;
+  }
+  sweepReady.then(report => {
+    if (!report) return;
+    sweep = report;
+    document.querySelector('#hinge-summary').textContent =
+      `Min. ${report.minMm.toFixed(2)} mm at ${report.atDeg}° across 181 rigid samples. Flex and tolerances remain open.`;
+    sweepButton.disabled = assemblyActive;
+  });
+  degree.addEventListener('input', updateSweep);
+  sweepButton.addEventListener('click', () => {
+    if (sweepAngle !== null) { closeSweep(); return; }
+    degree.value = '0';
+    sweepOptions.hidden = false;
+    sweepButton.setAttribute('aria-pressed','true');
+    updateSweep();
+    pose('hinge');
+  });
   elements.flip.addEventListener('click', () => simulator.activate('flip'));
   onCameraChange = () => {
+    closeSweep();
     flipState = device.cameraFront;
     elements.flip.setAttribute('aria-pressed', String(flipState));
     if (!assemblyActive) pose(flipState ? 'front' : 'rear');
@@ -366,8 +406,8 @@ async function start() {
   document.querySelector('#assembly-export').addEventListener('click', () => {
     assembly.position(0, isolation.value, false);
     try {
-      const label = 'Atlas R3 ' + (isolation.value || 'mechanical assembly');
-      downloadObj(meshObj(assembly.root, label), `atlas-r3-${isolation.value || 'assembly'}.obj`);
+      const label = 'Atlas R4 ' + (isolation.value || 'mechanical assembly');
+      downloadObj(meshObj(assembly.root, label), `atlas-r4-${isolation.value || 'assembly'}.obj`);
     } finally {
       updateAssembly();
     }
@@ -384,9 +424,36 @@ async function start() {
       ? `${part.name}${dimensions}. ${part.detail}`
       : 'Layers separate along the enclosure split. Dashed lines trace the closure screws and PCB mounting axes.';
   }
+  function frameAssemblyPart() {
+    const part = assemblyParts.find(item => item.id === isolation.value);
+    if (!part) {
+      controls.target.set(0,.14,0);
+      controls.minDistance = 3.4;
+      pose('assembly');
+      return;
+    }
+    const object = assembly.root.children.find(child => child.name === part.name);
+    const bounds = new THREE.Box3().setFromObject(object);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const viewDirection = camera.position.clone().sub(controls.target).normalize();
+    const vertical = THREE.MathUtils.degToRad(camera.fov / 2);
+    const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+    const distance = Math.max(1.4, 1.18 * sphere.radius / Math.sin(Math.min(vertical,horizontal)));
+    stopSpin();
+    tween = null;
+    controls.minDistance = 1.25;
+    controls.target.copy(sphere.center);
+    camera.position.copy(sphere.center).addScaledVector(viewDirection,distance);
+    controls.update();
+  }
+
   mode.addEventListener('click', () => {
     if (!assembly) return;
     assemblyActive = !assemblyActive;
+    controls.target.set(0,.14,0);
+    controls.minDistance = 3.4;
+    closeSweep();
+    sweepButton.disabled = assemblyActive || !sweep;
     lab.classList.toggle('is-assembly', assemblyActive);
     document.querySelector('#tip').textContent = assemblyActive
       ? 'Drag to orbit the assembly. Use the spacing slider to inspect how the layers join.'
@@ -408,7 +475,7 @@ async function start() {
     button.addEventListener('click', () => pose(button.dataset.view));
   });
   slider.addEventListener('input', updateAssembly);
-  isolation.addEventListener('change', updateAssembly);
+  isolation.addEventListener('change', () => { updateAssembly(); frameAssemblyPart(); });
 
   const sphere=new THREE.Spherical();
   const center=new THREE.Vector3();
@@ -491,11 +558,12 @@ async function start() {
       if(t===1)tween=null;
     }
     const destination=Number(flipState);
-    if(flipProgress!==destination){
+    if (sweepAngle !== null) {
+      hinge.rotation.x = sweepAngle;
+    } else if (flipProgress !== destination) {
       const step = motion.matches ? 1 : delta / 0.72;
       flipProgress=flipState?Math.min(1,flipProgress+step):Math.max(0,flipProgress-step);
-      const ease = flipProgress * flipProgress * (3 - 2 * flipProgress);
-      hinge.rotation.x = Math.PI * ease;
+      hinge.rotation.x = Math.PI * flipProgress;
     }
     const oldPosition=menuPosition;
     const oldReveal=menuReveal;

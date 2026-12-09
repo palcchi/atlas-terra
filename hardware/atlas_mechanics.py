@@ -1,4 +1,4 @@
-"""Generate Atlas R3 enclosure solids and the tessellation used by the web assembly."""
+"""Generate Atlas R4 enclosure solids and the tessellation used by the web assembly."""
 import argparse
 import array
 import base64
@@ -9,10 +9,16 @@ from pathlib import Path
 
 import cadquery as cq
 
+def revision_parts():
+    source = (Path(__file__).resolve().parents[1] / "r4-parts.js").read_text()
+    return json.loads(source.split("export const atlasParts = ", 1)[1].strip().removesuffix(";"))
+
+
+PARTS = revision_parts()
 WIDTH = 242 * 104 / 338
 HEIGHT = 104
 SEAM = 0.7
-CASE_FIXINGS = [(x, y) for x in (-32.5, 32.5) for y in (-43, 43)]
+CASE_FIXINGS = [(x, y) for x in (-33, 33) for y in (-43, 43)]
 PCB_FIXINGS = [(-22, -16), (-22, 40), (24, 40), (24, -16)]
 
 
@@ -77,13 +83,24 @@ def shell_parts():
         rear = rear.cut(cylinder(4.2, -7.15, -5.85, x, y))
 
     for x, y in PCB_FIXINGS:
-        rear = rear.union(cylinder(4.4, -5.75, -2, x, y))
-        rear = rear.cut(cylinder(1.65, -5.3, -1.95, x, y))
-    # Low ribs beside the cell pocket and a stop below the carrier.
-    for x in (-25.5, 15.5):
-        rear = rear.union(slab(0.9, 23, -5.74, -3.72, 0, x, -32))
-    rear = rear.union(slab(39.5, 0.9, -5.74, -3.72, 0, -5, -19.9))
+        rear = rear.union(cylinder(4.4, -5.75, PARTS["carrierZ"] - .6, x, y))
+        rear = rear.cut(cylinder(1.65, -3.2, PARTS["carrierZ"] - .55, x, y))
+    # Guide the new 500 mAh pack laterally. Keep the harness exit clear.
+    for x in (-20.5, 17.5):
+        rear = rear.union(slab(.8, 18, -5.74, -4.15, 0, x, -33))
     return front.clean(), rear.clean(), seal.clean()
+
+
+def camera_pod():
+    """Return the part and its conservative bounding solid in hinge-local coordinates."""
+    c = PARTS["camera"]
+    w,h,d = c["podSize"]
+    _,y,z = c["local"]
+    wc,hc,dc = c["podInner"]
+    outer = slab(w,h,z-d/2,z+d/2,5.2,0,y)
+    cavity = slab(wc,hc,z-dc/2,z+d/2+.08,.45,0,y)
+    aperture = cylinder(10.2,z-d/2-.05,z-dc/2+.08,0,y)
+    return outer.cut(cavity).cut(aperture).clean(), outer
 
 
 def assemblies():
@@ -99,8 +116,10 @@ def assemblies():
             insert = insert.cut(cylinder(3.06, z, z + .18, x, y).cut(cylinder(2.7, z - .04, z + .22, x, y)))
         inserts = insert if inserts is None else inserts.union(insert)
     for x, y in PCB_FIXINGS:
-        screw = cylinder(1.9, -4.9, -.77, x, y).union(cylinder(3.55, -.86, .12, x, y))
-        screw = screw.cut(slab(2.5, .48, -.32, .17, .1, x, y))
+        shift = PARTS["carrierZ"] + 1.4
+        screw = cylinder(1.9, -4.9 + shift, -.77 + shift, x, y).union(
+            cylinder(3.55, -.86 + shift, .12 + shift, x, y))
+        screw = screw.cut(slab(2.5, .48, -.32 + shift, .17 + shift, .1, x, y))
         board = screw if board is None else board.union(screw)
     directional = cross(35.6, 7.25, 5.18, 8.75).union(cross(38.1, 9.6, 4.72, 5.24))
     keys = [("Directional_cap", directional, 0xFF7543)]
@@ -115,6 +134,7 @@ def assemblies():
         "closure": [("Closure_screw_set", cases, 0xACADB0)],
         "board_screws": [("PCB_screw_set", board, 0xB9B9B6)],
         "keys": keys,
+        "camera_pod": [("IMX219_pod", camera_pod()[0].translate(tuple(PARTS["camera"]["pivot"])), 0x343638)],
     }
     for group in specs.values():
         for name, solid, _ in group:
@@ -144,11 +164,25 @@ def mesh_data(solid):
 def outputs(step, web):
     models = assemblies()
     if step:
-        assembly = cq.Assembly(name="Atlas_R3_mechanical_study")
+        assembly = cq.Assembly(name="Atlas_R4_mechanical_study")
         for group in models.values():
             for name, solid, color in group:
                 rgb = [(color >> shift & 255) / 255 for shift in (16, 8, 0)]
                 assembly.add(solid, name=name, color=cq.Color(*rgb))
+        # Vendor-size reference bodies make the stack inspectable in the STEP viewer.
+        for key, label, color in (
+            ("lcd", "LCD_4D_systems_reference", (.16,.30,.35)),
+            ("battery", "Adafruit_1578_body_reference", (.64,.65,.64)),
+            ("compute", "CM4_mated_stack_reference", (.20,.42,.30)),
+            ("camera", "Arducam_B0390_reference", (.19,.47,.28)),
+        ):
+            item=PARTS[key]
+            w,h,d=item["size"]
+            x,y,z=item.get("at",item.get("local"))
+            if key=="camera":
+                x,y,z=(a+b for a,b in zip((x,y,z),item["pivot"]))
+            solid=slab(w,h,z-d/2,z+d/2,0,x,y)
+            assembly.add(solid,name=label,color=cq.Color(*color))
         assembly.export(str(step))
     if web:
         web.mkdir(parents=True, exist_ok=True)

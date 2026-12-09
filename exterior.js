@@ -1,5 +1,6 @@
 import { THREE } from './vendor/three-runtime.js';
 import { body, worldPerMm } from './hardware.js';
+import { atlasParts } from './r4-parts.js';
 
 const [width, height, depth] = body;
 const front = depth / 2;
@@ -52,7 +53,7 @@ function marker(parent, id, at) {
 }
 
 function displaySurface(parent, material) {
-  const w = 205 * mm, h = 153 * mm;
+  const [w,h] = atlasParts.lcd.active;
   const geometry = new THREE.ShapeGeometry(roundRect(w, h, 2));
   const uv = geometry.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w + 0.5, uv.getY(i) / h + 0.5);
@@ -142,29 +143,25 @@ export function createExterior(texture) {
   extrude(subject, 'Loop_seat', roundRect(6, 9, 2), 3, dark, [width / 2 - 3, height / 2 - 3, 0], 0.3);
   marker(subject, 'keyring', [loop.position.x + 0.8, loop.position.y + 8.5, 1.8]);
 
-  const cameraX = -17;
+  const camera = atlasParts.camera;
   const hinge = new THREE.Group();
   hinge.name = 'Camera_hinge';
-  hinge.position.set(cameraX, height / 2 - 2.6, rear - 0.85);
+  hinge.position.set(...camera.pivot);
   subject.add(hinge);
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 33, 40), dark);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 35.6, 40), dark);
   axle.rotation.z = Math.PI / 2;
   axle.position.copy(hinge.position);
   subject.add(axle);
-  const pod = new THREE.Shape();
-  pod.moveTo(-15.7, 0); pod.lineTo(15.7, 0); pod.lineTo(15.7, -21);
-  pod.absarc(0, -21, 15.7, 0, -Math.PI, true);
-  pod.lineTo(-15.7, 0);
-  extrude(hinge, 'Rotating_camera_pod', pod, 3.1, black, [0,0,-1.3], 0.52);
-  drum(hinge, 'Lens_barrel', 10.85, 2.1, dark, [0,-24.5,-3.1]);
-  drum(hinge, 'Lens_bezel', 9.75, 0.75, ringMetal, [0,-24.5,-4.47]);
-  const convex = new THREE.Mesh(new THREE.SphereGeometry(8.8, 40, 22), lens);
-  convex.name = 'Optical_glass';
-  convex.scale.z = 0.22;
-  convex.position.set(0,-24.5,-4.55);
-  hinge.add(convex);
-  drum(hinge, 'Flash_diffuser', 1.51, 0.32, new THREE.MeshBasicMaterial({color:0xffedc5}), [0,-9,-3.45]);
-  marker(hinge,'camera',[0,-24.5,-6.7]);
+  for (const side of [-1,1]) {
+    extrude(subject,'Hinge_support',roundRect(2.6,7,1.2),5.5,dark,
+      [camera.pivot[0]+side*17.65,camera.pivot[1]-2.3,camera.pivot[2]+1.75],.15);
+  }
+  const [podW,podH,podD] = camera.podSize;
+  extrude(hinge, 'Rotating_camera_pod', roundRect(podW,podH,5.2), podD, black, camera.local);
+  const lensZ = camera.local[2] - podD/2;
+  drum(hinge, 'Optical_rim', 5.1, .36, ringMetal, [0,camera.local[1],lensZ-.15]);
+  drum(hinge, 'Optical_glass', 4.25, .24, lens, [0,camera.local[1],lensZ-.32]);
+  marker(hinge,'camera',[0,camera.local[1],lensZ-.5]);
 
   const grilleY = -23.5;
   for (let i = 0; i < 8; i++) {
