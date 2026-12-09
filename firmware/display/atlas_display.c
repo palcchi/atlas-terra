@@ -82,6 +82,38 @@ static void text(uint16_t *dst,int x,int y,int scale,const char *s,uint16_t colo
 static int label_width(const char *s,int scale) {
  int count=0;while(s && *s++){count++;}return count*6*scale;
 }
+
+/* Rotate a tiny capsule/text in integer fixed-point (Q10). This gives the
+   native LCD the angled labels in Figma without an image blob or floating
+   point; selected capsule stays horizontal at the visual focal point. */
+static void rotated_pixel(uint16_t *dst,int cx,int cy,int lx,int ly,
+                          int cos_q10,int sin_q10,uint16_t color){
+ int x=cx+(lx*cos_q10-ly*sin_q10)/1024;
+ int y=cy+(lx*sin_q10+ly*cos_q10)/1024;
+ if(x>=0&&x<ATLAS_LCD_WIDTH&&y>=0&&y<ATLAS_LCD_HEIGHT)
+  dst[y*ATLAS_LCD_WIDTH+x]=color;
+}
+static void rotated_label(uint16_t *dst,int cx,int cy,const char *name,
+                          int cos_q10,int sin_q10,uint16_t bg,uint16_t ink){
+ const int width=label_width(name,2)+16,height=25,r=height/2;
+ for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+  int dx=x<r?x-r:(x>=width-r?x-(width-r-1):0);
+  int dy=y<r?y-r:(y>=height-r?y-(height-r-1):0);
+  if(dx*dx+dy*dy<=r*r)
+   rotated_pixel(dst,cx,cy,x-width/2,y-height/2,cos_q10,sin_q10,bg);
+ }
+ int x0=8-width/2,y0=5-height/2;
+ for(int glyph=0;name[glyph];glyph++){
+  const uint8_t *bits=NULL;
+  for(size_t i=0;i<sizeof(font)/sizeof(font[0]);i++)
+   if(font[i].glyph==name[glyph]){bits=font[i].rows;break;}
+  if(!bits)continue;
+  for(int row=0;row<7;row++)for(int col=0;col<5;col++)
+   if(bits[row]&(1u<<(4-col)))for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++)
+    rotated_pixel(dst,cx,cy,x0+glyph*12+col*2+xx,y0+row*2+yy,
+                  cos_q10,sin_q10,ink);
+ }
+}
 static void menu(uint16_t *pixels,const atlas_state_t *state){
  const uint16_t charcoal=rgb(19,19,20);
  const uint16_t paper=rgb(238,238,236);
@@ -97,19 +129,21 @@ static void menu(uint16_t *pixels,const atlas_state_t *state){
  disc(pixels,13,145,3,orange);
  static const char *names[4]={"TERRA","CAMERA","MUSIC","ALBUM"};
  for(int i=0;i<4;i++){
-  /* Signed wrapped offset: selected app stays centred in the arc. */
+  /* Relative visual stack: previous item above, two next items below,
+     as in original Camera-selected reference. */
   int delta=(i-(int)state->selection+4)%4;
-  if(delta>=2)delta-=4;
-  int abs_delta=delta<0?-delta:delta;
-  int baseline=144+delta*29;
-  int x=abs_delta==0?29:(abs_delta==1?24:18);
-  bool focus=(delta==0);
-  const int scale=focus?2:2;
-  if(focus){
-   int width=label_width(names[i],scale)+18;
-   pill(pixels,x-7,baseline-7,width,28,orange);
+  if(delta>2)delta-=4;
+  if(delta==0){
+   int x=29,y=138;
+   pill(pixels,x-7,y-6,label_width(names[i],2)+18,28,orange);
+   text(pixels,x,y,2,names[i],white);
+  }else if(delta==-1){
+   rotated_label(pixels,51,112,names[i],928,-433,charcoal,white);
+  }else if(delta==1){
+   rotated_label(pixels,51,173,names[i],960,350,charcoal,white);
+  }else{
+   rotated_label(pixels,48,199,names[i],784,658,charcoal,white);
   }
-  text(pixels,x,baseline,scale,names[i],focus?white:charcoal);
  }
 }
 static void active_placeholder(uint16_t *pixels,const atlas_state_t *state){
