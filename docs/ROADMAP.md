@@ -1,13 +1,10 @@
-# Open decisions
+# Prototype roadmap
 
-These are areas to detail from the Figma reference and validate in the prototype. They are design questions and development steps.
-
-| Area | Next decision | How to check it |
+| Sequence | Work | Evidence to collect |
 | --- | --- | --- |
-| Branding | Export the original Atlas logo from Figma and decide where it appears on the product and in the showcase. | Compare the placed asset against the Figma source at its intended sizes. |
-| Pocket fit | Set exact enclosure dimensions, button heights, and the position of the strap loop. | Compare a scaled model with a hand and check thumb reach in a front view. |
-| Control feel | Detail the orange wheel recess and tread, the raised directional pad, and the two round front buttons. Resolve the purpose of the lower side control. | Inspect close-up renders and use a simple physical mock-up to check reach and clearance. |
-| Camera hinge | Refine the seams around the camera module and its front and rear stops. | Review the full flip from the front and side and check for collisions through the motion. |
-| Display | Design the four destination screens and settle the press, wheel, and Home states. | Prototype opening, browsing, selection, back navigation, and returning Home. |
-| Materials | Refine the white shell, seam, darker trims, and orange controls. | Compare the surface response under neutral lighting and against the reference colors. |
-| Engineering | Define the display, optics, battery, audio, and USB-C requirements if Atlas moves toward a physical prototype. | Record requirements and constraints alongside the chosen enclosure dimensions. |
+| Shape and controls | Print the reference-size outline and make a hand-held mock-up with raised buttons and a side wheel. | Thumb reach, hand comfort, pocket fit and accidental wheel presses. |
+| Packaging | Select a display, camera, cell and connectors. Bring their dimensions into the Blender scene and compare with the web viewer. | Closed stack, wire routes, screw clearances and camera motion through 180 degrees. |
+| Electronics on the bench | Prototype local playback, the display, encoder events and a camera with a compute module. | MP3 and MP4 playback, camera latency, measured load and temperature. |
+| Carrier and OS | Choose a thin compute platform or adjust the enclosure. Detail the carrier board and move the launcher to embedded Linux. | Host/board stack, basic power and reviewable schematics, USB transfer, quick resume and dependable shutdown. |
+| Connected media | Use Wi-Fi to test a small online catalog and disconnected behaviour. | Reconnection, buffering, source permissions and power cost. |
+| Optional features | Reassess cellular and Terra after the offline core works. | Evidence for standalone data or voice, plus a realistic assessment of available volume and power. |
