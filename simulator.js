@@ -1,4 +1,4 @@
-const menus = ['Terra', 'Camera', 'Music', 'Album', 'Videos', 'Games', 'Network'];
+import { apps as menus, appIndex, commandIntent } from './launcher.js';
 const scenes = [
   { title: 'Ridgeline', sky: '#f5ac6f', near: '#383e45', far: '#7e6376' },
   { title: 'Blue hour', sky: '#91b8cd', near: '#283954', far: '#55739c' },
@@ -13,6 +13,11 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
   const audio = media.querySelector('audio');
   const status = root.querySelector('#device-status');
   const dial = root.querySelector('#device-dial');
+  const terra = root.querySelector('#terra-command');
+  const voiceButton = terra.querySelector('[data-action="listen"]');
+  const recognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition;
+  let listening = false;
   let page = 'Home';
   let powered = true;
   let shutterTimer;
@@ -47,6 +52,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     clearTimeout(shutterTimer);
     shutterTimer = undefined;
     page = next;
+    if (next !== 'Terra') stopListening();
     if (next !== 'Videos') video.pause();
     render();
   }
@@ -56,6 +62,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     clearTimeout(shutterTimer);
     shutterTimer = undefined;
     if (page === 'Videos') video.pause();
+    stopListening();
     page = 'Menu';
     selected = position;
     render();
@@ -78,7 +85,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
   }
 
   function currentApp() {
-    return menus[((Math.round(selected) % menus.length) + menus.length) % menus.length];
+    return menus[appIndex(selected)];
   }
 
   function confirm() {
@@ -161,7 +168,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     } else {
       const photo = album[photoIndex];
       const content = {
-        Terra: '<p>Voice assistant concept. Use the physical shortcut to reach this screen.</p>',
+        Terra: `<p>${listening ? 'Listening for one command…' : 'Say “play music” or “putar lagu”.'}</p>`,
         Camera: `${landscape(getCameraSide() ? 2 : frame)}<div class="sim-meta">${getCameraSide() ? 'Front' : 'Rear'} preview · <button data-action="capture" type="button">Capture</button></div>`,
         Music: '<p>Play the test melody or choose an MP3 from your device.</p><button data-action="melody" type="button">Play test melody</button>',
         Album: photo ? `${landscape(photo.frame)}<div class="sim-meta">${photo.side} · ${photoIndex + 1} of ${album.length}</div>` : '<p>Use the shutter to save a simulated photo.</p>',
@@ -171,7 +178,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
       };
       markup = `<div class="sim-app"><h3>${page}</h3>${content[page]}</div>`;
       modelDetail = ({
-        Terra: 'Voice shortcut', Camera: getCameraSide() ? 'Front preview' : 'Rear preview',
+        Terra: listening ? 'Listening…' : 'Music commands', Camera: getCameraSide() ? 'Front preview' : 'Rear preview',
         Music: playingDemo || !audio.paused ? 'Playing' : 'Local audio', Album: `${album.length} photos`, Videos: !video.paused ? 'Playing' : 'Local video',
         Games: `Signal Catch · ${score} pts`, Network: wifi ? 'Wi-Fi demo connected' : 'Offline',
       })[page];
@@ -184,6 +191,9 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
       dial.setAttribute('aria-label', 'Press scroll wheel');
       showScreenOnModel(modelTitle, modelDetail);
     }
+    terra.hidden = !powered || page !== 'Terra';
+    voiceButton.textContent = listening ? 'Stop listening' : 'Use microphone';
+    voiceButton.setAttribute('aria-pressed', String(listening));
     media.hidden = !powered || !['Music', 'Videos'].includes(page);
     video.hidden = page !== 'Videos' || !video.getAttribute('src');
     audio.hidden = page !== 'Music' || !audio.getAttribute('src');
@@ -258,6 +268,89 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     });
   }
 
+  function stopListening() {
+    const instance = recognition;
+    recognition = undefined;
+    listening = false;
+    instance?.abort();
+  }
+
+  function listen() {
+    if (!powered || page !== 'Terra') return;
+    if (listening) {
+      stopListening();
+      announce('Microphone stopped.');
+      render();
+      return;
+    }
+    if (!recognitionClass) {
+      announce('Speech recognition is unavailable in this browser. Type a command instead.');
+      return;
+    }
+    const instance = new recognitionClass();
+    recognition = instance;
+    instance.lang = terra.querySelector('select').value;
+    instance.continuous = false;
+    instance.interimResults = false;
+    instance.onresult = event => {
+      if (recognition !== instance) return;
+      const text = event.results[0][0].transcript;
+      runCommand(text);
+    };
+    instance.onerror = event => {
+      if (recognition !== instance) return;
+      announce(event.error === 'not-allowed' ? 'Microphone permission was denied. Type a command instead.' : 'Speech recognition could not finish. Type a command instead.');
+    };
+    instance.onend = () => {
+      if (recognition !== instance) return;
+      recognition = undefined;
+      listening = false;
+      render();
+    };
+    try {
+      instance.start();
+      listening = true;
+      announce('Listening for a single command.');
+      render();
+    } catch {
+      recognition = undefined;
+      announce('Unable to start the microphone. Type a command instead.');
+    }
+  }
+
+  async function runCommand(text) {
+    const intent = commandIntent(text);
+    if (!intent) {
+      announce('Try “play music”, “putar lagu”, or “jeda musik”.');
+      return;
+    }
+    setPage('Music');
+    if (intent === 'pause') {
+      audio.pause();
+      stopDemo();
+      announce('Music paused.');
+      render();
+    }
+    if (intent === 'play') {
+      if (!audio.getAttribute('src')) return playDemo();
+      stopDemo();
+      try {
+        await audio.play();
+        announce('Playing your local track.');
+      } catch {
+        announce('Press play in the media controls to start your local track.');
+      }
+    }
+  }
+
+  terra.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!powered || page !== 'Terra') return;
+    const field = terra.querySelector('input');
+    void runCommand(field.value);
+    field.value = '';
+  });
+
   const actions = {
     previous: () => choose(-1),
     next: () => choose(1),
@@ -270,6 +363,7 @@ export function createSimulator({ showMenuOnModel, showScreenOnModel, flipCamera
     power: togglePower,
     flip: () => { flipCamera(); render(); },
     melody: playDemo,
+    listen,
     wifi: () => {
       wifi = !wifi;
       render();
