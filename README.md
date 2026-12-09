@@ -39,8 +39,9 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M5 evidence-gate checker](electronics/validate_m5.py) and [evidence inputs](electronics/m5_evidence.json) — generates a fail-closed manufacturing readiness report.
 - [Machine-readable candidate inventory](electronics/component_candidates.json) with [2D envelope checker](electronics/check_candidates.py) (not proof of 3D fit).
 
-### Current direction — M17 ESP32-P4X
+### Current direction — M18 ESP32-P4X
 
+- [M18 system regulator and fuel gauge](electronics/kicad/m18/README.md) — isolated reference-based TPS63070 3.3 V and MAX17048 circuits; tested read-only gauge code, no battery/charger release.
 - [M17 USB high-speed and input protection draft](electronics/kicad/m17/README.md) — 88-component integrated P4X core + microSD + USB schematic; separate eFuse test output, no charging release.
 - [M16 core schematic, official footprints and microSD engineering](electronics/kicad/m16/README.md) — actual KiCad core and storage circuits with netlist/footprint checks, 4-layer unrouted placement generation and CI evidence.
 - [M15 ESP32-P4 firmware](firmware/esp32p4_atlas/) — native renderer build passes; panel and physical performance not tested.
