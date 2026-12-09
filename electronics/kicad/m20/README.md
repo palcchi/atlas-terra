@@ -15,3 +15,6 @@ BQ25895 CE remains dependent on external pre-powered logic and is not hardware f
 
 ## Blockers
 Power chain integration and independent fail-safe CE, battery pack and NTC, hardware power latch, source policy, regulator footprint, measured voltage/current/thermal tests, complete multimedia peripheral circuits, hierarchical sheets, full placement/routing/DRC, manufacturing artifacts and STEP. No SIM; microSD unchanged. Accepted exterior not modified.
+
+## Verification evidence
+Run [48299935680](https://github.com/palcchi/atlas-terra/actions/runs/48299935680): 145 component entries, 432 connected physical nodes, 88 nets, seven DNP boundaries and key test passed. ERC found two duplicate GND power flag errors and 158 library warnings. Commit `68fcdb8` removed the two duplicate virtual GND flags without changing physical circuitry. Reverification: [48300104976](https://github.com/palcchi/atlas-terra/actions/runs/48300104976). Do not treat a pending rerun as a clean ERC or fabrication release.
