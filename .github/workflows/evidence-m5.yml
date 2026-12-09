@@ -1,0 +1,21 @@
+name: Atlas M5 evidence gate
+on:
+  push:
+    paths:
+      - 'electronics/m5_evidence.json'
+      - 'electronics/validate_m5.py'
+      - 'electronics/tests/test_validate_m5.py'
+      - '.github/workflows/evidence-m5.yml'
+  workflow_dispatch:
+jobs:
+  evidence-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s electronics/tests -p 'test_validate_m5.py' -v
+      - run: python3 electronics/validate_m5.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-m5-blocker-report
+          path: electronics/m5_gate_report.json
+          if-no-files-found: error
