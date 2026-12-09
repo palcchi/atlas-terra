@@ -1,0 +1,128 @@
+{
+  "revision": "M12-0",
+  "source": "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
+  "source_sections": [
+    "7 Table 7-1",
+    "7 Table 7-2"
+  ],
+  "status": "interface design only, not wired schematic",
+  "nets": [
+    {
+      "name": "USB_PROTECTED_5V",
+      "pins": [
+        13
+      ],
+      "capacitance_uF_range": [
+        1,
+        10
+      ],
+      "source": "USB input protection TBD"
+    },
+    {
+      "name": "BAT_PACK_POS",
+      "pins": [
+        2,
+        3
+      ],
+      "capacitance_uF_range": [
+        4.7,
+        47
+      ],
+      "source": "protected 4.2V-charge-compatible pack TBD"
+    },
+    {
+      "name": "SYS_RAW",
+      "pins": [
+        10,
+        11
+      ],
+      "capacitance_uF_range": [
+        4.7,
+        47
+      ],
+      "destination": "downstream regulator and hardware power gating TBD"
+    },
+    {
+      "name": "GND",
+      "pins": [
+        8,
+        17
+      ],
+      "note": "VSS primary ground; exposed pad same potential"
+    },
+    {
+      "name": "PACK_NTC",
+      "pins": [
+        1
+      ],
+      "note": "actual pack thermistor required"
+    },
+    {
+      "name": "CHARGE_ENABLE_N",
+      "pins": [
+        4
+      ],
+      "note": "active low; default disabled design target, circuit TBD"
+    },
+    {
+      "name": "INPUT_MODE",
+      "pins": [
+        5,
+        6
+      ],
+      "note": "EN2 EN1 00=100mA,01=500mA,10=ILIM,11=suspend; source policy TBD"
+    },
+    {
+      "name": "STATUS",
+      "pins": [
+        7,
+        9
+      ],
+      "note": "separate open drain outputs, pullups TBD"
+    },
+    {
+      "name": "ILIM",
+      "pins": [
+        12
+      ],
+      "resistance_ohm_range": [
+        1100,
+        8000
+      ]
+    },
+    {
+      "name": "ISET",
+      "pins": [
+        16
+      ],
+      "resistance_ohm_range": [
+        590,
+        8900
+      ]
+    },
+    {
+      "name": "TMR",
+      "pins": [
+        14
+      ],
+      "note": "default timer open; do not disable safety timer"
+    },
+    {
+      "name": "ITERM",
+      "pins": [
+        15
+      ],
+      "note": "default 10 percent open; pack compatibility TBD"
+    }
+  ],
+  "release_blockers": [
+    "protected pack exact SKU",
+    "NTC curve",
+    "USB protection and source policy",
+    "regulator peak load measurement",
+    "charge current and thermal review",
+    "complete schematic ERC",
+    "footprint and PCB DRC"
+  ],
+  "fabrication_allowed": false
+}
