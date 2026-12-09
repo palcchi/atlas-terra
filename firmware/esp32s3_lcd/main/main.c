@@ -72,6 +72,8 @@ static esp_lcd_panel_handle_t lcd_init(void){
  ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io,&dev,&panel));
  ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
  ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+ /* Logical 280x240 landscape from portrait 240x280 glass. */
+ ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel,true));
  ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel,true)); /* verify supplier's display variant */
  ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel,true));
  ESP_ERROR_CHECK(gpio_set_level(GPIO_LCD_BL,1));
