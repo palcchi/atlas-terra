@@ -82,7 +82,10 @@ function start(){
     }
   }
   function moveCase(progress){
-    for(const part of caseParts)part.obj.position.copy(part.home).addScaledVector(part.delta,progress);
+    for(const part of caseParts){
+      part.obj.rotation.set(0,0,0);
+      part.obj.position.copy(part.home).addScaledVector(part.delta,progress);
+    }
   }
   function inspectCase(refocus){
     const choice=$('#case-group').value;
@@ -91,6 +94,15 @@ function start(){
     for(const part of caseParts)part.obj.visible=shown.includes(part);
     const progress=Number($('#case-open').value)/100;
     moveCase(progress);
+    $('#case-hinge-motion').hidden=choice!=='Camera hinge';
+    if(choice==='Camera hinge'){
+      const part=shown.find(item=>item.group==='Hinge barrel');
+      const angle=Number($('#case-hinge-angle').value);
+      $('#case-degrees').textContent=angle+'°';
+      const pivot=v3([-.56,1.6725,-.254]).multiplyScalar(104/3.38);
+      part.obj.rotation.x=THREE.MathUtils.degToRad(angle);
+      part.obj.position.add(pivot).sub(pivot.clone().applyQuaternion(part.obj.quaternion));
+    }
     for(const face of controlFaces){
       face.obj.visible=choice===face.group;
       face.obj.position.copy(face.home).addScaledVector(face.delta,progress);
@@ -111,6 +123,7 @@ function start(){
   }
   $('#case-group').onchange=()=>{ $('#case-open').value=0;inspectCase(true); };
   $('#case-open').oninput=()=>inspectCase(true);
+  $('#case-hinge-angle').oninput=()=>inspectCase(false);
   const pcbBase=new THREE.Vector3(0,-15,.9);
   let metadata=null,fit=null,extLoaded=false,boardLoaded=false,mode='assembly';
   let explosion=0,playing=false,direction=1,scaleFactor=1;

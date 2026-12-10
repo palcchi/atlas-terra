@@ -16,6 +16,8 @@ fs.mkdirSync(out,{recursive:true});
   await page.locator('[data-mode=case]').click();
   assert.match(await page.locator('#case-parts').innerText(),/24 CAD parts/);
   await page.locator('#case-group').selectOption('Camera hinge');
+  await page.locator('#case-hinge-angle').fill('90');
+  assert.equal(await page.locator('#case-degrees').innerText(),'90°');
   await page.locator('#case-open').fill('80');
   assert.equal(await page.locator('#case-percent').innerText(),'80%');
   await page.locator('#stage').screenshot({path:path.join(out,name+'-hinge.png')});

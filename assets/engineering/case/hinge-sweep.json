@@ -1,0 +1,20 @@
+{
+  "axis_mm": [
+    -17.230769230769234,
+    51.46153846153847,
+    -7.815384615384616
+  ],
+  "axis_direction": [
+    1,
+    0,
+    0
+  ],
+  "angles_deg": [
+    0,
+    180
+  ],
+  "samples": 181,
+  "threshold_mm3": 0.001,
+  "intersections": {},
+  "scope": "Moving barrel and leaf against the other 23 nominal case solids. Camera module, optical housing, flex and tolerances excluded."
+}
