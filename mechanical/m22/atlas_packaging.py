@@ -23,14 +23,22 @@ def gap(a, b, name):
     return round(a.val().distance(b.val()), 3)
 
 
-def build(board_step: Path, out_step: Path, out_json: Path):
+def build(board_step: Path, out_step: Path, out_json: Path, populated_step=None):
     imported = cq.importers.importStep(str(board_step))
     source = imported.val().BoundingBox()
     actual = [source.xlen, source.ylen, source.zlen]
     expected = spec["pcb"]["size"]
     if any(abs(a - b) > 0.035 for a, b in zip(actual, expected)):
         raise ValueError(f"Expected substrate-only KiCad STEP in mm; got {actual}")
-    board = imported.translate(tuple(a - b for a, b in zip(spec["pcb"]["at"], source.center.toTuple())))
+    translation = tuple(a - b for a, b in zip(spec["pcb"]["at"], source.center.toTuple()))
+    board = imported.translate(translation)
+    physical_board = board
+    if populated_step:
+        # Both native STEP exports use the same KiCad user-origin. Using the
+        # populated bounding-box centre here would move the board's datum.
+        physical_board = cq.importers.importStep(str(populated_step)).translate(translation)
+        if len(physical_board.solids().vals()) <= len(board.solids().vals()):
+            raise ValueError("Populated STEP contains no additional package solids")
 
     pack = box(spec["battery"]["size_max"], spec["battery"]["at"], 0.8)
     pack_keepout = box(spec["battery"]["reserve"], spec["battery"]["at"], 0.8)
@@ -53,13 +61,21 @@ def build(board_step: Path, out_step: Path, out_json: Path):
         if part.cut(inner).val().Volume() > 1e-6:
             raise ValueError(f"Outside inner enclosure envelope: {label}")
 
+    if populated_step:
+        for key, solid in (("battery_reserve", pack_keepout), ("lcd_envelope", lcd),
+                           ("lead_channel", cable)):
+            distance = physical_board.val().distance(solid.val())
+            if distance <= 1e-6:
+                raise ValueError(f"Populated PCB contacts {key} in the shared datum")
+            clearances[f"populated_pcb_to_{key}"] = round(distance, 3)
+
     assembly = cq.Assembly(name="Atlas_M22_Mech_Packaging_Candidate")
     for name, part, color in (
-        ("Figma_proportioned_front_shell", front, (0.90, 0.90, 0.88)),
-        ("Figma_proportioned_rear_shell", rear, (0.82, 0.83, 0.82)),
+        ("Provisional_front_shell_envelope", front, (0.90, 0.90, 0.88)),
+        ("Provisional_rear_shell_envelope", rear, (0.82, 0.83, 0.82)),
         ("Cellevia_LP475085_maximum_pack_envelope", pack, (0.43, 0.45, 0.48)),
         ("LP475085_clearance_reserve", pack_keepout, (0.71, 0.75, 0.80)),
-        ("KiCad_M20_actual_substrate", board, (0.10, 0.38, 0.28)),
+        ("KiCad_populated_mainboard" if populated_step else "KiCad_substrate", physical_board, (0.10, 0.38, 0.28)),
         ("LCD_provisional_stack_envelope", lcd, (0.10, 0.17, 0.28)),
         ("Battery_lead_side_channel", cable, (0.78, 0.52, 0.20)),
     ):
@@ -72,9 +88,10 @@ def build(board_step: Path, out_step: Path, out_json: Path):
         "outer_body": spec["body"],
         "inner_envelope": spec["inner"],
         "pcb_step_import_bounds": [round(v, 3) for v in actual],
+        "populated_step_included": bool(populated_step),
         "rigid_clearance_mm": clearances,
         "rigid_overlap_pairs": [],
-        "status": "Rigid-envelope check only. Does not validate populated component heights, swelling, flex fatigue, heat, fasteners or assembly tolerance.",
+        "status": "Rigid-envelope check only. Coverage is limited to the supplied CAD. Missing packages, swelling, flex fatigue, heat, fasteners and production tolerances require separate checks.",
         "battery": spec["battery"],
     }
     out_json.write_text(json.dumps(report, indent=2) + "\n")
@@ -86,5 +103,6 @@ if __name__ == "__main__":
     parser.add_argument("board_step", type=Path)
     parser.add_argument("assembly_step", type=Path)
     parser.add_argument("clearance_json", type=Path)
+    parser.add_argument("--populated-step", type=Path)
     args = parser.parse_args()
-    build(args.board_step, args.assembly_step, args.clearance_json)
+    build(args.board_step, args.assembly_step, args.clearance_json, args.populated_step)

@@ -57,6 +57,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/cad"
           "$RUNNER_TEMP/cad/bin/pip" install cadquery==2.7.0
           "$RUNNER_TEMP/cad/bin/python" mechanical/m22/atlas_packaging.py build/m20-3d/atlas-m20-board.step build/m20-3d/assembly.step build/m20-3d/clearance.json
+          "$RUNNER_TEMP/cad/bin/python" mechanical/m22/atlas_packaging.py build/m20-3d/atlas-m20-board.step build/m20-3d/atlas-populated-assembly.step build/m20-3d/populated-clearance.json --populated-step build/m20-3d/atlas-m20.step
+          gzip -c build/m20-3d/atlas-populated-assembly.step > build/m20-3d/atlas-populated-assembly.step.gz
           "$RUNNER_TEMP/cad/bin/python" mechanical/m22/check_populated_bounds.py --board build/m20-3d/atlas-m20.glb --out build/m20-3d/populated-bounds.json
       - name: Audit library model availability and GLB
         run: |
@@ -101,7 +103,7 @@ jobs:
         run: |
           mkdir -p assets/engineering/m23
           cp build/m20-3d/atlas-m20.glb build/m20-3d/placement.json build/m20-3d/placement.svg build/m20-3d/drc.rpt assets/engineering/m23/
-          cp build/m20-3d/populated-bounds.json assets/engineering/m23/
+          cp build/m20-3d/{populated-bounds.json,atlas-populated-assembly.step.gz,populated-clearance.json} assets/engineering/m23/
           cp build/m20-3d/assembly.step build/m20-3d/clearance.json assets/engineering/m22/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
