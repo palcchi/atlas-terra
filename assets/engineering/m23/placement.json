@@ -7,8 +7,14 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 89,
+  "routed_tracks": 111,
   "copper_zones": [
+    {
+      "net": "GND",
+      "layer": "F.Cu",
+      "type": "filled copper pour",
+      "clearance_mm": 0.1
+    },
     {
       "net": "GND",
       "layer": "F.Cu",
@@ -52,7 +58,14 @@
     "REG_ENABLE: J8.2 to R40.1",
     "REG_ENABLE: J8.2 to U6.1",
     "CHG_ILIM: U8.10 to R44.1",
-    "CHG_STAT_N: R50.2 to J12.5"
+    "CHG_STAT_N: R50.2 to J12.5",
+    "CHG_LOGIC_3V3: R49.1 to R48.1",
+    "USB_DVDT: C38.1 to U5.1",
+    "CHG_LOGIC_3V3: R47.1 to J12.1",
+    "CHG_LOGIC_3V3: R47.1 to R50.1",
+    "CHG_SDA: J12.2 to U8.6",
+    "CHG_SCL: U8.5 to R47.2",
+    "CHG_INT_N: U8.7 to J12.4"
   ],
   "component_count": 145,
   "footprints": [
@@ -2796,12 +2809,12 @@
     }
   ],
   "warnings": [
-    "18 local regulator, power and decoupling routes plus one filled F.Cu GND zone are present; the full system power chain, GND return stack-up and signal routing remain open",
     "0.10 mm clearance is an engineering rule matched to the published 1 oz multilayer capability in the reference-fab profile; confirm with the selected fabricator",
     "No populated-component/housing/connector collision proof",
     "High-speed and remaining power routing unreviewed",
     "No verified 3D model completeness",
-    "Bare fixture lands require a mating jig. J8 enable and J15 key require external contacts. Fixture current capacity remains unqualified."
+    "Bare fixture lands require a mating jig. J8 enable and J15 key require external contacts. Fixture current capacity remains unqualified.",
+    "In1.Cu ground plane with nine local returns. System power, impedance and full routing remain open."
   ],
   "fixture": {
     "J15": {
@@ -2870,6 +2883,7 @@
       "7": "GND"
     }
   },
+  "vias": 9,
   "missing_populated_library_models": [
     "U1",
     "L1",
@@ -2880,6 +2894,6 @@
   ],
   "library_model_available_count": 116,
   "dnp_count": 10,
-  "glb_meshes": 132,
-  "source_commit": "bcabcc6fbe39b221c743708c2473cd56d2dc987e"
+  "glb_meshes": 133,
+  "source_commit": "99c7f285538ba8e53c17e217451bf5e3dd0101be"
 }
