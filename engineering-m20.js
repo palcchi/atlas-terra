@@ -62,6 +62,7 @@ function start(){
   scene.add(guide);
 
   function updateGuide(){
+    requestRender();
     guide.visible=Boolean(selected && mode==='explode' && explosion>0);
     tag.hidden=!guide.visible;
     if(!guide.visible)return;
@@ -119,6 +120,7 @@ function start(){
 
   let hinge, cameraSweep, displayStudy, stepFitReport;
   function updateDisplayFit(){
+    requestRender();
     const show=mode==='fit' && displayStudy;
     const selection=$('#display-fit').value;
     if(displayStudy)displayStudy.visible=Boolean(show&&selection==='full');
@@ -135,6 +137,7 @@ function start(){
   $('#display-fit').onchange=updateDisplayFit;
   function setCameraAngle(degrees){
     if (!hinge || !cameraSweep) return;
+    requestRender();
     hinge.quaternion.setFromAxisAngle(v3([1,0,0]),THREE.MathUtils.degToRad(degrees));
     $('#camera-angle').value=degrees;
     $('#camera-angle-value').textContent=`${degrees}°`;
@@ -148,6 +151,7 @@ function start(){
 
   function setMode(next,resetCamera=true){
     playing=false;
+    requestRender();
     $('#explode-play').textContent='Play';
     if(next!=='explode'){
       setExplodeProgress(0);
@@ -223,25 +227,44 @@ function start(){
     const on=$('#frame').getAttribute('aria-pressed')!=='true';$('#frame').setAttribute('aria-pressed',String(on));
     bodyFrame.visible=on&&mode!=='pcb'&&mode!=='exterior';legacyFrame.visible=on&&$('#legacy').getAttribute('aria-pressed')==='true';
     packageFrame.visible=on&&$('#package').getAttribute('aria-pressed')==='true';
+    requestRender();
   };
   $('#legacy').onclick=()=>{
-    const on=$('#legacy').getAttribute('aria-pressed')!=='true';$('#legacy').setAttribute('aria-pressed',String(on));legacyFrame.visible=on&&bodyFrame.visible;
+    const on=$('#legacy').getAttribute('aria-pressed')!=='true';$('#legacy').setAttribute('aria-pressed',String(on));legacyFrame.visible=on&&bodyFrame.visible;requestRender();
   };
   $('#package').onclick=()=>{
-    const on=$('#package').getAttribute('aria-pressed')!=='true';$('#package').setAttribute('aria-pressed',String(on));packageFrame.visible=on&&bodyFrame.visible;
+    const on=$('#package').getAttribute('aria-pressed')!=='true';$('#package').setAttribute('aria-pressed',String(on));packageFrame.visible=on&&bodyFrame.visible;requestRender();
   };
-  $('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(fitParts.visible=!fitParts.visible))};
+  $('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(fitParts.visible=!fitParts.visible));requestRender()};
   $('#explode-slider').addEventListener('input',e=>{playing=false;setExplodeProgress(Number(e.target.value)/100);setExplodeProgressText()});
   function setExplodeProgressText(){const n=Math.round(explosion*100);$('#explode-value').textContent=`${n}%`;$('#explode-focus').textContent=n===0?'Assembly aligned · move the slider to separate the same parts.':`Exploded ${n}% · every part animates from its assembled position.`}
-  $('#explode-play').onclick=()=>{playing=!playing;direction=1;$('#explode-play').textContent=playing?'Pause':'Play'};
-  $('#explode-reverse').onclick=()=>{playing=explosion>0;direction=-1;$('#explode-play').textContent=playing?'Pause':'Play'};
-  $('#explode-reset').onclick=()=>{playing=false;$('#explode-play').textContent='Play';setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
+  function playExplode(nextDirection, active){
+    playing=active;
+    direction=nextDirection;
+    prior=null;
+    $('#explode-play').textContent=playing?'Pause':'Play';
+    requestRender();
+  }
+  $('#explode-play').onclick=()=>playExplode(1,!playing);
+  $('#explode-reverse').onclick=()=>playExplode(-1,explosion>0);
+  $('#explode-reset').onclick=()=>{playExplode(1,false);setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
 
-  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
+  let frame=null, prior=null, contextLost=false;
+  function requestRender(){
+    if(frame===null&&!contextLost)frame=requestAnimationFrame(render);
+  }
+  controls.addEventListener('change',requestRender);
+  const resize=()=>{
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(!w||!h)return;
+    renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+    requestRender();
+  };
   new ResizeObserver(resize).observe(stage);resize();
-  let prior=performance.now();
-  renderer.setAnimationLoop(now=>{
-    const dt=Math.min((now-prior)/1000,.05);prior=now;
+  function render(now){
+    frame=null;
+    const dt=prior===null?0:Math.min((now-prior)/1000,.05);
+    prior=now;
     if(playing&&mode==='explode'){
       explosion+=direction*dt*.28;
       if(explosion>=1||explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
@@ -254,7 +277,8 @@ function start(){
       tag.style.top=Math.max(5,Math.min(stage.clientHeight-28,(1-tip.y)*stage.clientHeight/2))+'px';
     }
     renderer.render(scene,camera);
-  });
+    if(playing)requestRender();
+  }
 
   const modelJob=new GLTFLoader().loadAsync('./assets/models/atlas.glb').then(g=>{
     const model=g.scene;exterior.add(model);
@@ -331,12 +355,33 @@ function start(){
       item.textContent=route;
       return item;
     }));
-    metadata=m;const model=(await new GLTFLoader().loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);
+    metadata=m;
+    const model=(await loadBoard(Boolean(m.fixture))).scene;const size=orientBoard(model);
     $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
     $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
     inventory();boardLoaded=true;
     movementRows.push({id:'main-pcb',label:'Main PCB',delta:[0,0,-34],count:1});rebuildExplodeList();
   });
+
+  async function loadBoard(compact){
+    const loader=new GLTFLoader();
+    if(compact && typeof DecompressionStream==='function'){
+      try{
+        const response=await fetch(raw+'atlas-web.glb.gz');
+        if(!response.ok||!response.body)throw Error('Compressed PCB unavailable');
+        const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+        const bytes=await new Response(stream).arrayBuffer();
+        const result=await loader.parseAsync(bytes,raw);
+        stage.dataset.boardAsset='optimized';
+        return result;
+      }catch(error){
+        console.warn('Using the full KiCad board export',error);
+      }
+    }
+    const result=await loader.loadAsync(raw+'atlas-m20.glb');
+    stage.dataset.boardAsset='full';
+    return result;
+  }
 
   function orientBoard(obj){
     const sz=dimensions(obj);const a=[sz.x,sz.y,sz.z].map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
@@ -356,7 +401,7 @@ function start(){
   });
 
   renderer.domElement.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();renderer.setAnimationLoop(null);surface.hidden=true;fallback('3D rendering paused. Use the static KiCad drawing or reload to try again.');
+    event.preventDefault();contextLost=true;if(frame!==null)cancelAnimationFrame(frame);surface.hidden=true;fallback('3D rendering paused. Use the static KiCad drawing or reload to try again.');
   });
 }
 start();

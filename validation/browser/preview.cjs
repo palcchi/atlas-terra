@@ -12,6 +12,7 @@ fs.mkdirSync(out,{recursive:true});
   page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(process.argv[2],{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelector('#ext-size').textContent.includes('mm')&&document.querySelector('#inventory').children.length>100);
+  assert.equal(await page.locator('#stage').getAttribute('data-board-asset'),'optimized');
   await page.locator('[data-mode=fit]').click();
   assert.equal(await page.locator('#display-fit').inputValue(),'full');
   await page.locator('#display-fit').selectOption('legacy');
