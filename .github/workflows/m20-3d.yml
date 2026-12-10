@@ -101,15 +101,20 @@ jobs:
       - name: Publish preview assets to main
         if: github.ref == 'refs/heads/main'
         run: |
+          git fetch --no-tags origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- electronics/kicad mechanical/m22 assets/engineering/m22/assembly.json .github/workflows/m20-3d.yml; then
+            echo "A newer engineering source revision supersedes this export."
+            exit 0
+          fi
+          git checkout --detach origin/main
           mkdir -p assets/engineering/m23
           cp build/m20-3d/atlas-m20.glb build/m20-3d/placement.json build/m20-3d/placement.svg build/m20-3d/drc.rpt assets/engineering/m23/
           cp build/m20-3d/{populated-bounds.json,atlas-populated-assembly.step.gz,populated-clearance.json} assets/engineering/m23/
           cp build/m20-3d/assembly.step build/m20-3d/clearance.json assets/engineering/m22/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo '{"compact":true}' > assets/engineering/board-release.json
+          echo '{"compact":true,"populatedStep":true}' > assets/engineering/board-release.json
           git add assets/engineering/board-release.json assets/engineering/m23/ assets/engineering/m22/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "M20: publish actual KiCad 3D preview and dimensional placement evidence"
-          git pull --rebase origin main
           git push origin HEAD:main

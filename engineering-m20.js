@@ -251,6 +251,7 @@ function start(){
     if(new URLSearchParams(location.search).get('pcb')!=='bench'){
       const release=await fetch('./assets/engineering/board-release.json').then(r=>r.json());
       if(release.compact){raw=compact;}
+      if(release.populatedStep)$('#assembly-download').hidden=false;
     }
     return fetchJSON('placement.json');
   })().then(async m=>{
