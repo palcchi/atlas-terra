@@ -11,3 +11,5 @@ Regenerate from the committed M22 layout with system Python and the KiCad pcbnew
 The circuit's original Atlas symbol library and vendor footprints are resolved by the project tables. Keep the repository folder structure intact.
 
 The envelope checker reads the vertices of published package meshes in the same datum as the viewer. It measures the midframe at 13.54 mm and the complete front-to-rear shell at 15.723 mm. Buttons, camera and strap ring extend outside this shell. Missing package models, moving mechanisms and cable paths still require clearance checks.
+
+KiCad 10 local checks on this revision recorded zero ERC errors and warnings, zero geometric DRC findings, zero schematic parity issues and 219 open connections. Full routing and power integration remain prerequisites for fabrication.

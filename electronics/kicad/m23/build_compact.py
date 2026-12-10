@@ -3,6 +3,9 @@ from pathlib import Path
 import json
 import re
 import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
 import pcbnew as k
 
 HERE = Path(__file__).resolve().parent
@@ -45,7 +48,9 @@ for old in list(board.GetFootprints()):
         assert pad.GetPosition() == orig.GetPosition(), (ref, pin)
         pad.SetNet(orig.GetNet())
     board.Delete(old)
-    schematic = schematic.replace(entry["footprint"], "AtlasFixture:" + name)
+    schematic = "".join(line.replace(entry["footprint"], "AtlasFixture:" + name)
+                        if line.startswith("(symbol (lib_id") and f'(property "Reference" "{ref}"' in line
+                        else line for line in schematic.splitlines(keepends=True))
     entry.update(footprint="AtlasFixture:" + name, model_paths=[], fixture_lands=True)
     x, y = entry["x_mm"], entry["y_mm"]
     entry["courtyard_mm"] = [x-.775,y-.775,x+.775,y+(count-1)*2.54+.775]
@@ -60,9 +65,38 @@ shutil.copyfile(BASE/"atlas-mainboard.kicad_pro", HERE/"atlas-compact.kicad_pro"
 (HERE/"fp-lib-table").write_text((BASE/"fp-lib-table").read_text().rstrip()[:-1] +
     '  (lib (name "AtlasFixture")(type "KiCad")(uri "${KIPRJMOD}/AtlasFixture.pretty")(options "")(descr "Bare probe pads")))\n')
 (HERE/"sym-lib-table").write_text((source/"sym-lib-table").read_text().replace('/Atlas.kicad_sym','/../m20/Atlas.kicad_sym'))
+# Fixture lands are bare board features and should be excluded in both BOMs.
+sch_path=HERE/"atlas-compact.kicad_sch"
+lines=sch_path.read_text().splitlines(keepends=True)
+for i,line in enumerate(lines):
+    if line.startswith("(symbol (lib_id") and any(f'(property "Reference" "{ref}"' in line for ref in fixture):
+        lines[i]=line.replace("(in_bom yes)", "(in_bom no)", 1)
+sch_path.write_text("".join(lines))
+with tempfile.TemporaryDirectory() as temp:
+    xml=Path(temp)/"compact.xml"
+    subprocess.run(["kicad-cli","sch","export","netlist","--format","kicadxml","-o",str(xml),str(sch_path)],check=True)
+    source_nets=ET.parse(xml)
+pads={(n.attrib["ref"],n.attrib["pin"]):net.attrib["name"] for net in source_nets.findall(".//nets/net") for n in net}
+ids={c.attrib["ref"]:c.findtext("tstamps") for c in source_nets.findall(".//components/comp")}
+for net in list(board.GetNetsByNetcode().values()):
+    if net.GetNetname():
+        net.SetNetname("/"+net.GetNetname())
+special={}
+for fp in board.GetFootprints():
+    ref=fp.GetReference()
+    fp.SetPath(k.KIID_PATH("/"+ids[ref]))
+    for pad in fp.Pads():
+        expected=pads.get((ref,pad.GetNumber()),"")
+        if expected.startswith("unconnected-") and not pad.GetNetname():
+            expected=expected.replace("/", "{slash}")
+            if expected not in special:
+                special[expected]=k.NETINFO_ITEM(board,expected)
+                board.Add(special[expected])
+            pad.SetNet(special[expected])
+        if pad.GetNetname()!=expected:
+            raise ValueError(f"{ref}.{pad.GetNumber()}: {pad.GetNetname()} differs from schematic {expected}")
 k.SaveBoard(str(HERE/"atlas-compact.kicad_pcb"),board)
 # KiCad CLI refills the saved board using the matching project's design rules.
-import subprocess
-subprocess.run(["kicad-cli", "pcb", "drc", "--refill-zones", "--save-board", "-o",
+subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--refill-zones", "--save-board", "-o",
                 str(HERE.parents[2]/"assets/engineering/m22/compact-drc.rpt"),
                 str(HERE/"atlas-compact.kicad_pcb")],check=True)

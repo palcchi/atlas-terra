@@ -40,7 +40,9 @@ jobs:
           cp electronics/kicad/m23/atlas-compact.kicad_pcb build/m20-3d/atlas-m20.kicad_pcb
           cp electronics/kicad/m23/layout.json build/m20-3d/placement.json
           cp electronics/kicad/m23/atlas-compact.kicad_pro build/m20-3d/atlas-m20.kicad_pro
-          kicad-cli pcb drc -o build/m20-3d/drc.rpt electronics/kicad/m23/atlas-compact.kicad_pcb
+          kicad-cli sch erc --exit-code-violations -o build/m20-3d/erc.rpt electronics/kicad/m23/atlas-compact.kicad_sch
+          kicad-cli pcb drc --schematic-parity -o build/m20-3d/drc.rpt electronics/kicad/m23/atlas-compact.kicad_pcb
+          grep -Fq "** Found 0 Footprint errors **" build/m20-3d/drc.rpt
           grep -Fq "** Found 0 DRC violations **" build/m20-3d/drc.rpt
           kicad-cli pcb export svg --layers F.Cu,F.SilkS,Edge.Cuts -o build/m20-3d/placement.svg build/m20-3d/atlas-m20.kicad_pcb
       - name: Export actual assembled KiCad GLB and STEP
