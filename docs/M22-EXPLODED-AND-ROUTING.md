@@ -35,14 +35,14 @@ Rigid group animation does not demonstrate hinge sweep, flex-cable routing, fati
 
 ## Copper currently routed
 
-The M20 preview board generator places 145 footprints on a 52 × 64 mm four-layer candidate. Four local F.Cu tracks connect two regulator bypass sections:
+The M20 preview board generator places 145 footprints on a 52 × 64 mm four-layer candidate. Eighteen short F.Cu tracks connect local regulator bypasses, supply drops, and decouplers:
 
-1. C48.1 → U6.3 on `REG_VAUX`.
-2. C42.1 → C43.1 on `REG_VIN_TEST`.
-3. C43.1 → U6.13 on `REG_VIN_TEST`.
-4. C41.1 → U6.12 on `REG_VIN_TEST`.
+1. `REG_VAUX`: C48.1 → U6.3.
+2. `REG_VIN_TEST`: C42.1 → C43.1 → U6.13, and C41.1 → U6.12.
+3. ESP32-P4 supply drops: SD_IO_VDD (U1.85 → C27.1), SYS_3V3 (U1.62 → C12.1 and U1.75 → C13.1), USB_PHY_3V3 (U1.51 → C35.1 and C37.1 → C35.1), VDD_FLASH (U1.71 → C21.1), VDD_HP1 (U1.54 → C4.1), and VDD_PSRAM (C23.1 → U1.67).
+4. Local supply groups: VDD_HP (C6.1 → C1.1), SYS_3V3 (C17.1 → R31.1, C11.1 → C2.1, C17.1 → C10.1, U2.4 → C15.1), and REG_3V3_TEST (U6.7 → C47.1).
 
-The board also contains one F.Cu `GND` pour. This is not complete routing: the latest local KiCad report has 233 unconnected items and 53 DRC violations. Main power paths, the seven inter-board DNP links, high-speed signals, return-plane stack-up, and latch integration remain open. Do not fabricate or power this candidate.
+The board also contains one F.Cu `GND` pour. This is not complete routing: the latest local KiCad report has 219 unconnected items and zero additional geometric violations after relocating reference text, reserving the U1 pin-one marker and bonding the four USB ground pads. Main system power paths, the seven inter-board DNP links, high-speed signals, return-plane stack-up, and latch integration remain open. Do not fabricate or power this candidate.
 
 ## Fit limits
 

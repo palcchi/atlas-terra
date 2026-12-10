@@ -58,7 +58,7 @@ function start(){
       const delta=d.delta.map((x,i)=>`${x>0?'+':''}${x}${['X','Y','Z'][i]}`).filter(x=>!x.startsWith('0'));
       row.textContent=`${d.label}  ·  ${d.count} part${d.count===1?'':'s'}  ·  ${delta.join(' / ')}`;
       row.onclick=()=>{
-        const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
+        const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]?.obj||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
         if(part){controls.target.copy(center(part));controls.update()}
         $('#explode-focus').textContent=`${d.label}: assembled position → ${delta.join(' / ')} mm from assembly datum. ${d.count} source component${d.count===1?'':'s'} move together.`;
       };
@@ -71,7 +71,7 @@ function start(){
       const objects=[];
       for(const name of def.names){
         const obj=model.getObjectByName(name);
-        if(!obj)continue;
+        if(!obj)throw Error('Missing exterior node: '+name);
         objects.push({obj,home:obj.position.clone()});
       }
       if(objects.length){
@@ -82,16 +82,14 @@ function start(){
     rebuildExplodeList();
   }
 
-  function setExplode(value){
-    explosion=Math.max(0,Math.min(1,value));
-    $('#explode-slider').value=String(Math.round(explosion*100));
-    $('#explode-value').textContent=`${Math.round(explosion*100)}%`;
-    if(explosion>0){mode='explode';setMode('explode',false)}
-    else if(mode==='explode'){setMode('assembly',false)}
-    $('#explode-focus').textContent=explosion===0?'Assembly aligned · move the slider to separate the same parts.':`Explode ${Math.round(explosion*100)}% · shell, screen, controls, wheel, camera, PCB, battery and harness move from their assembled positions.`;
-  }
-
   function setMode(next,resetCamera=true){
+    playing=false;
+    $('#explode-play').textContent='Play';
+    if(next!=='explode'){
+      setExplodeProgress(0);
+      $('#explode-slider').value='0';
+      setExplodeProgressText();
+    }
     mode=next;
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     const exteriorMode=['assembly','explode','exterior'].includes(mode);
@@ -154,15 +152,15 @@ function start(){
   $('#explode-slider').addEventListener('input',e=>{playing=false;setExplodeProgress(Number(e.target.value)/100);setExplodeProgressText()});
   function setExplodeProgressText(){const n=Math.round(explosion*100);$('#explode-value').textContent=`${n}%`;$('#explode-focus').textContent=n===0?'Assembly aligned · move the slider to separate the same parts.':`Exploded ${n}% · every part animates from its assembled position.`}
   $('#explode-play').onclick=()=>{playing=!playing;direction=1;$('#explode-play').textContent=playing?'Pause':'Play'};
-  $('#explode-reverse').onclick=()=>{playing=!playing;direction=-1;$('#explode-play').textContent=playing?'Pause':'Play'};
-  $('#explode-reset').onclick=()=>{playing=false;$('#explode-play').textContent='Play';setExplodeProgress(0);setExplodeProgressText()};
+  $('#explode-reverse').onclick=()=>{playing=explosion>0;direction=-1;$('#explode-play').textContent=playing?'Pause':'Play'};
+  $('#explode-reset').onclick=()=>{playing=false;$('#explode-play').textContent='Play';setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
 
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
   new ResizeObserver(resize).observe(stage);resize();
   let prior=performance.now();
   renderer.setAnimationLoop(now=>{
     const dt=Math.min((now-prior)/1000,.05);prior=now;
-    if(playing){
+    if(playing&&mode==='explode'){
       explosion+=direction*dt*.28;
       if(explosion>=1||explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
       setExplodeProgress(explosion);$('#explode-slider').value=String(Math.round(explosion*100));setExplodeProgressText();
@@ -223,6 +221,7 @@ function start(){
   Promise.allSettled([fitJob,boardJob,modelJob]).then(results=>{
     setMode('assembly');
     status.textContent=boardLoaded?`Actual KiCad placement · ${metadata.routed_tracks||0} local tracks + filled GND zone · draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
+    if(!extLoaded)status.textContent='Exterior could not load. Select PCB only or download the files below.';
     if(boardLoaded)$('#pcb-fallback').hidden=true;else $('#pcb-fallback').hidden=false;
     const failed=results.filter(r=>r.status==='rejected');if(failed.length)console.warn(failed);
   });

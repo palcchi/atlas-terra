@@ -35,7 +35,7 @@ jobs:
           cp *.html *.css *.js _site/
           cp -a assets vendor _site/
           touch _site/.nojekyll
-          (cd _site && sha256sum index.html engineering-m20.html engineering-m20.css engineering-m20.js             assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
+          (cd _site && sha256sum index.html engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
           test -s _site/engineering-m20.html
           test -s _site/assets/engineering/m20/atlas-m20.glb
           test -s _site/assets/engineering/m20/placement.svg
@@ -43,9 +43,11 @@ jobs:
           from pathlib import Path
           import json,struct
           p=Path('_site/assets/engineering/m20')
-          data=(p/'atlas-m20.glb').read_bytes()
-          assert data[:4]==b'glTF'
-          assert len(data)==struct.unpack_from('<I',data,8)[0]
+          for model in (p/'atlas-m20.glb', Path('_site/assets/models/atlas.glb')):
+              data=model.read_bytes()
+              assert data[:4]==b'glTF' and len(data)==struct.unpack_from('<I',data,8)[0], model
+              size,kind=struct.unpack_from('<II',data,12)
+              assert kind==0x4e4f534a and json.loads(data[20:20+size])['meshes'], model
           assert json.loads((p/'placement.json').read_text())['glb_meshes']>1
           PY
       - uses: actions/upload-pages-artifact@v3
