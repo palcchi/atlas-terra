@@ -3,3 +3,9 @@
 .explode-panel{padding:12px;border-top:1px solid #eee;background:#fafaf8}.explode-panel[hidden]{display:none}.explode-actions{display:flex;gap:6px;align-items:center}.explode-actions b{margin-left:auto;font-variant-numeric:tabular-nums}.explode-panel input[type=range]{max-width:none;margin:12px 0 0;accent-color:#da7840}.explode-panel p{font-size:12px;color:#60645f;margin:6px 0 10px}#explode-list{display:flex;gap:5px;flex-wrap:wrap}.explode-row{font-size:11px;padding:6px 8px}.explode-row:hover{border-color:#c67841}
 
 .part-callout{position:absolute;pointer-events:none;background:#262723;color:white;padding:.25rem .55rem;border-radius:4px;font-size:12px}.part-callout[hidden]{display:none}.explode-row[aria-pressed=true]{background:#242722;color:white}
+
+#route-inspection{margin:0 0 1rem;max-width:42rem}
+#route-inspection label{display:grid;gap:.45rem;font-size:.85rem}
+#route-inspection select{font:inherit;padding:.5rem;max-width:100%}
+#route-inspection svg{display:block;width:100%;height:195px;margin:.5rem 0;background:#fafbf7;border:1px solid #dde0d9;border-radius:6px}
+#route-inspection output{font-size:.85rem;font-variant-numeric:tabular-nums}

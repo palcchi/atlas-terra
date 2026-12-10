@@ -36,6 +36,8 @@ jobs:
           echo "KICAD_CONFIG_HOME=$RUNNER_TEMP/atlas-kicad" >> "$GITHUB_ENV"
       - name: Inspect committed native mainboard
         run: |
+          /usr/bin/python3 electronics/kicad/m23/export_control_inspection.py
+          git diff --exit-code -- assets/engineering/m23/control-routing.json
           mkdir -p build/m20-3d
           cp electronics/kicad/m23/atlas-compact.kicad_pcb build/m20-3d/atlas-m20.kicad_pcb
           cp electronics/kicad/m23/layout.json build/m20-3d/placement.json
