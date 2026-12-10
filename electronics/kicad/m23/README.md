@@ -13,3 +13,5 @@ The circuit's original Atlas symbol library and vendor footprints are resolved b
 The envelope checker reads the vertices of published package meshes in the same datum as the viewer. It measures the midframe at 13.54 mm and the complete front-to-rear shell at 15.723 mm. Buttons, camera and strap ring extend outside this shell. Missing package models, moving mechanisms and cable paths still require clearance checks.
 
 KiCad 10 local checks on this revision recorded zero ERC errors and warnings, zero geometric DRC findings, zero schematic parity issues and 205 open connections. Full routing and power integration remain prerequisites for fabrication.
+
+U7 uses the project-local MAX17048G+T10 model in `models/`. Open the STEP to inspect its eight terminals, exposed pad and pin-one index. The editable CadQuery source records the dimensions from Analog Devices drawing 21-0168 Rev M, package T822+3. The assembly uses nominal dimensions and omits solder. Regenerate with `python models/build_max17048.py` from this directory using CadQuery 2.7.

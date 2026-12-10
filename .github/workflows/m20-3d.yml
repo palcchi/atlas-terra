@@ -40,6 +40,7 @@ jobs:
           git diff --exit-code -- assets/engineering/m23/control-routing.json
           mkdir -p build/m20-3d
           cp electronics/kicad/m23/atlas-compact.kicad_pcb build/m20-3d/atlas-m20.kicad_pcb
+          cp -r electronics/kicad/m23/models build/m20-3d/models
           cp electronics/kicad/m23/layout.json build/m20-3d/placement.json
           cp electronics/kicad/m23/atlas-compact.kicad_pro build/m20-3d/atlas-m20.kicad_pro
           kicad-cli sch erc --exit-code-violations -o build/m20-3d/erc.rpt electronics/kicad/m23/atlas-compact.kicad_sch
@@ -53,6 +54,7 @@ jobs:
           test -s build/m20-3d/atlas-m20.glb
           kicad-cli pcb export step --subst-models --no-dnp --user-origin 126x117mm -o build/m20-3d/atlas-m20.step build/m20-3d/atlas-m20.kicad_pcb 2>&1 | tee build/m20-3d/step-export.log
           test -s build/m20-3d/atlas-m20.step
+          grep -Fq "PRODUCT('MAX17048G-T822-3'" build/m20-3d/atlas-m20.step
           kicad-cli pcb export step --board-only --user-origin 126x117mm -o build/m20-3d/atlas-m20-board.step build/m20-3d/atlas-m20.kicad_pcb
       - name: Check 1:1 battery and display rigid envelopes
         run: |
@@ -76,7 +78,7 @@ jobs:
               for path in paths:
                   # standard KiCad 3D paths
                   rel=re.sub(r'^\$\{[^}]+\}/','',path)
-                  model=root/rel
+                  model=(p if path.startswith("${KIPRJMOD}/") else root)/rel
                   if model.exists() or model.with_suffix('.step').exists() or model.with_suffix('.stp').exists(): exists=True
               f['library_model_available']=exists
               if not f['dnp'] and not f.get('fixture_lands') and not exists: missing.append(f['ref'])

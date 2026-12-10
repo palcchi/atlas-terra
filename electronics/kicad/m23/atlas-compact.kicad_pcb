@@ -5860,7 +5860,7 @@
 			(uuid "024d9698-cffa-4b9e-9038-75b66f009e99")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step"
+		(model "${KIPRJMOD}/models/MAX17048G-T822-3.step"
 			(offset
 				(xyz 0 0 0)
 			)

@@ -96,6 +96,9 @@ for fp in board.GetFootprints():
             pad.SetNet(special[expected])
         if pad.GetNetname()!=expected:
             raise ValueError(f"{ref}.{pad.GetNumber()}: {pad.GetNetname()} differs from schematic {expected}")
+gauge_model = "${KIPRJMOD}/models/MAX17048G-T822-3.step"
+board.FindFootprintByReference("U7").Models()[0].m_Filename = gauge_model
+entries["U7"]["model_paths"] = [gauge_model]
 add_routes(board)
 manifest["routed_tracks"] = len(list(board.GetTracks()))
 manifest["local_routes"].extend(f"{net}: {src} to {dst}" for net, src, dst, _ in ROUTES)
