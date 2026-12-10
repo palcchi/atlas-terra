@@ -16,6 +16,12 @@ function fallback(message){
 }
 
 function start(){
+  if(new URLSearchParams(location.search).get('pcb')==='bench'){
+    $('#pcb-fallback').href=raw+'placement.svg';
+    $('#pcb-fallback img').src=raw+'placement.svg';
+    $('#pcb-fallback img').alt='Bench PCB footprint placement';
+    $('#glb-download').href=raw+'atlas-m20.glb';
+  }
   const scene=new THREE.Scene();let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}
   catch(e){fallback('WebGL unavailable. Open the static KiCad drawing or download the PCB GLB.');return}

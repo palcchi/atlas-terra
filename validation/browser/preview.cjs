@@ -23,6 +23,7 @@ fs.mkdirSync(out,{recursive:true});
   await routeSelect.selectOption({label:'USB_CC1 · J4.A5 → R29.1'});
   assert.match(await page.locator('#route-inspection output').innerText(),/USB_CC1.*mm.*F.Cu/);
   assert.deepEqual(await page.locator('#route-inspection svg text').allTextContents(),['J4.A5','R29.1']);
+  await page.locator('#route-inspection').screenshot({path:path.join(out,name+'-copper.png')});
   await page.locator('#camera-angle').fill('180');
   assert.match(await page.locator('#camera-angle-value').innerText(),/180°/);
   assert.match(await page.locator('#camera-contact').innerText(),/No sampled exterior contact/);
@@ -51,5 +52,20 @@ fs.mkdirSync(out,{recursive:true});
   assert.deepEqual(errors,[]);
   await page.close();
  }
+ const fallback=await browser.newPage({viewport:{width:390,height:844}});
+ await fallback.addInitScript(()=>{
+  const original=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(type,...options){
+   return type.includes('webgl') ? null : original.call(this,type,...options);
+  };
+ });
+ await fallback.goto(process.argv[2],{waitUntil:'networkidle'});
+ const drawing=fallback.locator('#pcb-fallback');
+ assert.equal(await drawing.isVisible(),true);
+ assert.match(await drawing.getAttribute('href'),/m23\/placement.svg$/);
+ assert.equal(await drawing.locator('img').evaluate(image=>image.complete && image.naturalWidth>0),true);
+ assert.equal(await fallback.locator('#route-inspection select').isVisible(),true);
+ assert.match(await fallback.locator('#glb-download').getAttribute('href'),/m23\/atlas-m20.glb$/);
+ await fallback.close();
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
