@@ -267,7 +267,7 @@ function start(){
     prior=now;
     if(playing&&mode==='explode'){
       explosion+=direction*dt*.28;
-      if(explosion>=1||explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
+      if(direction>0 ? explosion>=1 : explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
       setExplodeProgress(explosion);$('#explode-slider').value=String(Math.round(explosion*100));setExplodeProgressText();
     }
     controls.update();
