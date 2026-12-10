@@ -24,3 +24,5 @@ out=dict(axis_mm=axis,axis_direction=[1,0,0],angles_deg=[0,180],samples=181,
          scope="Moving barrel and leaf against the other 23 nominal case solids. Camera module, optical housing, flex and tolerances excluded.")
 (model['OUT']/'hinge-sweep.json').write_text(json.dumps(out,indent=2)+'\n')
 print(out)
+if hits:
+    raise SystemExit("Assembly interference found; inspect report")

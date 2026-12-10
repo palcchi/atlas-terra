@@ -1,0 +1,6 @@
+{
+  "threshold_mm3": 0.001,
+  "overlap_pairs": [],
+  "case_parts": 24,
+  "scope": "Closed nominal case versus package solids present in published STEP, battery reserve, provisional LCD and lead channel. Volumes sum per solid."
+}

@@ -44,7 +44,13 @@ for x in [-32.8,32.8]:
         boss=sleeve(2.35,.95,7.2,(x,y,-3.6))
         rib=box(4.2,1.4,6,(x+(2 if x>0 else -2),y,0))
         rail=rail.union(boss).union(rib).cut(post(.95,9,(x,y,-4.5)))
-        add(f"Rear screw {x} {y}",post(.83,4,(x,y,-7.2)).union(post(1.65,.7,(x,y,-7.85))).cut(box(2.4,.4,.35,(x,y,-7.79))),steel,"Fasteners")
+        add(f"Rear screw {x} {y}",post(.83,6.6,(x,y,-7.2)).union(post(1.65,.7,(x,y,-7.85))).cut(box(2.4,.4,.35,(x,y,-7.79))),steel,"Fasteners")
+channel=json.loads((OUT.parent/'m22/assembly.json').read_text())['harness_reserve']
+for sign in (-1,1):
+    tab_y=wheel_y+sign*7.6
+    shelf=box(3.6,2,1.2,(-35.1,tab_y,wheel_z-1.15),.4)
+    rail=rail.union(shelf).cut(post(.4,1.5,(-34.25,tab_y,wheel_z-1.8)))
+rail=rail.cut(box(*(v+.30 for v in channel['size']),channel['at'],.55))
 add("Perimeter frame with port openings and four ribbed bosses",rail,alloy,"Frame")
 
 # Inner mouldings follow the exterior outline. Screen and button openings
@@ -53,6 +59,8 @@ front=box(74.46,104,1.09,(0,0,7.315),5.4)
 front=front.cut(box(66.77,50.77,3,(-.005*scale,.715*scale,7.315),1.8))
 for px,py,r in [(.66,-.53,6.85),(.66,-1.21,6.85),(-.43,-.87,10.8)]:
     front=front.cut(post(r,3,(px*scale,py*scale,6)))
+for y in (-.53*scale,-1.21*scale):
+    front=front.union(sleeve(7.15,3.3,.47,(.66*scale,y,6.55)))
 add("Front inner face with screen and control apertures",front,polymer,"Front cover")
 rear=box(74.46,104,1.09,(0,0,-7.315),5.4)
 lip=box(71.7,101.24,1,(0,0,-6.27),4).cut(box(70.2,99.74,2,(0,0,-6.27),3.25))
@@ -71,6 +79,8 @@ from math import sin,cos,pi
 for i in range(8):
     a=i*pi/4
     rear=rear.cut(post(1.35,2,((-.005+.405*sin(a))*scale,(-.77+.405*cos(a))*scale,-8)))
+speaker_xy=(-.005*scale,-.77*scale)
+rear=rear.cut(sleeve(13.95,12.30,.55,(*speaker_xy,-7.05)))
 add("Rear inner cover with register lip and recessed screw seats",rear,polymer,"Rear cover")
 side_y=.534*scale
 add("Power slider inner shoe",box(1.1,7,2.4,(35.82,side_y,.49),.38)
@@ -81,6 +91,12 @@ for z in (-2.45,2.45):
     cheek=box(9.5,8,.8,(wheel_x+2.4,wheel_y,wheel_z+z),2)
     fork=fork.union(cheek.cut(post(1.48,2,(wheel_x,wheel_y,wheel_z+z-1))))
     add(f"Wheel flanged bushing {z}",sleeve(1.45,.85,.8,(wheel_x,wheel_y,wheel_z+z-.4)).union(sleeve(1.8,.85,.24,(wheel_x,wheel_y,wheel_z+z+(.4 if z>0 else -.64)))),bronze,"Wheel bearings")
+# Two mounting tabs return from the fork to the side rail outside the tread.
+for sign in (-1,1):
+    tab_y=wheel_y+sign*7.6
+    fork=fork.union(box(1.2,4.8,1.1,(wheel_x+6.45,wheel_y+sign*5.9,wheel_z)))
+    tab=box(8.35,1.9,1.1,(-31.78,tab_y,wheel_z),.4)
+    fork=fork.union(tab.cut(post(.5,2,(-34.25,tab_y,wheel_z-1))))
 add("Wheel fork",fork,polymer,"Wheel carrier")
 add("Wheel spindle",post(.78,6.8,(wheel_x,wheel_y,wheel_z-3.4)),steel,"Wheel bearings")
 
@@ -113,7 +129,7 @@ leaf=box(9.2,5,.75,(hx,hy-2.9,hz-1.25),.65)
 for x in (-2.8,2.8):
     leaf=leaf.cut(post(.65,2,(hx+x,hy-4.25,hz-2)))
 add("Moving barrel with two hole leaf",along_x(sleeve(1.75,.85,9.6,(0,0,0)),hx-4.8).union(leaf),bronze,"Hinge barrel")
-add("Speaker perimeter gasket",sleeve(13.8,12.45,.7,(-.005*scale,-.77*scale,-6.6)),rubber,"Speaker seal")
+add("Speaker perimeter gasket",sleeve(13.8,12.45,.7,(*speaker_xy,-7.05)),rubber,"Speaker seal")
 
 # Check nominal positive-volume interference in the closed mechanism study.
 from itertools import combinations
@@ -126,6 +142,8 @@ report=dict(parts=len(parts), pairs=len(parts)*(len(parts)-1)//2, threshold_mm3=
             contacts=collisions, scope="Case study solids only at nominal closed pose. PCB, cell, switch hardware, flex and moving sweep excluded.")
 (OUT/'closed-fit.json').write_text(json.dumps(report,indent=2)+'\n')
 print(report)
+if collisions:
+    raise SystemExit("Case interference found; inspect closed-fit.json")
 # Use identical solids in STEP and browser geometry. Positions here are mm.
 data=bytearray(); views=[]; accessors=[]; meshes=[]; nodes=[]
 def attribute(rows,fmt,component,kind):

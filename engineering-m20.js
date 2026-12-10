@@ -492,7 +492,9 @@ function start(){
     $('[data-mode=case]').disabled=false;
   });
   Promise.allSettled([fitJob,boardJob,modelJob,caseJob]).then(results=>{
-    setMode('assembly');
+    const openCase=location.hash==='#case' && caseParts.length>0;
+    if(openCase)$('#case-open').value='48';
+    setMode(openCase?'case':'assembly');
     $('#glb-download').href=raw+'atlas-m20.glb';
     status.textContent=boardLoaded?`${metadata.fixture?'Compact board':'Bench board'} · ${metadata.routed_tracks||0} copper segments · engineering draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
     if(!extLoaded)status.textContent='Exterior could not load. Select PCB only or download the files below.';
