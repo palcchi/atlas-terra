@@ -111,7 +111,22 @@ function start(){
     rebuildExplodeList();
   }
 
-  let hinge, cameraSweep;
+  let hinge, cameraSweep, displayStudy, stepFitReport;
+  function updateDisplayFit(){
+    const show=mode==='fit' && displayStudy;
+    const selection=$('#display-fit').value;
+    if(displayStudy)displayStudy.visible=Boolean(show&&selection==='full');
+    const provisional=fitRecords.find(item=>item.id==='display-envelope');
+    if (show && provisional) provisional.obj.visible=selection==='legacy';
+    if (!show) return;
+    const result=selection==='legacy'
+      ? stepFitReport?.rigid_clearance_mm.populated_pcb_to_lcd_envelope
+      : stepFitReport?.thin_display_envelope_study.populated_pcb_clearance_mm;
+    $('#display-fit-result').textContent=result===undefined
+      ? 'Waiting for the populated STEP clearance report.'
+      : result===0?'Touches the populated PCB.':`${result.toFixed(3)} mm nominal gap to the populated PCB.`;
+  }
+  $('#display-fit').onchange=updateDisplayFit;
   function setCameraAngle(degrees){
     if (!hinge || !cameraSweep) return;
     hinge.quaternion.setFromAxisAngle(v3([1,0,0]),THREE.MathUtils.degToRad(degrees));
@@ -147,10 +162,12 @@ function start(){
     legacyFrame.visible=bodyFrame.visible&&$('#legacy').getAttribute('aria-pressed')==='true';
     packageFrame.visible=bodyFrame.visible&&$('#package').getAttribute('aria-pressed')==='true';
     $('#fit-summary').hidden=mode!=='fit';
+    $('#fit-panel').hidden=mode!=='fit';
     $('#explode-panel').hidden=mode!=='explode';
     const showFit=mode==='fit';
     for(const item of fitRecords)item.obj.visible=showFit||item.id==='battery';
     innerShell.visible=showFit;
+    updateDisplayFit();
     fitParts.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=showFit?.62:.48}});
     if(mode==='pcb'){board.position.set(0,0,0)}
     else if(fit){board.position.copy(v3(fit.pcb.at))}
@@ -255,7 +272,13 @@ function start(){
     fit=definition;
     const battery=fitBox('LP475085 max supplier envelope',fit.battery.size_max,fit.battery.at,0x7a8589,.70);
     const reserve=fitBox('Battery movement and tolerance reserve',fit.battery.reserve,fit.battery.at,0x7b8b96,.18);
-    const lcd=fitBox('LCD mechanical envelope',fit.display.size,fit.display.at,0x283d55,.62);
+    const lcd=fitBox('Provisional display envelope',fit.display.size,fit.display.at,0xc66b3e,.62);
+    const study=fit.display.full_aperture_study;
+    const thickness=study.target_thickness_mm;
+    displayStudy=fitBox('Full aperture display envelope',
+      [...study.surface_width_height_mm,thickness],
+      [...study.centre_xy_mm,study.package_front_z_mm-thickness/2],0x3b7180,.62);
+    displayStudy.visible=false;
     const cable=fitBox('Battery lead channel',fit.harness_reserve.size,fit.harness_reserve.at,0xc27b32,.35);
     const addFitMotion=(id,label,obj,delta)=>{
       fitRecords.push({id,obj,home:obj.position.clone(),delta:new THREE.Vector3(...delta)});
@@ -282,6 +305,8 @@ function start(){
       if(release.populatedStep){
         $('#assembly-download').hidden=false;
         fetchJSON('populated-clearance.json').then(report=>{
+          stepFitReport=report;
+          updateDisplayFit();
           const element=$('#populated-fit');
           const legacyGap=report.rigid_clearance_mm.populated_pcb_to_lcd_envelope;
           const study=report.thin_display_envelope_study;
