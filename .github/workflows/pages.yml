@@ -35,9 +35,12 @@ jobs:
           cp *.html *.css *.js _site/
           cp -a assets vendor _site/
           touch _site/.nojekyll
-          (cd _site && sha256sum index.html engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
+          (cd _site && sha256sum index.html viewer.js engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/camera-sweep.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
           if grep -q '"compact":true' _site/assets/engineering/board-release.json; then
             (cd _site && sha256sum assets/engineering/board-release.json assets/engineering/m23/{placement.json,atlas-m20.glb,populated-bounds.json} >> preview.sha256)
+          fi
+          if grep -q '"populatedStep":true' _site/assets/engineering/board-release.json; then
+            (cd _site && sha256sum assets/engineering/m23/{atlas-populated-assembly.step.gz,populated-clearance.json} >> preview.sha256)
           fi
           test -s _site/engineering-m20.html
           test -s _site/assets/engineering/m20/atlas-m20.glb
@@ -51,6 +54,8 @@ jobs:
               assert data[:4]==b'glTF' and len(data)==struct.unpack_from('<I',data,8)[0], model
               size,kind=struct.unpack_from('<II',data,12)
               assert kind==0x4e4f534a and json.loads(data[20:20+size])['meshes'], model
+              if model.name == 'atlas.glb':
+                  assert any(a['name']=='Camera flip' for a in json.loads(data[20:20+size]).get('animations',[])), model
           assert json.loads((p/'placement.json').read_text())['glb_meshes']>1
           PY
       - uses: actions/upload-pages-artifact@v3

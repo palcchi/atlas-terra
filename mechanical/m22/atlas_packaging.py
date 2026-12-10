@@ -61,13 +61,29 @@ def build(board_step: Path, out_step: Path, out_json: Path, populated_step=None)
         if part.cut(inner).val().Volume() > 1e-6:
             raise ValueError(f"Outside inner enclosure envelope: {label}")
 
+    contacts = []
+    display_option = None
     if populated_step:
         for key, solid in (("battery_reserve", pack_keepout), ("lcd_envelope", lcd),
                            ("lead_channel", cable)):
             distance = physical_board.val().distance(solid.val())
             if distance <= 1e-6:
-                raise ValueError(f"Populated PCB contacts {key} in the shared datum")
+                contacts.append(["populated_pcb", key])
             clearances[f"populated_pcb_to_{key}"] = round(distance, 3)
+
+        # Test a thin volume under the complete Figma display surface.
+        # The envelope does not represent a sourced panel.
+        study = spec["display"]["full_aperture_study"]
+        thickness = study["target_thickness_mm"]
+        size = [*study["surface_width_height_mm"], thickness]
+        centre = [*study["centre_xy_mm"], study["package_front_z_mm"]-thickness/2]
+        option = box(size, centre)
+        display_option = {
+            "size_mm": size,
+            "centre_mm": centre,
+            "populated_pcb_clearance_mm": round(physical_board.val().distance(option.val()),3),
+            "status": "Packaging alternative. Panel, bracket, FPC and tolerances not selected.",
+        }
 
     assembly = cq.Assembly(name="Atlas_M22_Mech_Packaging_Candidate")
     for name, part, color in (
@@ -90,7 +106,10 @@ def build(board_step: Path, out_step: Path, out_json: Path, populated_step=None)
         "pcb_step_import_bounds": [round(v, 3) for v in actual],
         "populated_step_included": bool(populated_step),
         "rigid_clearance_mm": clearances,
-        "rigid_overlap_pairs": [],
+        "rigid_contact_pairs": contacts,
+        "populated_clearance_pass": not contacts if populated_step else None,
+        "thin_display_envelope_study": display_option,
+        "fabrication_allowed": False,
         "status": "Rigid-envelope check only. Coverage is limited to the supplied CAD. Missing packages, swelling, flex fatigue, heat, fasteners and production tolerances require separate checks.",
         "battery": spec["battery"],
     }

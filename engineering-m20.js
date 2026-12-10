@@ -111,6 +111,20 @@ function start(){
     rebuildExplodeList();
   }
 
+  let hinge, cameraSweep;
+  function setCameraAngle(degrees){
+    if (!hinge || !cameraSweep) return;
+    hinge.quaternion.setFromAxisAngle(v3([1,0,0]),THREE.MathUtils.degToRad(degrees));
+    $('#camera-angle').value=degrees;
+    $('#camera-angle-value').textContent=`${degrees}°`;
+    const hits=Object.entries(cameraSweep.triangle_intersections_by_pair)
+      .filter(([, angles])=>angles.includes(degrees)).map(([pair])=>pair.split(' / ')[1]);
+    $('#camera-contact').textContent=hits.length
+      ? `Sampled contact with ${hits.join(', ')}. Cap fit and flex remain open.`
+      : 'No sampled exterior contact at this angle. Cap fit and flex remain open.';
+  }
+  $('#camera-angle').oninput=e=>setCameraAngle(Number(e.target.value));
+
   function setMode(next,resetCamera=true){
     playing=false;
     $('#explode-play').textContent='Play';
@@ -121,10 +135,13 @@ function start(){
     }
     mode=next;
     updateGuide();
+    if (next!=='camera')setCameraAngle(0);
+    $('#camera-panel').hidden=next!=='camera';
+    if (next==='camera')setCameraAngle(0);
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    const exteriorMode=['assembly','explode','exterior'].includes(mode);
+    const exteriorMode=['assembly','explode','exterior','camera'].includes(mode);
     exterior.visible=exteriorMode&&extLoaded;
-    board.visible=mode!=='exterior'&&boardLoaded;
+    board.visible=!['exterior','camera'].includes(mode)&&boardLoaded;
     fitParts.visible=mode==='fit'||mode==='explode';
     bodyFrame.visible=mode!=='pcb'&&mode!=='exterior'&&$('#frame').getAttribute('aria-pressed')==='true';
     legacyFrame.visible=bodyFrame.visible&&$('#legacy').getAttribute('aria-pressed')==='true';
@@ -142,6 +159,10 @@ function start(){
     if(resetCamera){
       controls.target.set(0,0,0);
       camera.position.set(mode==='pcb'?70:155,mode==='pcb'?52:96,mode==='pcb'?120:250);
+      if(mode==='camera'){
+        controls.target.set(-14,39,0);
+        camera.position.set(76,77,-132);
+      }
       if(mode==='explode'){
         camera.position.set(275,108,145).multiplyScalar(Math.max(1,1.35/camera.aspect));
         controls.maxDistance=1400;
@@ -218,6 +239,13 @@ function start(){
     const caseDims=dimensions(caseNode);scaleFactor=104/caseDims.y;model.scale.setScalar(scaleFactor);model.updateMatrixWorld(true);
     const datum=center(caseNode);model.position.sub(datum);model.updateMatrixWorld(true);
     extLoaded=true;
+    hinge=model.getObjectByName('Camera_hinge');
+    if(hinge && g.animations.some(clip=>clip.name==='Camera flip')){
+      fetch(new URL('./assets/engineering/m22/camera-sweep.json',import.meta.url))
+        .then(response=>{if(!response.ok)throw Error('Camera sweep report unavailable');return response.json();})
+        .then(report=>{cameraSweep=report;$('[data-mode=camera]').disabled=false;})
+        .catch(error=>console.warn(error));
+    }
     if(fit?.explode)registerExplode(model,fit.explode);
     $('#ext-size').textContent=fmt(dimensions(model));
     $('#source-size').textContent=fmt(dimensions(caseNode));
@@ -251,7 +279,17 @@ function start(){
     if(new URLSearchParams(location.search).get('pcb')!=='bench'){
       const release=await fetch('./assets/engineering/board-release.json').then(r=>r.json());
       if(release.compact){raw=compact;}
-      if(release.populatedStep)$('#assembly-download').hidden=false;
+      if(release.populatedStep){
+        $('#assembly-download').hidden=false;
+        fetchJSON('populated-clearance.json').then(report=>{
+          const element=$('#populated-fit');
+          const legacyGap=report.rigid_clearance_mm.populated_pcb_to_lcd_envelope;
+          const study=report.thin_display_envelope_study;
+          const legacyText=legacyGap>0?`${legacyGap.toFixed(3)} mm gap`:'contact with the PCB';
+          element.textContent=`The 3 mm provisional display envelope has ${legacyText}. The full-aperture ${study.size_mm[2]} mm study measures ${study.populated_pcb_clearance_mm.toFixed(3)} mm to the populated STEP. Panel and FPC selection are open.`;
+          element.hidden=false;
+        }).catch(error=>console.warn(error));
+      }
     }
     return fetchJSON('placement.json');
   })().then(async m=>{

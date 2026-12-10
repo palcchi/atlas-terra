@@ -81,7 +81,20 @@
       24,
       4.5
     ],
-    "status": "mechanical envelope; LCD SKU not selected"
+    "status": "mechanical envelope; LCD SKU not selected",
+    "full_aperture_study": {
+      "surface_width_height_mm": [
+        66.769,
+        50.769
+      ],
+      "centre_xy_mm": [
+        -0.154,
+        22
+      ],
+      "package_front_z_mm": 6,
+      "target_thickness_mm": 1.1,
+      "source": "Figma display mesh bounds at 104 mm midframe height. Dimensions describe a full-aperture volume, without bezel, connector or tolerances."
+    }
   },
   "harness_reserve": {
     "size": [

@@ -66,14 +66,19 @@ def check(exterior, board):
     shell_size = (np.ptp(shell, axis=0) * scale).round(3).tolist()
     battery = np.array(spec["battery"]["at"]) + np.array([-.5, .5])[:, None] * spec["battery"]["reserve"]
     cavity = np.array([-.5, .5])[:, None] * spec["inner"]
-    outside, overlaps = {}, []
+    display = np.array(spec["display"]["at"]) + np.array([-.5,.5])[:,None] * spec["display"]["size"]
+    outside, overlaps, display_hits = {}, [], {}
     for ref, bounds in mesh_boxes(board).items():
-        if not re.fullmatch(r"[A-Z]+\d+", ref):
-            continue
         corners = np.array(list(itertools.product(*bounds.T)))
         # KiCad GLB X right, Y normal, Z toward board bottom.
         atlas = corners[:, [0, 2, 1]] * [1000, -1000, 1000] + np.array(spec["pcb"]["at"]) - [0, 0, .755]
         lo, hi = atlas.min(0), atlas.max(0)
+        extent = np.minimum(hi,display[1]) - np.maximum(lo,display[0])
+        if np.all(extent>.001):
+            display_hits[ref] = {"aabb_overlap_mm": extent.round(3).tolist(),
+                                 "front_extent_mm": round(float(hi[2]),3)}
+        if not re.fullmatch(r"[A-Z]+\d+", ref):
+            continue
         over = max(np.max(cavity[0]-lo), np.max(hi-cavity[1]))
         if over > .001:
             outside[ref] = round(float(over), 3)
@@ -82,6 +87,7 @@ def check(exterior, board):
     return {"units": "mm", "source_case_including_front_and_rear_shell": shell_size,
             "component_bounds_outside_candidate_cavity_mm": dict(sorted(outside.items())),
             "component_bounds_intersecting_battery_reserve": sorted(overlaps),
+            "mesh_bounds_intersecting_provisional_display": display_hits,
             "scope": "Published package meshes only. Empty entries do not clear missing components, leads, curved cavity walls, tolerance or swelling."}
 
 
