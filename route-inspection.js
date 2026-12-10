@@ -18,9 +18,12 @@ function showRoute(data, index) {
   const scale = span / 12;
   drawing.setAttribute('viewBox', [left + width/2 - span*0.95, top + height/2 - span*0.65,
                                    span*1.9, span*1.3].join(' '));
-  const elements = data.copper.map(([a,b,stroke]) => shape('line', {
+  const terminals = new Set([route.source, route.destination]);
+  const elements = (data.lands || []).map(([pin,d]) => shape('path', {d,
+    fill:terminals.has(pin)?'#dfbd8d':'#e1e3de'}));
+  elements.push(...data.copper.map(([a,b,stroke]) => shape('line', {
     x1:a[0], y1:a[1], x2:b[0], y2:b[1], stroke:'#c6cbc6', 'stroke-width':stroke, 'stroke-linecap':'round'
-  }));
+  })));
   let length = 0;
   route.widths_mm.forEach((stroke,i) => {
     const a = route.points[i], b = route.points[i+1];
@@ -32,7 +35,7 @@ function showRoute(data, index) {
     const [x,y] = route.points[i];
     elements.push(shape('circle',{cx:x,cy:y,r:scale*0.24,fill:'#282c29'}));
     const label = shape('text',{x, y:y+(end?1:-0.55)*scale,'text-anchor':'middle',
-      'font-size':scale*0.72, fill:'#252823', stroke:'#fafbf7','stroke-width':scale*0.18,'paint-order':'stroke'});
+      'font-size':scale*0.96, fill:'#252823', stroke:'#fafbf7','stroke-width':scale*0.18,'paint-order':'stroke'});
     label.textContent = end ? route.destination : route.source;
     elements.push(label);
   });

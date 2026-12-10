@@ -35,9 +35,35 @@ for net, source, destination, bends in ROUTES:
     widths = [copper[edge("/" + net, a, b)] for a, b in zip(points, points[1:])]
     rows.append(dict(net=net, source=source, destination=destination, points=points, widths_mm=widths))
 
+# Show the actual land boundaries near the selected signals. KiCad can
+# approximate rounded corners with more than one polygon per pad.
+windows = []
+for row in rows:
+    xs, ys = zip(*row["points"])
+    span = max(max(xs)-min(xs), max(ys)-min(ys), 4)
+    x, y = (max(xs)+min(xs))/2, (max(ys)+min(ys))/2
+    windows.append((x-span, y-span*.7, x+span, y+span*.7))
+lands = []
+for ref, part in sorted(parts.items()):
+    for pad in part.Pads():
+        if not pad.IsOnLayer(k.F_Cu) or pad.GetAttribute() == k.PAD_ATTRIB_NPTH:
+            continue
+        box = pad.GetBoundingBox()
+        x, y = point(box.GetOrigin())
+        w, h = point(box.GetSize())
+        if not any(x <= r and x+w >= l and y <= b and y+h >= t for l,t,r,b in windows):
+            continue
+        polygon = pad.GetEffectivePolygon(k.F_Cu)
+        contours = []
+        for i in range(polygon.OutlineCount()):
+            line = polygon.Outline(i)
+            vertices = [point(line.CPoint(j)) for j in range(line.PointCount())]
+            contours.append("M"+" ".join(f"{px:.3f},{py:.3f}" for px,py in vertices)+"Z")
+        lands.append([ref+"."+pad.GetNumber(), "".join(contours)])
+lands.sort()
 outline = board.GetBoardEdgesBoundingBox()
 report = dict(layer="F.Cu", units="mm", outline=[*point(outline.GetOrigin()), *point(outline.GetSize())],
               copper=[[a, b, width] for (_, (a, b)), width in sorted(copper.items())],
-              routes=rows)
+              routes=rows, lands=lands)
 out = here.parents[2] / "assets/engineering/m23/control-routing.json"
 out.write_text(json.dumps(report, separators=(",", ":"))+"\n")
