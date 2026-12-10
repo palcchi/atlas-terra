@@ -36,6 +36,9 @@ jobs:
           cp -a assets vendor _site/
           touch _site/.nojekyll
           (cd _site && sha256sum index.html engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
+          if grep -q '"compact":true' _site/assets/engineering/board-release.json; then
+            (cd _site && sha256sum assets/engineering/board-release.json assets/engineering/m23/{placement.json,atlas-m20.glb,populated-bounds.json} >> preview.sha256)
+          fi
           test -s _site/engineering-m20.html
           test -s _site/assets/engineering/m20/atlas-m20.glb
           test -s _site/assets/engineering/m20/placement.svg

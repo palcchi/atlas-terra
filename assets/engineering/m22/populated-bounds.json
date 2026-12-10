@@ -1,0 +1,39 @@
+{
+  "units": "mm",
+  "source_case_including_front_and_rear_shell": [
+    74.462,
+    104.0,
+    15.723
+  ],
+  "component_bounds_outside_candidate_cavity_mm": {
+    "J1": 3.605,
+    "J10": 3.605,
+    "J11": 3.605,
+    "J12": 3.605,
+    "J13": 3.605,
+    "J14": 3.605,
+    "J15": 3.605,
+    "J2": 3.605,
+    "J5": 3.605,
+    "J6": 3.605,
+    "J7": 3.605,
+    "J8": 3.605,
+    "J9": 3.605
+  },
+  "component_bounds_intersecting_battery_reserve": [
+    "J1",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J15",
+    "J2",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9"
+  ],
+  "scope": "Published package meshes only. Empty entries do not clear missing components, leads, curved cavity walls, tolerance or swelling."
+}

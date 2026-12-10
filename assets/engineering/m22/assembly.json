@@ -23,11 +23,11 @@
     13.35
   ],
   "source_case_at_104mm_height": [
-    74.46,
+    74.462,
     104,
-    13.54
+    15.723
   ],
-  "body_note": "The GLB keeps the source exterior at 74.46 \u00d7 104 \u00d7 13.54 mm with uniform scale. The 15.75 mm packaging envelope adds 2.21 mm depth to create a rigid-fit target; that thickness revision is not yet modeled into manufacturable shell CAD. The earlier 62 mm width estimate would squeeze the source proportion and is shown only for comparison.",
+  "body_note": "Midframe thickness 13.54 mm. Front plus rear shell span 15.723 mm. The 15.75 mm packaging envelope is provisional.",
   "pcb": {
     "size": [
       52,

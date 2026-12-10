@@ -1,7 +1,7 @@
 import {THREE,OrbitControls,GLTFLoader,RoomEnvironment} from './vendor/three-runtime.js';
 
 const $=s=>document.querySelector(s);
-const raw=new URL('./assets/engineering/m20/',import.meta.url).href;
+let raw=new URL('./assets/engineering/m20/',import.meta.url).href;
 const stage=$('#stage'),surface=$('#surface'),status=$('#status');
 const SOURCE_BODY=[74.46,104,13.54],PACKAGE_TARGET=[74.46,104,15.75],OLD_TARGET=[62,104,15.5];
 const dimensions=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
@@ -42,7 +42,28 @@ function start(){
   let metadata=null,fit=null,extLoaded=false,boardLoaded=false,mode='assembly';
   let explosion=0,playing=false,direction=1,scaleFactor=1;
   const explodeRecords=[],fitRecords=[],movementRows=[];
-  const materials=[];
+  let selected=null;
+  const guideGeometry=new THREE.BufferGeometry();
+  const ends=new THREE.BufferAttribute(new Float32Array(6),3);
+  guideGeometry.setAttribute('position',ends);
+  const guide=new THREE.Line(guideGeometry,new THREE.LineDashedMaterial({
+    color:0x914319,dashSize:2,gapSize:1.3,depthTest:false
+  }));
+  guide.renderOrder=10;
+  guide.frustumCulled=false;
+  guide.visible=false;
+  scene.add(guide);
+
+  function updateGuide(){
+    guide.visible=Boolean(selected && mode==='explode' && explosion>0);
+    if(!guide.visible)return;
+    const tip=center(selected.part);
+    const base=tip.clone().addScaledVector(selected.delta,-explosion);
+    ends.setXYZ(0,base.x,base.y,base.z);
+    ends.setXYZ(1,tip.x,tip.y,tip.z);
+    ends.needsUpdate=true;
+    guide.computeLineDistances();
+  }
 
   function fitBox(name,size,at,color,opacity=.5){
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color,transparent:true,opacity,roughness:.52,depthWrite:false}));
@@ -59,7 +80,11 @@ function start(){
       row.textContent=`${d.label}  ·  ${d.count} part${d.count===1?'':'s'}  ·  ${delta.join(' / ')}`;
       row.onclick=()=>{
         const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]?.obj||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
-        if(part){controls.target.copy(center(part));controls.update()}
+        if(part){
+          selected={part,delta:v3(d.delta)};
+          controls.target.copy(center(part));controls.update();updateGuide();
+          for(const button of list.children)button.setAttribute('aria-pressed',String(button===row));
+        }
         $('#explode-focus').textContent=`${d.label}: assembled position → ${delta.join(' / ')} mm from assembly datum. ${d.count} source component${d.count===1?'':'s'} move together.`;
       };
       list.append(row);
@@ -91,6 +116,7 @@ function start(){
       setExplodeProgressText();
     }
     mode=next;
+    updateGuide();
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     const exteriorMode=['assembly','explode','exterior'].includes(mode);
     exterior.visible=exteriorMode&&extLoaded;
@@ -106,6 +132,7 @@ function start(){
     if(mode==='pcb'){board.position.set(0,0,0)}
     else if(fit){board.position.copy(v3(fit.pcb.at))}
     else board.position.copy(pcbBase);
+    if(mode==='explode')setExplodeProgress(explosion);
     if(resetCamera){
       controls.target.set(0,0,0);
       camera.position.set(mode==='pcb'?70:155,mode==='pcb'?52:96,mode==='pcb'?120:250);
@@ -118,6 +145,7 @@ function start(){
     for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,f);
     for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,f);
     board.position.copy(pcbBase).addScaledVector(new THREE.Vector3(32,0,-8),f);
+    updateGuide();
   }
 
   async function fetchJSON(path){const r=await fetch(raw+path);if(!r.ok)throw Error('Generated board assets are not published');return r.json()}
@@ -127,7 +155,7 @@ function start(){
       if(![p.ref,p.value,p.footprint].join(' ').toLowerCase().includes(q))continue;
       const row=document.createElement('div');row.className='item';
       const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('small'),d=document.createElement('span');
-      a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row);
+      a.textContent=p.ref;b.textContent=p.value;c.textContent=p.footprint;d.textContent=p.fixture_lands?'Probe pads':p.dnp?'DNP':p.library_model_available?'Library':'No model';row.append(a,b,c,d);$('#inventory').append(row);
     }
   }
 
@@ -173,7 +201,6 @@ function start(){
     const caseNode=model.getObjectByName('Mid-frame')||model.getObjectByName('Front shell');
     const caseDims=dimensions(caseNode);scaleFactor=104/caseDims.y;model.scale.setScalar(scaleFactor);model.updateMatrixWorld(true);
     const datum=center(caseNode);model.position.sub(datum);model.updateMatrixWorld(true);
-    model.traverse(n=>{if(!n.isMesh||!n.material)return;n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();for(const m of Array.isArray(n.material)?n.material:[n.material])materials.push({mat:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})});
     extLoaded=true;
     if(fit?.explode)registerExplode(model,fit.explode);
     $('#ext-size').textContent=fmt(dimensions(model));
@@ -202,7 +229,14 @@ function start(){
     return fit;
   });
 
-  const boardJob=fetchJSON('placement.json').then(async m=>{
+  const boardJob=(async()=>{
+    const compact=new URL('./assets/engineering/m23/',import.meta.url).href;
+    if(new URLSearchParams(location.search).get('pcb')!=='bench'){
+      const release=await fetch('./assets/engineering/board-release.json').then(r=>r.json());
+      if(release.compact){raw=compact;}
+    }
+    return fetchJSON('placement.json');
+  })().then(async m=>{
     metadata=m;const model=(await new GLTFLoader().loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);
     $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
     $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
@@ -220,7 +254,8 @@ function start(){
 
   Promise.allSettled([fitJob,boardJob,modelJob]).then(results=>{
     setMode('assembly');
-    status.textContent=boardLoaded?`Actual KiCad placement · ${metadata.routed_tracks||0} local tracks + filled GND zone · draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
+    $('#glb-download').href=raw+'atlas-m20.glb';
+    status.textContent=boardLoaded?`${metadata.fixture?'Compact board':'Bench board'} · ${metadata.routed_tracks||0} routed tracks · engineering draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
     if(!extLoaded)status.textContent='Exterior could not load. Select PCB only or download the files below.';
     if(boardLoaded)$('#pcb-fallback').hidden=true;else $('#pcb-fallback').hidden=false;
     const failed=results.filter(r=>r.status==='rejected');if(failed.length)console.warn(failed);

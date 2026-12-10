@@ -4,9 +4,9 @@ This is a digital engineering draft. The interactive page uses the original Blen
 
 ## Exterior dimensions
 
-- Source exterior after uniform scaling to 104 mm case height: 74.46 × 104 × 13.54 mm.
+- Source midframe after uniform scaling to 104 mm case height: 74.46 × 104 × 13.54 mm.
 - Rigid packaging target used by the fit envelope: 74.46 × 104 × 15.75 mm.
-- The target adds 2.21 mm in depth. The exterior shell has not yet been revised to that depth; it remains a packaging tradeoff to resolve before claiming fit.
+- Including both shell faces gives 15.723 mm depth at the same datum. The 15.75 mm envelope is a packaging assumption.
 - The side wheel tread is 1.5 mm thick at the 104 mm case scale.
 - Original front-face proportions and Blender geometry are preserved. The GLB export now explicitly selects all source objects, including the camera mechanism and wheel tread.
 
@@ -46,4 +46,4 @@ The board also contains one F.Cu `GND` pour. This is not complete routing: the l
 
 ## Fit limits
 
-The Cellevia LP475085 pack envelope is compared against the KiCad board substrate STEP, not populated component solids. Current rigid distances are 0.395 mm to the substrate, 3.25 mm to the provisional display envelope, and 1.25 mm to the cable channel. The STEP assembly uses simplified envelope shells and is not the original manufacturable enclosure. Populated component height, the extra package depth, cell swelling, thermistor attachment, connector exit, flex routing, and tolerances remain unverified.
+The Cellevia LP475085 pack envelope is compared against the KiCad board substrate STEP, not populated component solids. Current rigid distances are 0.395 mm to the substrate, 3.25 mm to the provisional display envelope, and 1.25 mm to the cable channel. The STEP assembly uses simplified envelope shells and is not the original manufacturable enclosure. Populated component height,  cell swelling, thermistor attachment, connector exit, flex routing, and tolerances remain unverified.
