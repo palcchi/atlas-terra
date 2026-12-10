@@ -41,6 +41,7 @@ function start(){
   const pcbBase=new THREE.Vector3(0,-15,.9);
   let metadata=null,fit=null,extLoaded=false,boardLoaded=false,mode='assembly';
   let explosion=0,playing=false,direction=1,scaleFactor=1;
+  const tag=document.createElement('output');tag.className='part-callout';tag.hidden=true;stage.append(tag);
   const explodeRecords=[],fitRecords=[],movementRows=[];
   let selected=null;
   const guideGeometry=new THREE.BufferGeometry();
@@ -56,7 +57,9 @@ function start(){
 
   function updateGuide(){
     guide.visible=Boolean(selected && mode==='explode' && explosion>0);
+    tag.hidden=!guide.visible;
     if(!guide.visible)return;
+    tag.textContent=selected.label;
     const tip=center(selected.part);
     const base=tip.clone().addScaledVector(selected.delta,-explosion);
     ends.setXYZ(0,base.x,base.y,base.z);
@@ -81,8 +84,9 @@ function start(){
       row.onclick=()=>{
         const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]?.obj||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
         if(part){
-          selected={part,delta:v3(d.delta)};
-          controls.target.copy(center(part));controls.update();updateGuide();
+          if(fitRecords.some(r=>r.obj===part))part.visible=true;
+          selected={part,delta:v3(d.delta),label:d.label};
+          updateGuide();
           for(const button of list.children)button.setAttribute('aria-pressed',String(button===row));
         }
         $('#explode-focus').textContent=`${d.label}: assembled position → ${delta.join(' / ')} mm from assembly datum. ${d.count} source component${d.count===1?'':'s'} move together.`;
@@ -128,6 +132,8 @@ function start(){
     $('#fit-summary').hidden=mode!=='fit';
     $('#explode-panel').hidden=mode!=='explode';
     const showFit=mode==='fit';
+    for(const item of fitRecords)item.obj.visible=showFit||item.id==='battery';
+    innerShell.visible=showFit;
     fitParts.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=showFit?.62:.48}});
     if(mode==='pcb'){board.position.set(0,0,0)}
     else if(fit){board.position.copy(v3(fit.pcb.at))}
@@ -136,6 +142,10 @@ function start(){
     if(resetCamera){
       controls.target.set(0,0,0);
       camera.position.set(mode==='pcb'?70:155,mode==='pcb'?52:96,mode==='pcb'?120:250);
+      if(mode==='explode'){
+        camera.position.set(275,108,145).multiplyScalar(Math.max(1,1.35/camera.aspect));
+        controls.maxDistance=1400;
+      }
       controls.update();
     }
   }
@@ -144,7 +154,7 @@ function start(){
     explosion=f;
     for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,f);
     for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,f);
-    board.position.copy(pcbBase).addScaledVector(new THREE.Vector3(32,0,-8),f);
+    board.position.copy(pcbBase).addScaledVector(v3(fit?.internal_explode_mm.board||[0,0,-34]),f);
     updateGuide();
   }
 
@@ -193,7 +203,13 @@ function start(){
       if(explosion>=1||explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
       setExplodeProgress(explosion);$('#explode-slider').value=String(Math.round(explosion*100));setExplodeProgressText();
     }
-    controls.update();renderer.render(scene,camera);
+    controls.update();
+    if(guide.visible){
+      const tip=new THREE.Vector3().fromBufferAttribute(ends,1).project(camera);
+      tag.style.left=Math.max(5,Math.min(stage.clientWidth-tag.offsetWidth-5,(tip.x+1)*stage.clientWidth/2+8))+'px';
+      tag.style.top=Math.max(5,Math.min(stage.clientHeight-28,(1-tip.y)*stage.clientHeight/2))+'px';
+    }
+    renderer.render(scene,camera);
   });
 
   const modelJob=new GLTFLoader().loadAsync('./assets/models/atlas.glb').then(g=>{
@@ -217,10 +233,11 @@ function start(){
       fitRecords.push({id,obj,home:obj.position.clone(),delta:new THREE.Vector3(...delta)});
       movementRows.push({id,label,delta,count:1});rebuildExplodeList();
     };
-    addFitMotion('battery','Battery pack + tolerance reserve',battery,[-24,0,-2]);
-    addFitMotion('battery-reserve','Battery keep-out',reserve,[-24,0,-2]);
-    addFitMotion('display-envelope','Display envelope',lcd,[0,0,22]);
-    addFitMotion('battery-lead','Battery lead channel',cable,[30,0,-5]);
+    addFitMotion('battery','Battery pack + tolerance reserve',battery,fit.internal_explode_mm.battery);
+    addFitMotion('battery-reserve','Battery keep-out',reserve,fit.internal_explode_mm.battery);
+    addFitMotion('display-envelope','Display envelope',lcd,fit.internal_explode_mm.display);
+    addFitMotion('battery-lead','Battery lead channel',cable,fit.internal_explode_mm.harness);
+    reserve.visible=false; cable.visible=false; lcd.visible=false;
     const measured=clearances.rigid_clearance_mm;
     $('#fit-summary').textContent=`LP475085 protected pack candidate · max 50.5 × 85.5 × 4.9 mm · 2.5 A continuous. Substrate clearance ${measured.battery_reserve_to_pcb_substrate.toFixed(3)} mm; side cable channel ${measured.battery_reserve_to_cable_channel.toFixed(2)} mm. External cell NTC and pack connector still need qualification.`;
     $('[data-mode=fit]').disabled=false;
@@ -241,7 +258,7 @@ function start(){
     $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
     $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
     inventory();boardLoaded=true;
-    movementRows.push({id:'main-pcb',label:'Main PCB · KiCad M20',delta:[32,0,-8],count:1});rebuildExplodeList();
+    movementRows.push({id:'main-pcb',label:'Main PCB',delta:[0,0,-34],count:1});rebuildExplodeList();
   });
 
   function orientBoard(obj){

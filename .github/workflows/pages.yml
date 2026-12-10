@@ -80,3 +80,17 @@ jobs:
             curl --retry 5 --retry-all-errors --fail --location "$url/$path?run=$GITHUB_RUN_ID" -o "$path"
           done < /tmp/preview.sha256
           sha256sum --check /tmp/preview.sha256
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Exercise public WebGL inspection and capture both viewport sizes
+        env:
+          ATLAS_PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/atlas-browser" playwright@1.56.1
+          ATLAS_CHROME="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules" node validation/browser/preview.cjs "${ATLAS_PAGES_URL%/}/engineering-m20.html?run=$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-preview-screenshots
+          path: build/preview-screenshots
+          if-no-files-found: error

@@ -107,7 +107,7 @@
       "delta": [
         0,
         0,
-        18
+        50
       ]
     },
     {
@@ -121,24 +121,20 @@
       "delta": [
         0,
         0,
-        25
+        98
       ]
     },
     {
       "id": "front-controls",
-      "label": "D-pad and front buttons",
+      "label": "D-pad and seat",
       "names": [
         "Navigation_pad_seat",
-        "Directional_navigation_pad",
-        "Camera_shutter_and_Home_collar",
-        "Camera_shutter_and_Home",
-        "Terra_microphone_button_collar",
-        "Terra_microphone_button"
+        "Directional_navigation_pad"
       ],
       "delta": [
         0,
         0,
-        30
+        113
       ]
     },
     {
@@ -149,7 +145,7 @@
         "Scroll_wheel_rotor"
       ],
       "delta": [
-        -18,
+        -33,
         0,
         0
       ]
@@ -163,8 +159,8 @@
       ],
       "delta": [
         0,
-        22,
-        -18
+        37,
+        -15
       ]
     },
     {
@@ -182,9 +178,11 @@
       ]
     },
     {
-      "id": "rear-details",
-      "label": "Speaker grille and USB-C details",
+      "id": "rear-shell",
+      "label": "Rear shell",
       "names": [
+        "Rear_shell",
+        "Case_seam001",
         "Rear_speaker_slot_1",
         "Rear_speaker_slot_2",
         "Rear_speaker_slot_3",
@@ -192,46 +190,12 @@
         "Rear_speaker_slot_5",
         "Rear_speaker_slot_6",
         "Rear_speaker_slot_7",
-        "Rear_speaker_slot_8",
-        "USB-C_port_surround",
-        "USB-C_recessed_opening",
-        "USB-C_connector_tongue",
-        "Bottom_grille_-1_0",
-        "Bottom_grille_-1_1",
-        "Bottom_grille_-1_2",
-        "Bottom_grille_-1_3",
-        "Bottom_grille_-1_4",
-        "Bottom_grille_-1_5",
-        "Bottom_grille_-1_6",
-        "Bottom_grille_-1_7",
-        "Bottom_grille_-1_8",
-        "Bottom_grille_1_0",
-        "Bottom_grille_1_1",
-        "Bottom_grille_1_2",
-        "Bottom_grille_1_3",
-        "Bottom_grille_1_4",
-        "Bottom_grille_1_5",
-        "Bottom_grille_1_6",
-        "Bottom_grille_1_7",
-        "Bottom_grille_1_8"
-      ],
-      "delta": [
-        0,
-        -22,
-        -12
-      ]
-    },
-    {
-      "id": "rear-shell",
-      "label": "Rear shell",
-      "names": [
-        "Rear_shell",
-        "Case_seam001"
+        "Rear_speaker_slot_8"
       ],
       "delta": [
         0,
         0,
-        -20
+        -105
       ]
     },
     {
@@ -246,6 +210,54 @@
         0,
         0
       ]
+    },
+    {
+      "id": "shutter",
+      "label": "Shutter button and collar",
+      "names": [
+        "Camera_shutter_and_Home_collar",
+        "Camera_shutter_and_Home"
+      ],
+      "delta": [
+        0,
+        0,
+        108
+      ]
+    },
+    {
+      "id": "terra",
+      "label": "Terra button and collar",
+      "names": [
+        "Terra_microphone_button_collar",
+        "Terra_microphone_button"
+      ],
+      "delta": [
+        0,
+        0,
+        108
+      ]
     }
-  ]
+  ],
+  "internal_explode_mm": {
+    "board": [
+      0,
+      0,
+      -34
+    ],
+    "battery": [
+      0,
+      0,
+      -72
+    ],
+    "display": [
+      0,
+      0,
+      82
+    ],
+    "harness": [
+      27,
+      0,
+      -52
+    ]
+  }
 }

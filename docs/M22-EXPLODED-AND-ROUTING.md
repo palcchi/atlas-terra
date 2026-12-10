@@ -14,22 +14,7 @@ This is a digital engineering draft. The interactive page uses the original Blen
 
 The datum is at the device centre: X right, Y up, Z out from the screen. Offsets are translations from each group's assembled home position.
 
-| Group | Parts | Translation (mm) |
-|---|---:|---:|
-| Front shell | 2 | 0, 0, +18 |
-| Display stack | 3 | 0, 0, +25 |
-| D-pad and front buttons | 6 | 0, 0, +30 |
-| Thin scroll wheel | 2 | −18, 0, 0 |
-| Camera housing and hinge | 2 | 0, +22, −18 |
-| Strap ring | 3 | +18, +18, 0 |
-| Speaker grille and USB-C details | 29 | 0, −22, −12 |
-| Rear shell | 2 | 0, 0, −20 |
-| Side power and controls | 2 | +18, 0, 0 |
-| Main PCB (KiCad M20 placement) | 1 group | +32, 0, −8 |
-| LP475085 battery envelope | 1 | −24, 0, −2 |
-| Battery keep-out envelope | 1 | −24, 0, −2 |
-| Display envelope | 1 | 0, 0, +22 |
-| Battery lead channel | 1 | +30, 0, −5 |
+Current group membership and movement vectors are defined in [assembly.json](../assets/engineering/m22/assembly.json). The rear slots travel with the shell. Bottom port openings stay on the midframe.
 
 Rigid group animation does not demonstrate hinge sweep, flex-cable routing, fatigue, or assembly tolerance.
 
