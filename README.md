@@ -2,6 +2,8 @@
 
 Atlas is an industrial design concept for an iPod-sized device that brings a camera, music playback, and the Terra assistant into a pocket form. Its design study asks how a small number of distinct physical controls can cover those actions. **Atlas** is the product name, **Terra** is the assistant, and **atlas-terra** is the repository.
 
+- [Live engineering preview — camera hinge, animated teardown and PCB copper inspection](https://palcchi.github.io/atlas-terra/engineering-m20.html)
+- [Compact mainboard KiCad project](electronics/kicad/m23/) and [populated STEP assembly](assets/engineering/m23/atlas-populated-assembly.step.gz)
 - [Portfolio case study](https://www.valliant.works/studycase/atlas)
 - [Original Figma design](https://www.figma.com/design/wk9kOcwTPmuqGD1WT8W6J5/-1-Project?node-id=0-1)
 - [Product brief, controls, and interaction states](docs/PRODUCT.md)
@@ -49,11 +51,13 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M15 ESP32-P4 firmware](firmware/esp32p4_atlas/) — native renderer build passes; panel and physical performance not tested.
 - [M16 P4 SDMMC probe](firmware/esp32p4_sd_probe/) — reference-board read-only storage probe builds; real card and final mainboard untested.
 
-Current status: real partial schematic and native firmware builds exist. The complete mainboard, routed PCB, manufacturing CAD/package, physical thermal and battery tests, and verified populated STEP remain blocked. Do not treat the GLB as dimensioned CAD or the partial core schematic as fabrication-ready.
+The compact board has 68 copper segments across 32 local connections. The [KiCad report](assets/engineering/m23/drc.rpt) records 205 open connections. The [assembly check](assets/engineering/m23/populated-clearance.json) still finds contact with the 3 mm display envelope. Power integration, complete routing, final panel and battery fit, and hardware testing are open. Fabrication release is blocked.
+
+The [camera sweep](assets/engineering/m22/camera-sweep.json) checks the moving housing and optics against the exterior at 181 positions. A concentric relief gives the housing approximately 0.25 mm radial clearance to the fixed cap. The pin, bushing, camera flex and tolerance stack still need engineering. Select **Camera hinge** in the live preview to inspect the motion.
 
 ## Start detailing the model
 
-Open [atlas.blend](assets/models/atlas.blend) in Blender 4.3 or later. It contains editable geometry, materials, packaged textures, hardware anchors, and the imported camera animation. This is a Blender scene reconstructed from the exported GLB. The project also includes the [canonical portfolio GLB](assets/models/atlas.glb) as it was published.
+Open [atlas.blend](assets/models/atlas.blend) in Blender 4.3 or later. It contains editable geometry, materials, packaged textures, hardware anchors, and the imported camera animation. This is a Blender scene reconstructed from the exported GLB. The project also includes the [canonical portfolio GLB](assets/models/atlas.glb) used by the live preview.
 
 Use the [design board](assets/reference/atlas-design-board.png) and the separate front, rear, and side views in [assets/reference](assets/reference/) for shape review. Housing, wheel, and camera objects are individually editable. Preserve the named parts listed in [Viewer maintenance](docs/VIEWER.md) when you make a web export.
 
