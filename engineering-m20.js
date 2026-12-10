@@ -44,6 +44,73 @@ function start(){
   const legacyFrame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...OLD_TARGET)),new THREE.LineBasicMaterial({color:0xd8793a,transparent:true,opacity:.6}));
   scene.add(bodyFrame,packageFrame,legacyFrame);packageFrame.visible=false;legacyFrame.visible=false;
 
+  const caseAssembly=new THREE.Group();
+  scene.add(caseAssembly);
+  const caseMotion={
+    Frame:[0,0,0], 'Front cover':[0,0,46], 'Rear cover':[0,0,-98],
+    Fasteners:[0,0,-122], 'Wheel bearings':[-30,0,8], 'Wheel carrier':[-19,0,0],
+    'Button guides':[0,0,62], 'Button plungers':[0,0,85], 'Hinge mounts':[0,20,-10],
+    'Hinge clip':[17,20,-10], 'Hinge pin':[-22,20,-10], 'Hinge barrel':[0,34,-15],
+    'Speaker seal':[0,0,-79], 'Power slider':[13,0,0]
+  };
+  const inspections={
+    'Camera hinge':['Hinge mounts','Hinge barrel','Hinge pin','Hinge clip'],
+    'Scroll wheel':['Wheel bearings','Wheel carrier'],
+    'Front buttons':['Button guides','Button plungers'],
+    'Power slider':['Power slider'],
+    'Rear cover':['Rear cover','Speaker seal','Fasteners']
+  };
+  const caseParts=[];
+  const controlFaces=[];
+  function registerControlFaces(root){
+    const names=[
+      ['Scroll_wheel_rotor','Scroll wheel',[-33,0,0]],
+      ['Directional_navigation_pad','Front buttons',[0,0,113]],
+      ['Camera_shutter_and_Home','Front buttons',[0,0,108]],
+      ['Terra_microphone_button','Front buttons',[0,0,108]],
+      ['Power_key','Power slider',[18,0,0]]
+    ];
+    root.updateMatrixWorld(true);
+    for(const [name,group,delta] of names){
+      const original=root.getObjectByName(name);
+      if(!original)continue;
+      const copy=original.clone(true);
+      original.matrixWorld.decompose(copy.position,copy.quaternion,copy.scale);
+      caseAssembly.add(copy);
+      copy.visible=false;
+      controlFaces.push({obj:copy,group,home:copy.position.clone(),delta:v3(delta)});
+    }
+  }
+  function moveCase(progress){
+    for(const part of caseParts)part.obj.position.copy(part.home).addScaledVector(part.delta,progress);
+  }
+  function inspectCase(refocus){
+    const choice=$('#case-group').value;
+    const groups=inspections[choice];
+    const shown=caseParts.filter(part=>!groups||groups.includes(part.group));
+    for(const part of caseParts)part.obj.visible=shown.includes(part);
+    const progress=Number($('#case-open').value)/100;
+    moveCase(progress);
+    for(const face of controlFaces){
+      face.obj.visible=choice===face.group;
+      face.obj.position.copy(face.home).addScaledVector(face.delta,progress);
+    }
+    $('#case-percent').textContent=Math.round(progress*100)+'%';
+    $('#case-parts').textContent=groups?shown.map(part=>part.label).join(' · '):shown.length+' CAD parts';
+    if(refocus && shown.length){
+      const bounds=new THREE.Box3();
+      for(const part of shown)bounds.expandByObject(part.obj);
+      for(const face of controlFaces)if(face.obj.visible)bounds.expandByObject(face.obj);
+      const target=bounds.getCenter(new THREE.Vector3());
+      const distance=Math.max(22,bounds.getSize(new THREE.Vector3()).length()*1.7/Math.min(1,camera.aspect));
+      controls.target.copy(target);
+      camera.position.copy(target).addScaledVector(new THREE.Vector3(.55,.36,1).normalize(),distance);
+      controls.update();
+    }
+    requestRender();
+  }
+  $('#case-group').onchange=()=>{ $('#case-open').value=0;inspectCase(true); };
+  $('#case-open').oninput=()=>inspectCase(true);
   const pcbBase=new THREE.Vector3(0,-15,.9);
   let metadata=null,fit=null,extLoaded=false,boardLoaded=false,mode='assembly';
   let explosion=0,playing=false,direction=1,scaleFactor=1;
@@ -159,6 +226,12 @@ function start(){
       setExplodeProgressText();
     }
     mode=next;
+    caseAssembly.visible=['case','explode','assembly'].includes(mode);
+    const mid=exterior.getObjectByName('Mid-frame');
+    if(mid)mid.visible=!(mode==='explode'&&caseParts.length);
+    for(const part of caseParts)part.obj.visible=true;
+    for(const face of controlFaces)face.obj.visible=false;
+    $('#case-panel').hidden=mode!=='case';
     updateGuide();
     if (next!=='camera')setCameraAngle(0);
     $('#camera-panel').hidden=next!=='camera';
@@ -166,7 +239,7 @@ function start(){
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     const exteriorMode=['assembly','explode','exterior','camera'].includes(mode);
     exterior.visible=exteriorMode&&extLoaded;
-    board.visible=!['exterior','camera'].includes(mode)&&boardLoaded;
+    board.visible=!['case','exterior','camera'].includes(mode)&&boardLoaded;
     fitParts.visible=mode==='fit'||mode==='explode';
     bodyFrame.visible=mode!=='pcb'&&mode!=='exterior'&&$('#frame').getAttribute('aria-pressed')==='true';
     legacyFrame.visible=bodyFrame.visible&&$('#legacy').getAttribute('aria-pressed')==='true';
@@ -196,9 +269,11 @@ function start(){
       }
       controls.update();
     }
+    if(mode==='case')inspectCase(true);
   }
 
   function setExplodeProgress(f){
+    moveCase(f);
     explosion=f;
     for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,f);
     for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,f);
@@ -285,6 +360,7 @@ function start(){
     const caseNode=model.getObjectByName('Mid-frame')||model.getObjectByName('Front shell');
     const caseDims=dimensions(caseNode);scaleFactor=104/caseDims.y;model.scale.setScalar(scaleFactor);model.updateMatrixWorld(true);
     const datum=center(caseNode);model.position.sub(datum);model.updateMatrixWorld(true);
+    registerControlFaces(model);
     extLoaded=true;
     hinge=model.getObjectByName('Camera_hinge');
     if(hinge && g.animations.some(clip=>clip.name==='Camera flip')){
@@ -391,7 +467,18 @@ function start(){
     obj.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI);obj.position.z-=.755;obj.updateMatrixWorld(true);board.add(obj);return dimensions(board);
   }
 
-  Promise.allSettled([fitJob,boardJob,modelJob]).then(results=>{
+  const caseJob=new GLTFLoader().loadAsync('./assets/engineering/case/case.glb').then(({scene:model})=>{
+    for(const obj of [...model.children]){
+      const group=obj.userData.group;
+      if(!caseMotion[group])throw Error('Unknown case group '+group);
+      // Convert from glTF metres to assembly mm and keep motion in assembly units.
+      obj.scale.multiplyScalar(1000);
+      caseAssembly.add(obj);
+      caseParts.push({obj,group,label:obj.userData.name||obj.name,home:obj.position.clone(),delta:v3(caseMotion[group])});
+    }
+    $('[data-mode=case]').disabled=false;
+  });
+  Promise.allSettled([fitJob,boardJob,modelJob,caseJob]).then(results=>{
     setMode('assembly');
     $('#glb-download').href=raw+'atlas-m20.glb';
     status.textContent=boardLoaded?`${metadata.fixture?'Compact board':'Bench board'} · ${metadata.routed_tracks||0} copper segments · engineering draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';

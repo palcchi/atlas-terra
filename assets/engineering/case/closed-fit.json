@@ -1,0 +1,7 @@
+{
+  "parts": 24,
+  "pairs": 276,
+  "threshold_mm3": 0.001,
+  "contacts": [],
+  "scope": "Case study solids only at nominal closed pose. PCB, cell, switch hardware, flex and moving sweep excluded."
+}
