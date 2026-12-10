@@ -8,6 +8,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import pcbnew as k
 from control_routes import ROUTES, add_routes
+from ground_return import add_ground_return, update_layout
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "m22"
@@ -100,7 +101,8 @@ gauge_model = "${KIPRJMOD}/models/MAX17048G-T822-3.step"
 board.FindFootprintByReference("U7").Models()[0].m_Filename = gauge_model
 entries["U7"]["model_paths"] = [gauge_model]
 add_routes(board)
-manifest["routed_tracks"] = len(list(board.GetTracks()))
+add_ground_return(board)
+update_layout(manifest, board)
 manifest["local_routes"].extend(f"{net}: {src} to {dst}" for net, src, dst, _ in ROUTES)
 (HERE/"layout.json").write_text(json.dumps(manifest,indent=2)+"\n")
 k.SaveBoard(str(HERE/"atlas-compact.kicad_pcb"),board)
