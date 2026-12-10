@@ -7,7 +7,7 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 68,
+  "routed_tracks": 89,
   "copper_zones": [
     {
       "net": "GND",
@@ -48,7 +48,11 @@
     "GAUGE_CELL_TEST: U7.3 to J9.1",
     "GAUGE_IO_TEST: R41.1 to R43.1",
     "GAUGE_IO_TEST: R43.1 to J10.1",
-    "GAUGE_IO_TEST: R42.1 to R41.1"
+    "GAUGE_IO_TEST: R42.1 to R41.1",
+    "REG_ENABLE: J8.2 to R40.1",
+    "REG_ENABLE: J8.2 to U6.1",
+    "CHG_ILIM: U8.10 to R44.1",
+    "CHG_STAT_N: R50.2 to J12.5"
   ],
   "component_count": 145,
   "footprints": [
