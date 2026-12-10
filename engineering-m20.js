@@ -136,7 +136,7 @@ function start(){
       .filter(([, angles])=>angles.includes(degrees)).map(([pair])=>pair.split(' / ')[1]);
     $('#camera-contact').textContent=hits.length
       ? `Sampled contact with ${hits.join(', ')}. Cap fit and flex remain open.`
-      : 'No sampled exterior contact at this angle. Cap fit and flex remain open.';
+      : 'No sampled exterior contact at this angle. Housing relief allowance: 0.25 mm. Pin, bushing and flex remain unverified.';
   }
   $('#camera-angle').oninput=e=>setCameraAngle(Number(e.target.value));
 
@@ -318,6 +318,13 @@ function start(){
     }
     return fetchJSON('placement.json');
   })().then(async m=>{
+    const routes=m.local_routes || [];
+    $('#route-count').textContent=`${routes.length} local connections · ${m.routed_tracks || 0} copper segments`;
+    $('#route-list').replaceChildren(...routes.map(route=>{
+      const item=document.createElement('li');
+      item.textContent=route;
+      return item;
+    }));
     metadata=m;const model=(await new GLTFLoader().loadAsync(raw+'atlas-m20.glb')).scene;const size=orientBoard(model);
     $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
     $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
@@ -336,7 +343,7 @@ function start(){
   Promise.allSettled([fitJob,boardJob,modelJob]).then(results=>{
     setMode('assembly');
     $('#glb-download').href=raw+'atlas-m20.glb';
-    status.textContent=boardLoaded?`${metadata.fixture?'Compact board':'Bench board'} · ${metadata.routed_tracks||0} routed tracks · engineering draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
+    status.textContent=boardLoaded?`${metadata.fixture?'Compact board':'Bench board'} · ${metadata.routed_tracks||0} copper segments · engineering draft`:'PCB export unavailable; original exterior only. Check CI artifacts.';
     if(!extLoaded)status.textContent='Exterior could not load. Select PCB only or download the files below.';
     if(boardLoaded)$('#pcb-fallback').hidden=true;else $('#pcb-fallback').hidden=false;
     const failed=results.filter(r=>r.status==='rejected');if(failed.length)console.warn(failed);

@@ -1,5 +1,6 @@
 """Export the Atlas exterior, thin wheel and revised camera pivot."""
 import bpy
+from math import hypot, pi, cos
 from pathlib import Path
 from mathutils import Vector
 
@@ -32,6 +33,33 @@ for child, pose in child_poses:
     child.matrix_world = pose
 hinge["atlas_pivot_lift_mm"] = target_lift_mm
 bpy.context.view_layer.update()
+# A cylindrical relief in the moving housing clears the complete swept
+# envelope of the fixed cap. Vertices of a convex polygonal cutter lie on
+# the circumcircle, so compensate for the smaller radius at its facets.
+housing = bpy.data.objects["Moving camera body"]
+cap = bpy.data.objects["Camera hinge cap"]
+if "atlas_cap_relief_mm" not in housing:
+    axis = hinge.matrix_world.translation.copy()
+    cap_vertices = [cap.matrix_world @ v.co for v in cap.data.vertices]
+    cap_radius = max(hypot(v.y-axis.y, v.z-axis.z) for v in cap_vertices)
+    margin_mm = 0.25  # provisional radial allowance in the visual model
+    radius = (cap_radius + margin_mm * case_height / 104) / cos(pi / 96)
+    housing_x = [(housing.matrix_world @ v.co).x for v in housing.data.vertices]
+    centre_x = (max(housing_x) + min(housing_x)) / 2
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius,
+        depth=max(housing_x)-min(housing_x)+0.1, rotation=(0,pi/2,0),
+        location=(centre_x,axis.y,axis.z))
+    cutter = bpy.context.object
+    relief = housing.modifiers.new("Fixed cap sweep relief", "BOOLEAN")
+    relief.operation = "DIFFERENCE"
+    relief.solver = "EXACT"
+    relief.object = cutter
+    bpy.context.view_layer.objects.active = housing
+    bpy.ops.object.modifier_apply(modifier=relief.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    if not housing.data.polygons:
+        raise RuntimeError("Empty camera body after relief")
+    housing["atlas_cap_relief_mm"] = margin_mm
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(source))
 bpy.ops.object.select_all(action="SELECT")
