@@ -1,0 +1,38 @@
+name: P4 stationary camera probe
+on:
+  push:
+    paths:
+      - 'firmware/esp32p4_camera_sd/**'
+      - 'firmware/storage/atlas_photo.*'
+      - '.github/workflows/p4-camera.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: espressif/esp-video-components
+          ref: 595d71c4fbfd948a2555074e1c9b79a032bd2a00
+          path: vendor-build/esp-video-components
+      - name: Cross-compile camera and JPEG-to-SD probe
+        working-directory: firmware/esp32p4_camera_sd
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          export ATLAS_ESP_VIDEO="$GITHUB_WORKSPACE/vendor-build/esp-video-components"
+          idf.py set-target esp32p4
+          idf.py build
+          idf.py size
+          cd build
+          python -m esptool --chip esp32p4 merge_bin -o atlas-camera-ev-flash.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-camera-ev
+          path: |
+            firmware/esp32p4_camera_sd/build/atlas-camera-ev-flash.bin
+            firmware/esp32p4_camera_sd/build/flash_args
+            firmware/esp32p4_camera_sd/dependencies.lock
+          if-no-files-found: error

@@ -20,7 +20,7 @@ int atlas_photo_save(const char *directory,const uint8_t *jpeg,size_t length,
   /* Never overwrite an existing photo, even if a prior capture was interrupted. */
   if(stat(complete,&st)==0)continue;
   if(errno!=ENOENT)return -6;
-  if(stat(temp,&st)==0)return -7; /* stale partial: manual recover required */
+  if(stat(temp,&st)==0)continue; /* Preserve interrupted captures and allocate another slot. */
   if(errno!=ENOENT)return -8;
   if(out_path&&out_capacity<(size_t)n+1u)return -9;
   FILE *f=fopen(temp,"wb");

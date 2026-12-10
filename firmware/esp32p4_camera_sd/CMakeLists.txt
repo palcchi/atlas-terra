@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+set(video "$ENV{ATLAS_ESP_VIDEO}")
+if(NOT EXISTS "${video}/esp_video/examples/common_components/example_video_common")
+    message(FATAL_ERROR "Set ATLAS_ESP_VIDEO to the pinned esp-video-components checkout in README.md")
+endif()
+set(EXTRA_COMPONENT_DIRS "${video}/esp_video" "${video}/esp_video/examples/common_components/example_video_common")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(atlas_camera_ev)

@@ -23,7 +23,15 @@ int main(void){
  char tiny[1];
  assert(atlas_photo_save(dir,miniature,sizeof(miniature),tiny,sizeof(tiny))==-9);
  assert(atlas_photo_save("/missing/atlas",miniature,sizeof(miniature),NULL,0)==-4);
- assert(unlink(first)==0&&unlink(second)==0&&rmdir(dir)==0);
+ char stale[256], recovered[256];
+ snprintf(stale,sizeof(stale),"%s/IMG00003.TMP",dir);
+ FILE *partial=fopen(stale,"wb"); assert(partial);
+ assert(fwrite("partial",1,7,partial)==7 && fclose(partial)==0);
+ assert(atlas_photo_save(dir,miniature,sizeof(miniature),recovered,sizeof(recovered))==0);
+ assert(strstr(recovered,"IMG00004.JPG")!=NULL);
+ assert(stat(stale,&st)==0 && st.st_size==7);
+ assert(unlink(first)==0 && unlink(second)==0 && unlink(stale)==0 && unlink(recovered)==0);
+ assert(rmdir(dir)==0);
  puts("Atlas M8 image-file storage tests: PASS (marker/path/rename only)");
  return 0;
 }
