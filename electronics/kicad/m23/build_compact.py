@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import pcbnew as k
+from control_routes import ROUTES, add_routes
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "m22"
@@ -59,7 +60,7 @@ assert len(fixture)==13
 manifest.update(revision="M23-FIXTURE-PAD-DRAFT", fixture=fixture)
 manifest["warnings"] = [w for w in manifest["warnings"] if "bench headers retained" not in w]
 manifest["warnings"].append("Bare fixture lands require a mating jig. J8 enable and J15 key require external contacts. Fixture current capacity remains unqualified.")
-(HERE/"layout.json").write_text(json.dumps(manifest,indent=2)+"\n")
+
 (HERE/"atlas-compact.kicad_sch").write_text(schematic.replace('(project "atlas_m20_power_integration"', '(project "atlas-compact"'))
 shutil.copyfile(BASE/"atlas-mainboard.kicad_pro", HERE/"atlas-compact.kicad_pro")
 (HERE/"fp-lib-table").write_text((BASE/"fp-lib-table").read_text().rstrip()[:-1] +
@@ -95,6 +96,10 @@ for fp in board.GetFootprints():
             pad.SetNet(special[expected])
         if pad.GetNetname()!=expected:
             raise ValueError(f"{ref}.{pad.GetNumber()}: {pad.GetNetname()} differs from schematic {expected}")
+add_routes(board)
+manifest["routed_tracks"] = len(list(board.GetTracks()))
+manifest["local_routes"].extend(f"{net}: {src} to {dst}" for net, src, dst, _ in ROUTES)
+(HERE/"layout.json").write_text(json.dumps(manifest,indent=2)+"\n")
 k.SaveBoard(str(HERE/"atlas-compact.kicad_pcb"),board)
 # KiCad CLI refills the saved board using the matching project's design rules.
 subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--refill-zones", "--save-board", "-o",

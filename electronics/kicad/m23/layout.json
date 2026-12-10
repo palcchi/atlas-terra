@@ -7,7 +7,7 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 18,
+  "routed_tracks": 68,
   "copper_zones": [
     {
       "net": "GND",
@@ -34,7 +34,21 @@
     "SYS_3V3: C11.1 to C2.1",
     "SYS_3V3: C17.1 to C10.1",
     "SYS_3V3: U2.4 to C15.1",
-    "REG_3V3_TEST: U6.7 to C47.1"
+    "REG_3V3_TEST: U6.7 to C47.1",
+    "USB_CC2: J4.B5 to R30.1",
+    "USB_CC1: J4.A5 to R29.1",
+    "POWER_KEY_N: U1.8 to J15.1",
+    "GAUGE_SDA: U7.8 to R41.2",
+    "GAUGE_SDA: R41.2 to J10.2",
+    "GAUGE_SCL: U7.7 to J10.3",
+    "GAUGE_ALRT: U7.5 to J10.4",
+    "GAUGE_CELL_TEST: U7.2 to U7.3",
+    "GAUGE_CELL_TEST: U7.2 to C49.1",
+    "POWER_KEY_N: R61.2 to J15.1",
+    "GAUGE_CELL_TEST: U7.3 to J9.1",
+    "GAUGE_IO_TEST: R41.1 to R43.1",
+    "GAUGE_IO_TEST: R43.1 to J10.1",
+    "GAUGE_IO_TEST: R42.1 to R41.1"
   ],
   "component_count": 145,
   "footprints": [

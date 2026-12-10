@@ -681,8 +681,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "atlas-mainboard.kicad_sch",
-        "name": "atlas-mainboard",
+        "filename": "atlas-compact.kicad_sch",
+        "name": "atlas-compact",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]
