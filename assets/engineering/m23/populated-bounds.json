@@ -8,7 +8,7 @@
   "component_bounds_outside_candidate_cavity_mm": {},
   "component_bounds_intersecting_battery_reserve": [],
   "mesh_bounds_intersecting_provisional_display": {
-    "=>[0:1:1:15]": {
+    "=>[0:1:1:28]": {
       "aabb_overlap_mm": [
         10.3,
         3.9,
@@ -16,7 +16,7 @@
       ],
       "front_extent_mm": 4.49
     },
-    "=>[0:1:1:21]": {
+    "=>[0:1:1:34]": {
       "aabb_overlap_mm": [
         2.8,
         2.2,

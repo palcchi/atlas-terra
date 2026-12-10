@@ -1742,7 +1742,7 @@
       "value": "MAX17048G+T10",
       "dnp": false,
       "model_paths": [
-        "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step"
+        "${KIPRJMOD}/models/MAX17048G-T822-3.step"
       ],
       "x_mm": 40.0,
       "y_mm": 36.0,
@@ -1753,7 +1753,7 @@
         41.655,
         37.275
       ],
-      "library_model_available": false
+      "library_model_available": true
     },
     {
       "ref": "J6",
@@ -2871,12 +2871,11 @@
     "L1",
     "U5",
     "U6",
-    "U7",
     "L2",
     "L3"
   ],
-  "library_model_available_count": 115,
+  "library_model_available_count": 116,
   "dnp_count": 10,
-  "glb_meshes": 121,
-  "source_commit": "e9d00d61167e2b0c9cab7286ed6ba9c01247a9da"
+  "glb_meshes": 132,
+  "source_commit": "51a77a2942e1c53ca13a91b9e299696b762c317f"
 }
