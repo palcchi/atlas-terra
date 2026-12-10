@@ -16,14 +16,18 @@
     64.0,
     1.51
   ],
+  "populated_step_included": false,
   "rigid_clearance_mm": {
     "battery_reserve_to_pcb_substrate": 0.395,
     "battery_reserve_to_display": 3.25,
     "battery_reserve_to_cable_channel": 1.25,
     "pcb_substrate_to_cable_channel": 2.781
   },
-  "rigid_overlap_pairs": [],
-  "status": "Rigid-envelope check only. Does not validate populated component heights, swelling, flex fatigue, heat, fasteners or assembly tolerance.",
+  "rigid_contact_pairs": [],
+  "populated_clearance_pass": null,
+  "thin_display_envelope_study": null,
+  "fabrication_allowed": false,
+  "status": "Rigid-envelope check only. Coverage is limited to the supplied CAD. Missing packages, swelling, flex fatigue, heat, fasteners and production tolerances require separate checks.",
   "battery": {
     "part": "Cellevia LP475085",
     "drawing": "FD_5172_31 Rev 3",

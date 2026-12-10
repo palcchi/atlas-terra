@@ -7,5 +7,23 @@
   ],
   "component_bounds_outside_candidate_cavity_mm": {},
   "component_bounds_intersecting_battery_reserve": [],
+  "mesh_bounds_intersecting_provisional_display": {
+    "=>[0:1:1:15]": {
+      "aabb_overlap_mm": [
+        10.3,
+        3.9,
+        1.49
+      ],
+      "front_extent_mm": 4.49
+    },
+    "=>[0:1:1:21]": {
+      "aabb_overlap_mm": [
+        2.8,
+        2.2,
+        0.29
+      ],
+      "front_extent_mm": 3.29
+    }
+  },
   "scope": "Published package meshes only. Empty entries do not clear missing components, leads, curved cavity walls, tolerance or swelling."
 }

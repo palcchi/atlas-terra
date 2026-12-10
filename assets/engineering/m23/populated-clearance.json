@@ -1,0 +1,81 @@
+{
+  "units": "mm",
+  "revision": "M22 source-proportioned packaging candidate",
+  "outer_body": [
+    74.46,
+    104,
+    15.75
+  ],
+  "inner_envelope": [
+    72.06,
+    101.6,
+    13.35
+  ],
+  "pcb_step_import_bounds": [
+    52.0,
+    64.0,
+    1.51
+  ],
+  "populated_step_included": true,
+  "rigid_clearance_mm": {
+    "battery_reserve_to_pcb_substrate": 0.395,
+    "battery_reserve_to_display": 3.25,
+    "battery_reserve_to_cable_channel": 1.25,
+    "pcb_substrate_to_cable_channel": 2.781,
+    "populated_pcb_to_battery_reserve": 0.395,
+    "populated_pcb_to_lcd_envelope": 0.0,
+    "populated_pcb_to_lead_channel": 2.781
+  },
+  "rigid_contact_pairs": [
+    [
+      "populated_pcb",
+      "lcd_envelope"
+    ]
+  ],
+  "populated_clearance_pass": false,
+  "thin_display_envelope_study": {
+    "size_mm": [
+      66.769,
+      50.769,
+      1.1
+    ],
+    "centre_mm": [
+      -0.154,
+      22,
+      5.45
+    ],
+    "populated_pcb_clearance_mm": 0.41,
+    "status": "Packaging alternative. Panel, bracket, FPC and tolerances not selected."
+  },
+  "fabrication_allowed": false,
+  "status": "Rigid-envelope check only. Coverage is limited to the supplied CAD. Missing packages, swelling, flex fatigue, heat, fasteners and production tolerances require separate checks.",
+  "battery": {
+    "part": "Cellevia LP475085",
+    "drawing": "FD_5172_31 Rev 3",
+    "capacity_mAh_min": 2500,
+    "nominal_voltage_V": 3.7,
+    "charge_voltage_V": 4.2,
+    "max_continuous_discharge_A": 2.5,
+    "max_rapid_charge_A": 1.25,
+    "protected_pack": true,
+    "pack_ntc": false,
+    "external_ntc": "10 kOhm B3435, bonded to pack and routed to charger TS input; exact thermistor MPN pending validation",
+    "size_max": [
+      50.5,
+      85.5,
+      4.9
+    ],
+    "reserve": [
+      51.5,
+      86.5,
+      5.9
+    ],
+    "at": [
+      0,
+      0,
+      -3.2
+    ],
+    "connector_exit": "Y+ end, routed in right-side X channel",
+    "use": "supplier-envelope candidate only; current margin, NTC attachment, connector and supply continuity require qualification"
+  }
+}
