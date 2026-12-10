@@ -1,0 +1,35 @@
+{
+  "housing_outer_width_height_depth_mm": [
+    30.154,
+    36.117,
+    5.169
+  ],
+  "ev_sc2336_carrier": {
+    "source": "https://dl.espressif.com/dl/schematics/esp32-p4-function-ev-board-camera-subboard-pcb-layout.pdf",
+    "drawing_page": 7,
+    "board_width_height_mm": [
+      32,
+      24
+    ],
+    "planar_margin_straight_mm": [
+      -1.846,
+      12.117
+    ],
+    "planar_margin_quarter_turn_mm": [
+      6.154,
+      4.117
+    ],
+    "status": "Planar screen only. Sensor head, populated height, connector access and lens datum unknown."
+  },
+  "waveshare_12039": {
+    "source": "https://www.waveshare.com/product/rpi-zero-v1.3-camera.htm",
+    "supplier_total_length_width_height_mm": [
+      60,
+      11.5,
+      5
+    ],
+    "outer_depth_minus_module_height_mm": 0.169,
+    "status": "Bare-body thickness budget only. Lens bezel, adhesive, carrier, walls, tolerances and dynamic FPC bend remain unqualified."
+  },
+  "scope": "Evaluated exterior mesh at rest in Blender world axes, scaled uniformly to 104 mm front-shell height. Outer bounding boxes do not establish cavity fit."
+}
