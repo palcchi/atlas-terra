@@ -33,7 +33,7 @@ function start(){
   scene.environment=pmrem.fromScene(env,.08).texture;env.dispose();pmrem.dispose();
   scene.add(new THREE.HemisphereLight(0xffffff,0x6e736f,1.2));
   const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(60,110,140);scene.add(light);
-  const camera=new THREE.PerspectiveCamera(40,1,.1,1500);camera.position.set(155,96,250);
+  const camera=new THREE.PerspectiveCamera(40,1,1,1700);camera.position.set(155,96,250);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true;controls.minDistance=24;controls.maxDistance=700;
 
@@ -45,6 +45,7 @@ function start(){
   scene.add(bodyFrame,packageFrame,legacyFrame);packageFrame.visible=false;legacyFrame.visible=false;
 
   const caseAssembly=new THREE.Group();
+  caseAssembly.visible=false;
   scene.add(caseAssembly);
   const caseMotion={
     Frame:[0,0,0], 'Front cover':[0,0,46], 'Rear cover':[0,0,-98],
@@ -198,21 +199,30 @@ function start(){
     rebuildExplodeList();
   }
 
-  let hinge, cameraSweep, displayStudy, stepFitReport;
+  let hinge, cameraSweep, displayStudy, panelStudy, stepFitReport, packagingReport;
   function updateDisplayFit(){
     requestRender();
     const show=mode==='fit' && displayStudy;
     const selection=$('#display-fit').value;
     if(displayStudy)displayStudy.visible=Boolean(show&&selection==='full');
+    if(panelStudy)panelStudy.visible=Boolean(show&&selection==='newhaven');
     const provisional=fitRecords.find(item=>item.id==='display-envelope');
     if (show && provisional) provisional.obj.visible=selection==='legacy';
     if (!show) return;
-    const result=selection==='legacy'
+    const study=packagingReport?.display_studies[selection==='full'?'thin':selection];
+    const legacyResult=selection==='legacy'
       ? stepFitReport?.rigid_clearance_mm.populated_pcb_to_lcd_envelope
       : stepFitReport?.thin_display_envelope_study.populated_pcb_clearance_mm;
-    $('#display-fit-result').textContent=result===undefined
-      ? 'Waiting for the populated STEP clearance report.'
-      : result===0?'Touches the populated PCB.':`${result.toFixed(3)} mm nominal gap to the populated PCB.`;
+    const gap=study?.board_gap_mm??legacyResult;
+    const findings=[];
+    if(study&&study.board_overlap_mm3>packagingReport.threshold_mm3){
+      findings.push(`Overlaps populated PCB solids by ${study.board_overlap_mm3.toFixed(2)} mm³.`);
+    }else if(gap!==undefined){
+      findings.push(gap===0?'Touches the populated PCB.':`${gap.toFixed(3)} mm nominal gap to the populated PCB.`);
+    }
+    if(study?.case_overlap_pairs.length) findings.push('Interference with the CAD case.');
+    if(selection==='newhaven') findings.push('Panel body only. The FPC and mounting are open.');
+    $('#display-fit-result').textContent=findings.join(' ')||'Waiting for the populated STEP clearance report.';
   }
   $('#display-fit').onchange=updateDisplayFit;
   function setCameraAngle(degrees){
@@ -239,9 +249,9 @@ function start(){
       setExplodeProgressText();
     }
     mode=next;
-    caseAssembly.visible=['case','explode','assembly'].includes(mode);
-    const mid=exterior.getObjectByName('Mid-frame');
-    if(mid)mid.visible=!(mode==='explode'&&caseParts.length);
+    // The appearance model and the CAD case share the enclosure datum.
+    // Showing both sets of covers causes their surfaces to fight for depth.
+    caseAssembly.visible=mode==='case';
     for(const part of caseParts)part.obj.visible=true;
     for(const face of controlFaces)face.obj.visible=false;
     $('#case-panel').hidden=mode!=='case';
@@ -276,9 +286,9 @@ function start(){
         controls.target.set(-14,39,0);
         camera.position.set(76,77,-132);
       }
+      controls.maxDistance=mode==='explode'?1400:700;
       if(mode==='explode'){
         camera.position.set(275,108,145).multiplyScalar(Math.max(1,1.35/camera.aspect));
-        controls.maxDistance=1400;
       }
       controls.update();
     }
@@ -423,6 +433,14 @@ function start(){
       if(release.compact){raw=compact;}
       if(release.populatedStep){
         $('#assembly-download').hidden=false;
+        fetchJSON('../case/packaging-fit.json').then(report=>{
+          const panel=report.display_studies?.newhaven;
+          if(!panel)return;
+          packagingReport=report;
+          panelStudy=fitBox(panel.part,panel.size_mm,panel.center_mm,0x925b3d,.62);
+          $('#display-fit option[value=newhaven]').disabled=false;
+          updateDisplayFit();
+        }).catch(error=>console.warn(error));
         fetchJSON('populated-clearance.json').then(report=>{
           stepFitReport=report;
           updateDisplayFit();
@@ -486,6 +504,14 @@ function start(){
       if(!caseMotion[group])throw Error('Unknown case group '+group);
       // Convert from glTF metres to assembly mm and keep motion in assembly units.
       obj.scale.multiplyScalar(1000);
+      obj.traverse(mesh=>{
+        if(mesh.isMesh&&!mesh.geometry.hasAttribute('normal')){
+          // CadQuery tessellates each B-Rep face separately. Its duplicated
+          // edge vertices keep sharp edges when smoothing triangles on a face.
+          mesh.geometry.computeVertexNormals();
+          mesh.material.flatShading=false;
+        }
+      });
       caseAssembly.add(obj);
       caseParts.push({obj,group,label:obj.userData.name||obj.name,home:obj.position.clone(),delta:v3(caseMotion[group])});
     }

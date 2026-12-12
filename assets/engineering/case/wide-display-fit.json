@@ -1,0 +1,42 @@
+{
+  "panel": "NHD-3.5-320240JF-ASXP",
+  "drawing": "https://newhavendisplay.com/content/specs/NHD-3.5-320240JF-ASXP.pdf#page=4",
+  "case_body_mm": [
+    84,
+    104,
+    18.0
+  ],
+  "aperture_mm": [
+    66.769,
+    50.769
+  ],
+  "aperture_y_mm": 20.3,
+  "panel_active_area_mm": [
+    70.08,
+    52.56
+  ],
+  "panel_max_body_mm": [
+    77.1,
+    64.1,
+    3.45
+  ],
+  "panel_center_mm": [
+    -0.15384615384615385,
+    17.75,
+    6.994999999999999
+  ],
+  "nominal_cover_to_panel_front_mm": 0.3,
+  "nominal_support_to_panel_back_mm": 0.2,
+  "shutter_y_change_mm": -6,
+  "display_fit": {
+    "board_gap_mm": 0.78,
+    "board_overlap_mm3": 0,
+    "case_overlap_pairs": []
+  },
+  "hinge_angle_samples": 181,
+  "hinge_intersections": {},
+  "case_package_overlap_pairs": [],
+  "overlap_threshold_mm3": 0.001,
+  "scope": "Rigid fit using maximum LCD body size. FPC, support pads, optics, switches, thermal, tolerance stack, and manufacturing process are open.",
+  "fabrication_allowed": false
+}

@@ -6,7 +6,9 @@ import struct
 import tempfile
 import cadquery as cq
 
-OUT = Path(__file__).resolve().parents[2] / "assets/engineering/case"
+ASSETS = Path(__file__).resolve().parents[2] / "assets/engineering"
+OUT = globals().get("case_output", ASSETS / "case")
+settings = globals().get("case_settings", {})
 OUT.mkdir(parents=True, exist_ok=True)
 assembly = cq.Assembly(name="AtlasCase")
 parts = []
@@ -34,38 +36,60 @@ def add(name,shape,material,group):
 # normalized to the 104 mm height of its front shell.
 scale=104/3.38
 wheel_x,wheel_y,wheel_z=[v*scale for v in (-1.117,.534,.014)]
-rail=box(74.46,104,13.54,(0,0,0),5.4).cut(box(72.06,101.6,15,(0,0,0),4.2))
+width = settings.get("width_mm", 74.46)
+width_offset = (width - 74.46) / 2
+front_offset = settings.get("front_offset_mm", 0)
+front_z = 7.315 + front_offset
+screen_width, screen_height = settings.get("aperture_mm", (66.77, 50.77))
+screen_y = settings.get("aperture_y_mm", .715 * scale)
+shutter_y = -.53 * scale + settings.get("shutter_offset_mm", 0)
+terra_y = -1.21 * scale
+wheel_x -= width_offset
+rear_screw_x = 32.8 + width_offset
+rail=box(width,104,13.54+front_offset,(0,0,front_offset/2),5.4).cut(
+    box(width-2.4,101.6,15+front_offset,(0,0,front_offset/2),4.2))
 for size,at in [((6,13,7.4),(wheel_x-2,wheel_y,wheel_z)),
-                ((5,10,3.4),(36.7,wheel_y,.49)),
+                ((5,10,3.4),(36.7+width_offset,wheel_y,.49)),
                 ((10,5,4.2),(0,-51,0)),((21,9,4),(-.56*scale,1.6725*scale,-.254*scale))]:
     rail=rail.cut(box(*size,at))
-for x in [-32.8,32.8]:
+for x in [-rear_screw_x,rear_screw_x]:
     for y in [-46,46]:
         boss=sleeve(2.35,.95,7.2,(x,y,-3.6))
         rib=box(4.2,1.4,6,(x+(2 if x>0 else -2),y,0))
         rail=rail.union(boss).union(rib).cut(post(.95,9,(x,y,-4.5)))
         add(f"Rear screw {x} {y}",post(.83,6.6,(x,y,-7.2)).union(post(1.65,.7,(x,y,-7.85))).cut(box(2.4,.4,.35,(x,y,-7.79))),steel,"Fasteners")
-channel=json.loads((OUT.parent/'m22/assembly.json').read_text())['harness_reserve']
+channel=json.loads((ASSETS/'m22/assembly.json').read_text())['harness_reserve']
 for sign in (-1,1):
     tab_y=wheel_y+sign*7.6
-    shelf=box(3.6,2,1.2,(-35.1,tab_y,wheel_z-1.15),.4)
-    rail=rail.union(shelf).cut(post(.4,1.5,(-34.25,tab_y,wheel_z-1.8)))
+    shelf=box(3.6,2,1.2,(-35.1-width_offset,tab_y,wheel_z-1.15),.4)
+    rail=rail.union(shelf).cut(post(.4,1.5,(-34.25-width_offset,tab_y,wheel_z-1.8)))
 rail=rail.cut(box(*(v+.30 for v in channel['size']),channel['at'],.55))
+if (panel_seat := settings.get("panel_seat")):
+    inside_wall_x = width / 2 - 1.2
+    shelf_outer_x = inside_wall_x + .30
+    shelf_inner_x = panel_seat["support_inner_x_mm"]
+    for sign in (-1,1):
+        for y in panel_seat["support_y_mm"]:
+            shelf = box(shelf_outer_x-shelf_inner_x,8,.9,
+                        (sign*(shelf_outer_x+shelf_inner_x)/2,y,
+                                panel_seat["support_top_z_mm"]-.45),.35)
+            rail = rail.union(shelf)
 add("Perimeter frame with port openings and four ribbed bosses",rail,alloy,"Frame")
 
 # Inner mouldings follow the exterior outline. Screen and button openings
 # are cut through the front plate. The rear lip nests inside the rail.
-front=box(74.46,104,1.09,(0,0,7.315),5.4)
-front=front.cut(box(66.77,50.77,3,(-.005*scale,.715*scale,7.315),1.8))
-for px,py,r in [(.66,-.53,6.85),(.66,-1.21,6.85),(-.43,-.87,10.8)]:
-    front=front.cut(post(r,3,(px*scale,py*scale,6)))
-for y in (-.53*scale,-1.21*scale):
-    front=front.union(sleeve(7.15,3.3,.47,(.66*scale,y,6.55)))
+front=box(width,104,1.09,(0,0,front_z),5.4)
+front=front.cut(box(screen_width,screen_height,3,(-.005*scale,screen_y,front_z),1.8))
+for x,y,r in [(.66*scale,shutter_y,6.85),(.66*scale,terra_y,6.85),(-.43*scale,-.87*scale,10.8)]:
+    front=front.cut(post(r,3,(x,y,6+front_offset)))
+for y in (shutter_y,terra_y):
+    front=front.union(sleeve(7.15,3.3,.47,(.66*scale,y,6.55+front_offset)))
 add("Front inner face with screen and control apertures",front,polymer,"Front cover")
-rear=box(74.46,104,1.09,(0,0,-7.315),5.4)
-lip=box(71.7,101.24,1,(0,0,-6.27),4).cut(box(70.2,99.74,2,(0,0,-6.27),3.25))
+rear=box(width,104,1.09,(0,0,-7.315),5.4)
+lip=box(width-2.76,101.24,1,(0,0,-6.27),4).cut(
+    box(width-4.26,99.74,2,(0,0,-6.27),3.25))
 rear=rear.union(lip).cut(box(21,13,6,(-.56*scale,1.6725*scale,-.254*scale)))
-for px in (-32.8,32.8):
+for px in (-rear_screw_x,rear_screw_x):
     for py in (-46,46):
         rear=rear.cut(post(1,3,(px,py,-8))).cut(post(1.8,.86,(px,py,-7.96)))
 for offset in (-7,5):
@@ -83,8 +107,8 @@ speaker_xy=(-.005*scale,-.77*scale)
 rear=rear.cut(sleeve(13.95,12.30,.55,(*speaker_xy,-7.05)))
 add("Rear inner cover with register lip and recessed screw seats",rear,polymer,"Rear cover")
 side_y=.534*scale
-add("Power slider inner shoe",box(1.1,7,2.4,(35.82,side_y,.49),.38)
-    .union(box(1.4,2,1.3,(34.8,side_y,.49))),polymer,"Power slider")
+add("Power slider inner shoe",box(1.1,7,2.4,(35.82+width_offset,side_y,.49),.38)
+    .union(box(1.4,2,1.3,(34.8+width_offset,side_y,.49))),polymer,"Power slider")
 # Fork cheeks are joined on their inboard side. Bearing holes share the rotor axis.
 fork=box(1.2,9,5.5,(wheel_x+6.45,wheel_y,wheel_z),.3)
 for z in (-2.45,2.45):
@@ -95,21 +119,21 @@ for z in (-2.45,2.45):
 for sign in (-1,1):
     tab_y=wheel_y+sign*7.6
     fork=fork.union(box(1.2,4.8,1.1,(wheel_x+6.45,wheel_y+sign*5.9,wheel_z)))
-    tab=box(8.35,1.9,1.1,(-31.78,tab_y,wheel_z),.4)
-    fork=fork.union(tab.cut(post(.5,2,(-34.25,tab_y,wheel_z-1))))
+    tab=box(8.35,1.9,1.1,(-31.78-width_offset,tab_y,wheel_z),.4)
+    fork=fork.union(tab.cut(post(.5,2,(-34.25-width_offset,tab_y,wheel_z-1))))
 add("Wheel fork",fork,polymer,"Wheel carrier")
 add("Wheel spindle",post(.78,6.8,(wheel_x,wheel_y,wheel_z-3.4)),steel,"Wheel bearings")
 
-for name,x,y in [("Shutter",.66,-.53),("Terra",.66,-1.21)]:
-    x*=scale;y*=scale
-    add(name+" guide with retention flange",sleeve(3.2,1.75,2.15,(x,y,4.4)).union(sleeve(4.2,1.75,.4,(x,y,6.15))),polymer,"Button guides")
-    add(name+" stepped plunger",post(1.55,2.8,(x,y,4.1)).union(post(2.2,.4,(x,y,3.8))),polymer,"Button plungers")
+x=.66*scale
+for name,y in [("Shutter",shutter_y),("Terra",terra_y)]:
+    add(name+" guide with retention flange",sleeve(3.2,1.75,2.15,(x,y,4.4+front_offset)).union(sleeve(4.2,1.75,.4,(x,y,6.15+front_offset))),polymer,"Button guides")
+    add(name+" stepped plunger",post(1.55,2.8,(x,y,4.1+front_offset)).union(post(2.2,.4,(x,y,3.8+front_offset))),polymer,"Button plungers")
 x,y=-.43*scale,-.87*scale
-rocker=post(6.5,.75,(x,y,5.7)).union(cq.Workplane("XY").sphere(1.25).translate((x,y,5.65)))
+rocker=post(6.5,.75,(x,y,5.7+front_offset)).union(cq.Workplane("XY").sphere(1.25).translate((x,y,5.65+front_offset)))
 for dx,dy in [(5,0),(-5,0),(0,5),(0,-5)]:
-    rocker=rocker.union(post(.95,1.3,(x+dx,y+dy,4.45)))
+    rocker=rocker.union(post(.95,1.3,(x+dx,y+dy,4.45+front_offset)))
 add("D pad rocker with four contact feet",rocker,polymer,"Button plungers")
-add("D pad pivot seat",post(2.5,1.5,(x,y,3.5)).cut(cq.Workplane("XY").sphere(1.4).translate((x,y,5.65))),alloy,"Button guides")
+add("D pad pivot seat",post(2.5,1.5,(x,y,3.5+front_offset)).cut(cq.Workplane("XY").sphere(1.4).translate((x,y,5.65+front_offset))),alloy,"Button guides")
 
 # Coaxial pin, two stationary ears and moving centre sleeve at the Blender pivot.
 hx,hy,hz=[v*scale for v in (-.56,1.6725,-.254)]
