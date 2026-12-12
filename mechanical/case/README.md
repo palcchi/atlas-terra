@@ -13,8 +13,18 @@ Open the [case inspector](https://palcchi.github.io/atlas-terra/engineering-m20.
 Run these commands from the repository root with Python and CadQuery 2.7:
 
     python mechanical/case/check_hinge.py
-    python mechanical/case/check_packaging.py
+    python mechanical/case/check_packaging.py --assembly-out /tmp/atlas-integration-review.step
 
-The first command regenerates the case assets, checks closed pairs and samples the moving hinge leaf from 0 to 180 degrees. The second checks the case against the packaging STEP published in this repository. Both stop on reported overlaps above 0.001 mm³. Touching faces and subthreshold volumes do not fail these checks. The linear separation slider illustrates disassembly. It does not establish insertion order or tool access.
+The first command regenerates the case assets, checks closed pairs and samples the moving hinge leaf from 0 to 180 degrees. The second checks the case against the published populated PCB, battery reserve, lead channel and three display studies. It exports the case and board together in the same millimetre datum. Choose `--display legacy`, `--display thin` or `--display newhaven` to export a different display body. The fit report records all three scenarios. The command exits with an error if the selected assembly has solid interference or the display touches the PCB. The linear separation slider illustrates disassembly. It does not establish insertion order or tool access.
+
+The [packaging report](../../assets/engineering/case/packaging-fit.json) records the measured PCB overlap and gap for each option. The thin model is an unsourced 1.1 mm volume. The Newhaven model uses the maximum flat body dimensions from the manufacturer drawing and omits its FPC, bezel and mounting. U1 is included as a conservative package envelope dimensioned from the Espressif QFN104 drawing. The remaining five unavailable component models still limit the fit result.
 
 The optical housing, sensor, flex, encoder, wheel click spring and tactile switches require a combined mechanism validation. The six missing PCB package models and unresolved PCB-to-LCD contact still limit the overall fit claim. Durability, battery swelling, thread performance, moulding and physical feel require further validation.
+
+## Wider case with the original display aperture
+
+Run `python mechanical/case/build_display_case.py /tmp/atlas-wide-display` to build the **84 × 104 × 18 mm** case and populated review STEP. The 66.769 × 50.769 mm aperture keeps its size and moves 1.7 mm down. The upper shutter moves 6 mm down. The front plane moves forward 2.25 mm, and four ledges below the display reserve 0.20 mm for support pads. The design uses the maximum outline of the [Newhaven NHD-3.5-320240JF-ASXP](https://newhavendisplay.com/content/specs/NHD-3.5-320240JF-ASXP.pdf).
+
+The [wide case fit report](../../assets/engineering/case/wide-display-fit.json) records 0.780 mm nominal clearance to the PCB, zero detected solid overlaps for the LCD body or the tested case packages, and zero hinge-leaf intersections across 181 positions. The camera housing and cables, display flex, support pads, active switch travel, manufacturing tolerances and physical tests remain open.
+
+The display drawing calls for parallel RGB, a 54-contact FFC and a separate constant-current backlight driver. The M23 netlist has no display connector or backlight driver. Its native CSI and DSI pins are unconnected. The wide panel is a mechanical candidate while its display interface, backlight, flex path and connector position are designed.

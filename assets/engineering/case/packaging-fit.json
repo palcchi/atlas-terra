@@ -2,5 +2,69 @@
   "threshold_mm3": 0.001,
   "overlap_pairs": [],
   "case_parts": 24,
-  "scope": "Closed nominal case versus package solids present in published STEP, battery reserve, provisional LCD and lead channel. Volumes sum per solid."
+  "pcb_solids": 163,
+  "missing_populated_library_models": [
+    "U1",
+    "L1",
+    "U5",
+    "U6",
+    "L2",
+    "L3"
+  ],
+  "additional_component_envelopes": {
+    "U1": {
+      "size_mm": [
+        10.2,
+        10.2,
+        0.95
+      ],
+      "center_mm": [
+        -9.0,
+        -2.0,
+        2.13
+      ],
+      "drawing": "https://documentation.espressif.com/esp32-p4_datasheet_en.pdf#page=93"
+    }
+  },
+  "display_studies": {
+    "legacy": {
+      "board_gap_mm": 0.0,
+      "board_overlap_mm3": 41.7423,
+      "case_overlap_pairs": []
+    },
+    "thin": {
+      "board_gap_mm": 0.41,
+      "board_overlap_mm3": 0,
+      "case_overlap_pairs": []
+    },
+    "newhaven": {
+      "board_gap_mm": 0.0,
+      "board_overlap_mm3": 21.4045,
+      "case_overlap_pairs": [],
+      "part": "NHD-2.8-240320AF-CSXP-F",
+      "size_mm": [
+        69.4,
+        50.2,
+        2.59
+      ],
+      "active_area_mm": [
+        57.6,
+        43.2
+      ],
+      "center_mm": [
+        -0.154,
+        22,
+        5.475
+      ],
+      "drawing": "https://newhavendisplay.com/content/specs/NHD-2.8-240320AF-CSXP-F.pdf#page=4",
+      "excluded": [
+        "FPC",
+        "adhesive",
+        "bezel",
+        "installation clearance"
+      ]
+    }
+  },
+  "fabrication_allowed": false,
+  "scope": "Closed nominal assembly using the published STEP solids. The display volumes, leads, and battery are envelopes. This check excludes optical housing, flex, fastener installation, and tolerances."
 }

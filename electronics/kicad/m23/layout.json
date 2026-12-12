@@ -7,7 +7,7 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 111,
+  "routed_tracks": 114,
   "copper_zones": [
     {
       "net": "GND",
@@ -65,7 +65,9 @@
     "CHG_LOGIC_3V3: R47.1 to R50.1",
     "CHG_SDA: J12.2 to U8.6",
     "CHG_SCL: U8.5 to R47.2",
-    "CHG_INT_N: U8.7 to J12.4"
+    "CHG_INT_N: U8.7 to J12.4",
+    "REG_ENABLE: U6.1 to U6.14",
+    "USB_UVLO: R33.2 to R34.1"
   ],
   "component_count": 145,
   "footprints": [
