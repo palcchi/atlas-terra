@@ -1,8 +1,10 @@
-# Atlas stationary camera probe
+# Atlas camera shutter on ESP32-P4
 
-Target the ESP32-P4-Function-EV-Board v1.5 series with its matching SC2336 CSI camera and a formatted, removable microSD. This independent bring-up image uses the evaluation board's GPIO and supply configuration. The custom Atlas mainboard camera connector, flex and sensor power remain open.
+This image targets the ESP32-P4-Function-EV-Board v1.5.2 with its matching SC2336 CSI camera and a preformatted FAT microSD card. It uses the board's BOOT switch on GPIO35 as the shutter after startup. Press BOOT when the monitor reports `Ready` and release it before the next shot. BOOT retains its normal role during reset.
 
-The program requests RGB565, dequeues three frames, encodes the third with the P4 JPEG unit and saves it as an unused /ATLAS/IMGnnnnn.JPG. Mount failure stops capture. Startup formatting and format-on-failure are compile-time errors. The JPEG writer preserves partial TMP files left by interrupted captures. The current diagnostic acquires one image per boot. A stalled sensor can block frame dequeue.
+Each accepted press starts a single shot. Firmware mounts the card, starts the RGB565 stream, discards the first two frames and encodes the third with the P4 JPEG unit. It saves to the next unused `/ATLAS/IMGnnnnn.JPG`. The driver limits each frame dequeue to two seconds. The firmware closes the camera and unmounts the card after each attempt, then waits for another press. Missed presses during a capture are discarded. Startup formatting and format-on-failure are compile-time errors. Existing JPEGs and partial TMP files from interrupted captures are preserved.
+
+The custom Atlas mainboard camera connector, flex and sensor power remain open.
 
 Use ESP-IDF release-v5.5 and clone espressif/esp-video-components at 595d71c4fbfd948a2555074e1c9b79a032bd2a00. Set ATLAS_ESP_VIDEO to that checkout, then run the following here:
 
@@ -10,6 +12,14 @@ Use ESP-IDF release-v5.5 and clone espressif/esp-video-components at 595d71c4fbf
     idf.py build
     idf.py -p PORT flash monitor
 
-On the matching board, compare the logged frame dimensions and byte count to the decoded SD image, then capture again after reboot and verify that the first image remains intact. Repeat with the card absent and with a full test card. Record the development-board and sensor assembly revisions. The build artifact is for the evaluation board only.
+## Hardware acceptance
 
-References: [Evaluation board](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4-function-ev-board/user_guide.html), [Espressif video stack](https://github.com/espressif/esp-video-components/tree/595d71c4fbfd948a2555074e1c9b79a032bd2a00), [Espressif camera subboard PCB drawing](https://dl.espressif.com/dl/schematics/esp32-p4-function-ev-board-camera-subboard-pcb-layout.pdf).
+Record the board and sensor revisions, firmware commit and serial log.
+
+1. Boot and wait for `Ready`. Confirm that boot alone writes no JPEG.
+2. Take ten distinct shots without rebooting. Hold BOOT through one capture and release it after the save. Verify one distinct JPEG per press, decodable images, and a match between each logged size and the saved file.
+3. Reboot and capture once more. Verify the earlier JPEGs still match their original checksums.
+4. Try without a card, with a full test card, and with an `ATLAS` file in place of the directory. Each failure should return to `Ready` and preserve existing files. Swap cards between attempts after `Ready`.
+5. Boot with the camera disconnected to exercise initialization failure. A sensor that stalls after its stream starts should log a dequeue error and return to `Ready` after cleanup.
+
+References are the [evaluation board guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4-function-ev-board/user_guide.html), [board schematic](https://dl.espressif.com/dl/schematics/esp32-p4-function-ev-board-schematics.pdf), and [pinned Espressif video stack](https://github.com/espressif/esp-video-components/tree/595d71c4fbfd948a2555074e1c9b79a032bd2a00).
