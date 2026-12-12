@@ -4,6 +4,8 @@ This image targets the ESP32-P4-Function-EV-Board v1.5.2 with its matching SC233
 
 Each accepted press starts a single shot. Firmware mounts the card, starts the RGB565 stream, discards the first two frames and encodes the third with the P4 JPEG unit. It saves to the next unused `/ATLAS/IMGnnnnn.JPG`. The driver limits each frame dequeue to two seconds. The firmware closes the camera and unmounts the card after each attempt, then waits for another press. Missed presses during a capture are discarded. Startup formatting and format-on-failure are compile-time errors. Existing JPEGs and partial TMP files from interrupted captures are preserved.
 
+If the camera cannot close or the card cannot unmount, the monitor reports that the shutter stopped and waits for a board reset.
+
 The custom Atlas mainboard camera connector, flex and sensor power remain open.
 
 Use ESP-IDF release-v5.5 and clone espressif/esp-video-components at 595d71c4fbfd948a2555074e1c9b79a032bd2a00. Set ATLAS_ESP_VIDEO to that checkout, then run the following here:

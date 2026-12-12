@@ -102,13 +102,15 @@ done:
     return result;
 }
 
-static void take_photo(void)
+/* Return false if cleanup failed and the next attempt cannot start cleanly. */
+static bool take_photo(void)
 {
     example_storage_handle_t storage;
     if (example_mount_fatfs_to_mmc(&storage) != ESP_OK) {
         ESP_LOGE(TAG, "Could not mount microSD");
-        return;
+        return true;
     }
+    bool can_retry = true;
     struct stat directory;
     if ((mkdir(PHOTO_DIR, 0775) < 0 && errno != EEXIST) ||
         stat(PHOTO_DIR, &directory) < 0 || !S_ISDIR(directory.st_mode)) {
@@ -119,13 +121,23 @@ static void take_photo(void)
             ESP_LOGE(TAG, "Could not open CSI camera (errno %d)", errno);
         } else {
             capture(fd);
-            if (close(fd) < 0) ESP_LOGE(TAG, "Camera close failed");
+            if (close(fd) < 0) {
+                ESP_LOGE(TAG, "Camera close failed");
+                can_retry = false;
+            }
         }
-        if (example_video_deinit() != ESP_OK) ESP_LOGE(TAG, "Camera deinit failed");
+        if (example_video_deinit() != ESP_OK) {
+            ESP_LOGE(TAG, "Camera deinit failed");
+            can_retry = false;
+        }
     } else {
         ESP_LOGE(TAG, "Camera initialization failed");
     }
-    if (example_unmount_fatfs_in_mmc(storage) != ESP_OK) ESP_LOGE(TAG, "SD unmount failed");
+    if (example_unmount_fatfs_in_mmc(storage) != ESP_OK) {
+        ESP_LOGE(TAG, "SD unmount failed");
+        can_retry = false;
+    }
+    return can_retry;
 }
 
 static void wait_for_shutter_level(int level)
@@ -157,6 +169,9 @@ void app_main(void)
         wait_for_shutter_level(1);
         ESP_LOGI(TAG, "Ready: press BOOT to take a photo");
         wait_for_shutter_level(0);
-        take_photo();
+        if (!take_photo()) {
+            ESP_LOGE(TAG, "Shutter stopped after cleanup failure. Reset to retry.");
+            return;
+        }
     }
 }
