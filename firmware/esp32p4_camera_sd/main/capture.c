@@ -15,6 +15,10 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#if !CONFIG_EXAMPLE_SELECT_ESP32P4_FUNCTION_EV_BOARD_V1_5 || !CONFIG_ESP32P4_SELECTS_REV_LESS_V3
+#error "Build the GPIO35 shutter for the ESP32-P4 v1.5.2 evaluation board and pre-v3 chip."
+#endif
+
 #if CONFIG_EXAMPLE_FORMAT_STORAGE || CONFIG_EXAMPLE_FORMAT_STORAGE_IF_MOUNT_FAILED
 #error "The capture probe must preserve existing card data."
 #endif

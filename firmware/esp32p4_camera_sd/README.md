@@ -8,7 +8,7 @@ If the camera cannot close or the card cannot unmount, the monitor reports that 
 
 The custom Atlas mainboard camera connector, flex and sensor power remain open.
 
-Use ESP-IDF release-v5.5 and clone espressif/esp-video-components at 595d71c4fbfd948a2555074e1c9b79a032bd2a00. Set ATLAS_ESP_VIDEO to that checkout, then run the following here:
+Use ESP-IDF release-v5.5 and clone espressif/esp-video-components at 595d71c4fbfd948a2555074e1c9b79a032bd2a00. Set ATLAS_ESP_VIDEO to that checkout, then run the following here with the project defaults. The image selects the v1.x ESP32-P4 used on the v1.5.2 board. The ESP32-P4X on the v1.6 board requires a separate build and hardware check.
 
     idf.py set-target esp32p4
     idf.py build

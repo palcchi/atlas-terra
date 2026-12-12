@@ -52,7 +52,7 @@ Atlas is evolving from a visual study into a **physical-prototype engineering pr
 - [M16 P4 SDMMC probe](firmware/esp32p4_sd_probe/) — reference-board read-only storage probe builds; real card and final mainboard untested.
 - [ESP32-P4 camera shutter](firmware/esp32p4_camera_sd/) — BOOT-triggered JPEG capture to microSD on the ESP32-P4 evaluation board. Physical acceptance tests are pending.
 
-The compact board has 89 copper segments across 36 local connections. The [KiCad report](assets/engineering/m23/drc.rpt) records 201 open connections. The [assembly check](assets/engineering/m23/populated-clearance.json) still finds contact with the 3 mm display envelope. Power integration, complete routing, final panel and battery fit, and hardware testing are open. Fabrication release is blocked.
+The compact board has 111 copper segments and nine vias. The [KiCad report](assets/engineering/m23/drc.rpt) records 194 unconnected items. The [assembly check](assets/engineering/m23/populated-clearance.json) still finds contact with the 3 mm display envelope. Power integration, complete routing, final panel and battery fit, and hardware testing are open. Fabrication release is blocked.
 
 The [camera sweep](assets/engineering/m22/camera-sweep.json) checks the moving housing and optics against the exterior at 181 positions. A concentric relief gives the housing approximately 0.25 mm radial clearance to the fixed cap. The pin, bushing, camera flex and tolerance stack still need engineering. Select **Camera hinge** in the live preview to inspect the motion.
 
