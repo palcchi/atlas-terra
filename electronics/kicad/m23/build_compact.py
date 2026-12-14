@@ -100,6 +100,11 @@ for fp in board.GetFootprints():
 gauge_model = "${KIPRJMOD}/models/MAX17048G-T822-3.step"
 board.FindFootprintByReference("U7").Models()[0].m_Filename = gauge_model
 entries["U7"]["model_paths"] = [gauge_model]
+p4_model = "${KIPRJMOD}/models/ESP32-P4NRW32X.step"
+p4 = k.FP_3DMODEL()
+p4.m_Filename = p4_model
+board.FindFootprintByReference("U1").Add3DModel(p4)
+entries["U1"]["model_paths"] = [p4_model]
 add_routes(board)
 add_ground_return(board)
 update_layout(manifest, board)

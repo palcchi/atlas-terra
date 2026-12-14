@@ -1830,6 +1830,17 @@
 			(uuid "74e259aa-b9d0-423f-b958-9ff8b26552ef")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/models/ESP32-P4NRW32X.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")

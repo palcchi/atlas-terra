@@ -54,6 +54,7 @@ jobs:
           test -s build/m20-3d/atlas-m20.glb
           kicad-cli pcb export step --subst-models --no-dnp --user-origin 126x117mm -o build/m20-3d/atlas-m20.step build/m20-3d/atlas-m20.kicad_pcb 2>&1 | tee build/m20-3d/step-export.log
           test -s build/m20-3d/atlas-m20.step
+          grep -Fq "PRODUCT('ESP32-P4NRW32X'" build/m20-3d/atlas-m20.step
           grep -Fq "PRODUCT('MAX17048G-T822-3'" build/m20-3d/atlas-m20.step
           kicad-cli pcb export step --board-only --user-origin 126x117mm -o build/m20-3d/atlas-m20-board.step build/m20-3d/atlas-m20.kicad_pcb
       - name: Check 1:1 battery and display rigid envelopes
