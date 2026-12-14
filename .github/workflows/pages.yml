@@ -8,7 +8,8 @@ on:
       - '*.css'
       - 'assets/**'
       - 'vendor/**'
-      - 'validation/models/batch_pcb_glb.py'
+      - 'validation/models/**'
+      - 'validation/browser/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_run:
@@ -32,11 +33,14 @@ jobs:
           ref: main
       - name: Stage website and verify model
         run: |
+          node --test validation/models/assembly-motion.test.mjs
+          node --check engineering-m20.js
+          node --check viewer.js
           mkdir -p _site
           cp *.html *.css *.js _site/
           cp -a assets vendor _site/
           touch _site/.nojekyll
-          (cd _site && sha256sum index.html viewer.js route-inspection.js assets/engineering/m23/control-routing.json engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/camera-sweep.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
+          (cd _site && sha256sum index.html viewer.js case-geometry.js assembly-motion.js assets/engineering/case/case.glb route-inspection.js assets/engineering/m23/control-routing.json engineering-m20.html engineering-m20.css engineering-m20.js             assets/models/atlas.glb assets/engineering/m22/assembly.json assets/engineering/m22/camera-sweep.json assets/engineering/m22/routing.svg assets/engineering/m20/atlas-m20.glb assets/engineering/m20/placement.json > preview.sha256)
           if grep -q '"compact":true' _site/assets/engineering/board-release.json; then
             python3 validation/models/batch_pcb_glb.py _site/assets/engineering/m23/atlas-m20.glb _site/assets/engineering/m23/atlas-web.glb
             rm _site/assets/engineering/m23/atlas-web.glb
@@ -52,7 +56,7 @@ jobs:
           from pathlib import Path
           import json,struct
           p=Path('_site/assets/engineering/m20')
-          for model in (p/'atlas-m20.glb', Path('_site/assets/models/atlas.glb')):
+          for model in (p/'atlas-m20.glb', Path('_site/assets/models/atlas.glb'), Path('_site/assets/engineering/case/case.glb')):
               data=model.read_bytes()
               assert data[:4]==b'glTF' and len(data)==struct.unpack_from('<I',data,8)[0], model
               size,kind=struct.unpack_from('<II',data,12)
@@ -61,6 +65,19 @@ jobs:
                   assert any(a['name']=='Camera flip' for a in json.loads(data[20:20+size]).get('animations',[])), model
           assert json.loads((p/'placement.json').read_text())['glb_meshes']>1
           PY
+      - name: Verify staged WebGL preview before deploying
+        run: |
+          npm install --prefix "$RUNNER_TEMP/atlas-browser" playwright@1.56.1
+          python3 -m http.server 8765 --directory _site >/tmp/atlas-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          ATLAS_CHROME="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules" node validation/browser/preview.cjs "http://127.0.0.1:8765/engineering-m20.html"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-staged-screenshots
+          path: build/preview-screenshots
+          if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

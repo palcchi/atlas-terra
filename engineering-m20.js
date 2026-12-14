@@ -1,6 +1,7 @@
 import {THREE,OrbitControls,GLTFLoader,RoomEnvironment} from './vendor/three-runtime.js';
 
 import { caseAsset, loadCaseGeometry, replaceAppearanceCase } from './case-geometry.js';
+import { caseMotion, partMotion, caseMotionKey, motionProgress, assemblyPhase } from './assembly-motion.js';
 
 const $=s=>document.querySelector(s);
 let raw=new URL('./assets/engineering/m20/',import.meta.url).href;
@@ -49,13 +50,6 @@ function start(){
   const caseAssembly=new THREE.Group();
   caseAssembly.visible=false;
   scene.add(caseAssembly);
-  const caseMotion={
-    Frame:[0,0,0], 'Front cover':[0,0,46], 'Rear cover':[0,0,-98],
-    Fasteners:[0,0,-122], 'Wheel bearings':[-30,0,8], 'Wheel carrier':[-19,0,0],
-    'Button guides':[0,0,62], 'Button plungers':[0,0,85], 'Hinge mounts':[0,20,-10],
-    'Hinge clip':[17,20,-10], 'Hinge pin':[-22,20,-10], 'Hinge barrel':[0,34,-15],
-    'Speaker seal':[0,0,-79], 'Power slider':[13,0,0]
-  };
   const inspections={
     'Camera hinge':['Hinge mounts','Hinge barrel','Hinge pin','Hinge clip'],
     'Scroll wheel':['Wheel bearings','Wheel carrier'],
@@ -84,10 +78,10 @@ function start(){
       controlFaces.push({obj:copy,group,home:copy.position.clone(),delta:v3(delta)});
     }
   }
-  function moveCase(progress){
+  function moveCase(progress, staged=false){
     for(const part of caseParts){
       part.obj.rotation.set(0,0,0);
-      part.obj.position.copy(part.home).addScaledVector(part.delta,progress);
+      part.obj.position.copy(part.home).addScaledVector(part.delta,staged?motionProgress(progress,part.window):progress);
     }
   }
   function inspectCase(refocus){
@@ -132,7 +126,67 @@ function start(){
   let explosion=0,playing=false,direction=1,scaleFactor=1;
   const tag=document.createElement('output');tag.className='part-callout';tag.hidden=true;stage.append(tag);
   const explodeRecords=[],fitRecords=[],movementRows=[];
-  let selected=null;
+  let selected=null, isolated=false;
+  const hiddenGroups=new Set();
+  function objectsFor(id){
+    if(id==='main-pcb')return [board];
+    const group=explodeRecords.find(item=>item.id===id);
+    return group?group.objects.map(item=>item.obj):fitRecords.filter(item=>item.id===id).map(item=>item.obj);
+  }
+  function applyInspectionVisibility(){
+    if(mode!=='explode')return;
+    for(const row of movementRows){
+      const allowed=!hiddenGroups.has(row.id)&&(!isolated||selected?.id===row.id);
+      const isEnvelope=fitRecords.some(item=>item.id===row.id)&&row.id!=='battery';
+      for(const obj of objectsFor(row.id))obj.visible=allowed&&(!isEnvelope||selected?.id===row.id);
+    }
+    for(const row of $('#explode-list').children){
+      row.setAttribute('aria-pressed',String(row.dataset.part===selected?.id));
+      row.dataset.hidden=String(hiddenGroups.has(row.dataset.part));
+    }
+    $('#part-isolate').setAttribute('aria-pressed',String(isolated));
+    $('#part-hide').textContent=hiddenGroups.has(selected?.id)?'Show selected':'Hide selected';
+    stage.dataset.isolated=isolated?selected?.id||'':'';
+    stage.dataset.hiddenGroups=String(hiddenGroups.size);
+    updateGuide();
+  }
+  function clearInspection(){
+    for(const row of movementRows)for(const obj of objectsFor(row.id))obj.visible=true;
+    selected=null;isolated=false;hiddenGroups.clear();
+    $('#part-details').hidden=true;
+    stage.dataset.selectedPart='';stage.dataset.isolated='';stage.dataset.hiddenGroups='0';
+  }
+  function selectPart(row){
+    const objects=objectsFor(row.id);
+    if(!objects.length)return;
+    const bounds=new THREE.Box3();
+    objects.forEach(obj=>bounds.expandByObject(obj));
+    const progress=motionProgress(explosion,row.window);
+    selected={id:row.id,label:row.label,delta:v3(row.delta),window:row.window,
+      homeCenter:bounds.getCenter(new THREE.Vector3()).addScaledVector(v3(row.delta),-progress)};
+    stage.dataset.selectedPart=row.id;
+    $('#part-details').hidden=false;
+    $('#part-name').textContent=row.label;
+    $('#part-size').textContent=fmt(bounds.getSize(new THREE.Vector3()));
+    const source=row.id.startsWith('case-')?'Case mechanics CAD':row.id==='main-pcb'?'Actual KiCad PCB export':fitRecords.some(item=>item.id===row.id)?'Provisional packaging envelope':'Original Atlas visual model';
+    $('#part-source').textContent=source;
+    $('#part-names').replaceChildren(...objects.map(obj=>{
+      const li=document.createElement('li');li.textContent=obj.userData.name||obj.name||row.label;return li;
+    }));
+    $('#explode-focus').textContent=`${row.label} · full offset [${row.delta.join(', ')}] mm · moves at ${Math.round(row.window[0]*100)}–${Math.round(row.window[1]*100)}%.`;
+    applyInspectionVisibility();
+  }
+  $('#part-isolate').onclick=()=>{if(selected){isolated=!isolated;applyInspectionVisibility();}};
+  $('#part-hide').onclick=()=>{if(selected){hiddenGroups.has(selected.id)?hiddenGroups.delete(selected.id):hiddenGroups.add(selected.id);applyInspectionVisibility();}};
+  $('#part-show-all').onclick=()=>{hiddenGroups.clear();isolated=false;applyInspectionVisibility();};
+  $('#part-focus').onclick=()=>{
+    if(!selected)return;
+    const bounds=new THREE.Box3();objectsFor(selected.id).forEach(obj=>bounds.expandByObject(obj));
+    const target=bounds.getCenter(new THREE.Vector3());
+    const distance=Math.max(24,bounds.getSize(new THREE.Vector3()).length()*1.55/Math.min(1,camera.aspect));
+    const direction=camera.position.clone().sub(controls.target).normalize();
+    controls.target.copy(target);camera.position.copy(target).addScaledVector(direction,distance);controls.update();requestRender();
+  };
   const guideGeometry=new THREE.BufferGeometry();
   const ends=new THREE.BufferAttribute(new Float32Array(6),3);
   guideGeometry.setAttribute('position',ends);
@@ -146,12 +200,12 @@ function start(){
 
   function updateGuide(){
     requestRender();
-    guide.visible=Boolean(selected && mode==='explode' && explosion>0);
+    guide.visible=Boolean(selected && mode==='explode' && explosion>0 && !hiddenGroups.has(selected.id));
     tag.hidden=!guide.visible;
     if(!guide.visible)return;
     tag.textContent=selected.label;
-    const tip=center(selected.part);
-    const base=tip.clone().addScaledVector(selected.delta,-explosion);
+    const base=selected.homeCenter;
+    const tip=base.clone().addScaledVector(selected.delta,motionProgress(explosion,selected.window));
     ends.setXYZ(0,base.x,base.y,base.z);
     ends.setXYZ(1,tip.x,tip.y,tip.z);
     ends.needsUpdate=true;
@@ -170,17 +224,10 @@ function start(){
     for(const d of movementRows){
       const row=document.createElement('button');row.className='explode-row';
       const delta=d.delta.map((x,i)=>`${x>0?'+':''}${x}${['X','Y','Z'][i]}`).filter(x=>!x.startsWith('0'));
-      row.textContent=`${d.label}  ·  ${d.count} part${d.count===1?'':'s'}  ·  ${delta.join(' / ')}`;
-      row.onclick=()=>{
-        const part=explodeRecords.find(x=>x.id===d.id)?.objects[0]?.obj||fitRecords.find(x=>x.id===d.id)?.obj||(d.id==='main-pcb'?board:null);
-        if(part){
-          if(fitRecords.some(r=>r.obj===part))part.visible=true;
-          selected={part,delta:v3(d.delta),label:d.label};
-          updateGuide();
-          for(const button of list.children)button.setAttribute('aria-pressed',String(button===row));
-        }
-        $('#explode-focus').textContent=`${d.label}: assembled position → ${delta.join(' / ')} mm from assembly datum. ${d.count} source component${d.count===1?'':'s'} move together.`;
-      };
+      row.textContent=`${d.label} · ${d.count} part${d.count===1?'':'s'}`;
+      row.title=delta.length?delta.join(' / ')+' mm':'Assembly datum · fixed';
+      row.dataset.part=d.id;
+      row.onclick=()=>selectPart(d);
       list.append(row);
     }
   }
@@ -195,8 +242,10 @@ function start(){
         objects.push({obj,home:obj.position.clone()});
       }
       if(objects.length){
-        explodeRecords.push({id:def.id,label:def.label,delta:v3(def.delta).divideScalar(scaleFactor),objects});
-        movementRows.push({id:def.id,label:def.label,delta:def.delta,count:objects.length});
+        const rule=partMotion[def.id];
+        if(!rule)throw Error('Missing motion rule '+def.id);
+        explodeRecords.push({id:def.id,label:def.label,delta:v3(rule.delta).divideScalar(scaleFactor),window:rule.window,objects});
+        movementRows.push({id:def.id,label:def.label,...rule,count:objects.length});
       }
     }
     rebuildExplodeList();
@@ -257,12 +306,14 @@ function start(){
       $('#explode-slider').value='0';
       setExplodeProgressText();
     }
+    playExplode(1,false);
+    clearInspection();
     mode=next;
     // The appearance model and the CAD case share the enclosure datum.
     // Showing both sets of covers causes their surfaces to fight for depth.
     caseAssembly.visible=['assembly','explode','exterior','camera','case'].includes(mode);
     stage.dataset.caseAsset=caseAsset.pathname;
-    moveCase(explosion);
+    moveCase(explosion,true);
     for(const part of caseParts)part.obj.visible=true;
     for(const face of controlFaces)face.obj.visible=false;
     $('#case-panel').hidden=mode!=='case';
@@ -307,11 +358,13 @@ function start(){
   }
 
   function setExplodeProgress(f){
-    moveCase(f);
+    moveCase(f,true);
     explosion=f;
-    for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,f);
-    for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,f);
-    board.position.copy(pcbBase).addScaledVector(v3(fit?.internal_explode_mm.board||[0,0,-34]),f);
+    for(const group of explodeRecords)for(const item of group.objects)item.obj.position.copy(item.home).addScaledVector(group.delta,motionProgress(f,group.window));
+    for(const item of fitRecords)item.obj.position.copy(item.home).addScaledVector(item.delta,motionProgress(f,item.window));
+    board.position.copy(fit?v3(fit.pcb.at):pcbBase).addScaledVector(v3(partMotion['main-pcb'].delta),motionProgress(f,partMotion['main-pcb'].window));
+    stage.dataset.explodeProgress=String(f);
+    $('#explode-phase').textContent=assemblyPhase(f);
     updateGuide();
   }
 
@@ -345,22 +398,32 @@ function start(){
     const on=$('#package').getAttribute('aria-pressed')!=='true';$('#package').setAttribute('aria-pressed',String(on));packageFrame.visible=on&&bodyFrame.visible;requestRender();
   };
   $('#reserves').onclick=()=>{$('#reserves').setAttribute('aria-pressed',String(fitParts.visible=!fitParts.visible));requestRender()};
-  $('#explode-slider').addEventListener('input',e=>{playing=false;setExplodeProgress(Number(e.target.value)/100);setExplodeProgressText()});
-  function setExplodeProgressText(){const n=Math.round(explosion*100);$('#explode-value').textContent=`${n}%`;$('#explode-focus').textContent=n===0?'Assembly aligned · move the slider to separate the same parts.':`Exploded ${n}% · every part animates from its assembled position.`}
+  $('#explode-slider').addEventListener('input',e=>{playExplode(direction,false);setExplodeProgress(Number(e.target.value)/100);setExplodeProgressText()});
+  function setExplodeProgressText(){const n=Math.round(explosion*100);$('#explode-value').textContent=`${n}%`;if(!selected)$('#explode-focus').textContent=n===0?'Assembly aligned · move the slider to separate the same parts.':`Exploded ${n}% · every part animates from its assembled position.`}
   function playExplode(nextDirection, active){
     playing=active;
     direction=nextDirection;
     prior=null;
     $('#explode-play').textContent=playing?'Pause':'Play';
+    stage.dataset.playing=String(playing);
     requestRender();
   }
-  $('#explode-play').onclick=()=>playExplode(1,!playing);
+  $('#explode-play').onclick=()=>{if(!playing&&explosion>=1){setExplodeProgress(0);}playExplode(direction,!playing);};
   $('#explode-reverse').onclick=()=>playExplode(-1,explosion>0);
-  $('#explode-reset').onclick=()=>{playExplode(1,false);setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
+  $('#explode-reset').onclick=()=>{clearInspection();applyInspectionVisibility();playExplode(1,false);setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
 
-  let frame=null, prior=null, contextLost=false;
+  let frame=null, prior=null, contextLost=false, stageVisible=true;
+  function visibilityChanged(){
+    prior=null;
+    if(document.hidden||!stageVisible){
+      if(frame!==null)cancelAnimationFrame(frame);
+      frame=null;stage.dataset.renderState='suspended';
+    }else{stage.dataset.renderState='active';requestRender();}
+  }
+  document.addEventListener('visibilitychange',visibilityChanged);
+  new IntersectionObserver(entries=>{stageVisible=entries[0].isIntersecting;visibilityChanged();}).observe(stage);
   function requestRender(){
-    if(frame===null&&!contextLost)frame=requestAnimationFrame(render);
+    if(frame===null&&!contextLost&&!document.hidden&&stageVisible)frame=requestAnimationFrame(render);
   }
   controls.addEventListener('change',requestRender);
   const resize=()=>{
@@ -376,7 +439,7 @@ function start(){
     prior=now;
     if(playing&&mode==='explode'){
       explosion+=direction*dt*.28;
-      if(direction>0 ? explosion>=1 : explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playing=false;$('#explode-play').textContent='Play'}
+      if(direction>0 ? explosion>=1 : explosion<=0){explosion=Math.max(0,Math.min(1,explosion));playExplode(direction,false)}
       setExplodeProgress(explosion);$('#explode-slider').value=String(Math.round(explosion*100));setExplodeProgressText();
     }
     controls.update();
@@ -386,7 +449,8 @@ function start(){
       tag.style.top=Math.max(5,Math.min(stage.clientHeight-28,(1-tip.y)*stage.clientHeight/2))+'px';
     }
     renderer.render(scene,camera);
-    if(playing)requestRender();
+    stage.dataset.renderCount=String(renderer.info.render.frame);
+    if(playing&&mode==='explode')requestRender();
   }
 
   const modelJob=new GLTFLoader().loadAsync('./assets/models/atlas.glb').then(g=>{
@@ -422,8 +486,9 @@ function start(){
     displayStudy.visible=false;
     const cable=fitBox('Battery lead channel',fit.harness_reserve.size,fit.harness_reserve.at,0xc27b32,.35);
     const addFitMotion=(id,label,obj,delta)=>{
-      fitRecords.push({id,obj,home:obj.position.clone(),delta:new THREE.Vector3(...delta)});
-      movementRows.push({id,label,delta,count:1});rebuildExplodeList();
+      const rule=partMotion[id];
+      fitRecords.push({id,obj,home:obj.position.clone(),delta:v3(rule.delta),window:rule.window});
+      movementRows.push({id,label,...rule,count:1});rebuildExplodeList();
     };
     addFitMotion('battery','Battery pack + tolerance reserve',battery,fit.internal_explode_mm.battery);
     addFitMotion('battery-reserve','Battery keep-out',reserve,fit.internal_explode_mm.battery);
@@ -479,7 +544,7 @@ function start(){
     $('#pcb-size').textContent=fmt(size);$('#coverage').textContent=m.library_model_available_count+' model candidates / '+m.component_count+' footprints · '+m.dnp_count+' DNP';
     $('#missing').textContent='Missing footprints: '+(m.missing_footprints.join(', ')||'none')+'. Missing model candidates: '+(m.missing_populated_library_models.join(', ')||'none')+'.';
     inventory();boardLoaded=true;
-    movementRows.push({id:'main-pcb',label:'Main PCB',delta:[0,0,-34],count:1});rebuildExplodeList();
+    movementRows.push({id:'main-pcb',label:'Main PCB',...partMotion['main-pcb'],count:1});rebuildExplodeList();
   });
 
   async function loadBoard(compact){
@@ -513,15 +578,18 @@ function start(){
   const caseJob=loadCaseGeometry(1000).then(model=>{
     for(const obj of [...model.children]){
       const group=obj.userData.group;
-      if(!caseMotion[group])throw Error('Unknown case group '+group);
+      const label=obj.userData.name||obj.name;
+      const motionKey=caseMotionKey(label,group),rule=caseMotion[motionKey];
+      if(!rule)throw Error('Unknown case group '+group);
       caseAssembly.add(obj);
-      caseParts.push({obj,group,label:obj.userData.name||obj.name,home:obj.position.clone(),delta:v3(caseMotion[group])});
+      caseParts.push({obj,group,motionKey,label,home:obj.position.clone(),delta:v3(rule.delta),window:rule.window});
     }
     for(const group of Object.keys(caseMotion)){
-      const parts=caseParts.filter(part=>part.group===group);
+      const parts=caseParts.filter(part=>part.motionKey===group);
       const id='case-'+group;
-      explodeRecords.push({id,label:group,delta:v3(caseMotion[group]),objects:parts.map(part=>({obj:part.obj,home:part.home}))});
-      movementRows.push({id,label:group,delta:caseMotion[group],count:parts.length});
+      const rule=caseMotion[group];
+      explodeRecords.push({id,label:group,delta:v3(rule.delta),window:rule.window,objects:parts.map(part=>({obj:part.obj,home:part.home}))});
+      movementRows.push({id,label:group,...rule,count:parts.length});
     }
     rebuildExplodeList();
     $('[data-mode=case]').disabled=false;

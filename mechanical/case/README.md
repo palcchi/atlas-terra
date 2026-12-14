@@ -28,3 +28,15 @@ Run `python mechanical/case/build_display_case.py /tmp/atlas-wide-display` to bu
 The [wide case fit report](../../assets/engineering/case/wide-display-fit.json) records 0.780 mm nominal clearance to the PCB, zero detected solid overlaps for the LCD body or the tested case packages, and zero hinge-leaf intersections across 181 positions. The camera housing and cables, display flex, support pads, active switch travel, manufacturing tolerances and physical tests remain open.
 
 The display drawing calls for parallel RGB, a 54-contact FFC and a separate constant-current backlight driver. The M23 netlist has no display connector or backlight driver. Its native CSI and DSI pins are unconnected. The wide panel is a mechanical candidate while its display interface, backlight, flex path and connector position are designed.
+
+## Shared exterior and exploded inspection
+
+`case-geometry.js` loads `assets/engineering/case/case.glb` in the homepage and the engineering inspector. The earlier visual covers and decorative grille overlays are hidden. The camera, screen, wheel and control faces retain their original source geometry. No new enclosure dimensions are introduced by this revision.
+
+`assembly-motion.js` defines millimetre offsets and eased movement windows from the assembled pose. The four phases release rear screws, separate covers and front controls, expose the internals, then separate mechanism hardware. The wheel spindle moves along Z before the flanged bushings separate in opposite Z directions. The hinge clip and pin move along X before the camera housing and moving barrel travel together. The perimeter frame stays at the datum.
+
+These are explanatory exploded paths. They do not establish a physical service procedure, fastening of the original control faces, cable disconnect order, interference-free removal or flex fatigue. The geometry and existing fit limits above remain unchanged.
+
+Select a group to inspect source part names and rendered bounds, focus, isolate or hide it. Reset and view changes restore the same objects to their original positions. The inspector suspends drawing when outside the viewport. The homepage draws on demand when rotation and UI animations are idle, and skips hidden old shells during ray picking.
+
+Validation includes `node --test validation/models/assembly-motion.test.mjs`, staged browser tests before deployment, public asset hashes including the CAD case and motion module, and public desktop/mobile Chromium screenshots. Mobile viewport tests do not replace physical Safari testing.

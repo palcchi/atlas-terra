@@ -66,6 +66,22 @@ async function start() {
   subject.add(cadCase);
   replaceAppearanceCase(subject);
   elements.stage.dataset.caseAsset=caseAsset.pathname;
+  const visibleMeshes=[];
+  subject.traverseVisible(obj=>{if(obj.isMesh)visibleMeshes.push(obj);});
+  let renderFrame=null, stageVisible=true, ready=false;
+  function requestRender(){
+    if(ready && renderFrame===null && stageVisible && !document.hidden)renderFrame=requestAnimationFrame(render);
+  }
+  function visibilityChanged(){
+    last=performance.now();
+    if(document.hidden || !stageVisible){
+      if(renderFrame!==null)cancelAnimationFrame(renderFrame);
+      renderFrame=null;elements.stage.dataset.renderState='suspended';
+    }else{elements.stage.dataset.renderState='active';requestRender();}
+  }
+  document.addEventListener('visibilitychange',visibilityChanged);
+  new IntersectionObserver(entries=>{stageVisible=entries[0].isIntersecting;visibilityChanged();}).observe(elements.stage);
+  controls.addEventListener('change',requestRender);
 
   const rotor=subject.getObjectByName('Scroll_wheel_rotor');
   const display=subject.getObjectByName('Figma_display');
@@ -160,6 +176,7 @@ async function start() {
   function showMenu(open) {
     menuOpen=open;
     menuDirty=true;
+    requestRender();
     const label=open?menuAt(Math.round(menuTarget)):'Menu closed';
     if(elements.menuLabel.textContent!==label)elements.menuLabel.textContent=label;
   }
@@ -189,6 +206,7 @@ async function start() {
 
   function setSpin(enabled) {
     controls.autoRotate=enabled;
+    requestRender();
     elements.spin.textContent=enabled?'Pause rotation':'Auto-rotate';
     elements.spin.setAttribute('aria-pressed',String(enabled));
   }
@@ -208,6 +226,7 @@ async function start() {
     const to = new THREE.Spherical().setFromVector3(end.sub(controls.target));
     to.theta = from.theta + Math.atan2(Math.sin(to.theta-from.theta), Math.cos(to.theta-from.theta));
     tween={from,to,started:performance.now()};
+    requestRender();
   }
 
   for(const part of parts) {
@@ -259,7 +278,7 @@ async function start() {
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
     wheelRay.setFromCamera(pointer,camera);
-    const first=wheelRay.intersectObject(subject,true)[0]?.object;
+    const first=wheelRay.intersectObjects(visibleMeshes,false)[0]?.object;
     return first?.parent===rotor;
   }
   const canvas=renderer.domElement;
@@ -350,7 +369,7 @@ async function start() {
         projected.copy(center).project(camera);
         if(Math.abs(projected.x)<.95&&Math.abs(projected.y)<.95&&projected.z<1){
           ray.set(camera.position,direction.negate());
-          const hit=ray.intersectObject(subject,true)[0];
+          const hit=ray.intersectObjects(visibleMeshes,false)[0];
           visible=!hit || hit.distance>=camera.position.distanceTo(center)-.10;
         }
       }
@@ -395,7 +414,8 @@ async function start() {
   setSpin(!motion.matches);
   let lastCalloutFrame=0;
   let last=performance.now();
-  renderer.setAnimationLoop(now=>{
+  function render(now){
+    renderFrame=null;
     const delta=Math.min(.05,(now-last)/1000);
     last=now;
     if(tween){
@@ -439,7 +459,10 @@ async function start() {
       placeCallouts();
       lastCalloutFrame=now;
     }
-  });
+    elements.stage.dataset.renderCount=String(renderer.info.render.frame);
+    if(controls.autoRotate||tween||flipProgress!==Number(flipState)||menuDirty||menuPosition!==menuTarget||menuReveal!==Number(menuOpen))requestRender();
+  }
+  ready=true;requestRender();
 }
 
 start().catch(error=>{

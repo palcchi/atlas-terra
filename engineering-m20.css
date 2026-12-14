@@ -9,3 +9,5 @@
 #route-inspection select{font:inherit;padding:.5rem;max-width:100%}
 #route-inspection svg{display:block;width:100%;height:195px;margin:.5rem 0;background:#fafbf7;border:1px solid #dde0d9;border-radius:6px}
 #route-inspection output{font-size:.85rem;font-variant-numeric:tabular-nums}
+
+#part-details{margin-top:12px;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fff}#part-details[hidden]{display:none}#part-details h3{margin:0 0 6px;font-size:15px}#part-names{font-size:12px;padding-left:18px;max-height:160px;overflow:auto}.part-actions{display:flex;gap:6px;flex-wrap:wrap}.explode-row[data-hidden=true]{text-decoration:line-through;opacity:.6}#explode-phase{font-weight:650;color:#75431e}#case-group,#display-fit{max-width:100%}
