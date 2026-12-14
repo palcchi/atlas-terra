@@ -1,5 +1,7 @@
 import { THREE, OrbitControls, GLTFLoader, RoomEnvironment } from './vendor/three-runtime.js';
 
+import { caseAsset, loadCaseGeometry, replaceAppearanceCase } from './case-geometry.js';
+
 const elements = {
   stage: document.querySelector('#stage'),
   surface: document.querySelector('#surface'),
@@ -60,6 +62,10 @@ async function start() {
   const gltf = await new GLTFLoader().loadAsync(new URL('./assets/models/atlas.glb', import.meta.url).href);
   const subject=gltf.scene;
   scene.add(subject);
+  const cadCase=await loadCaseGeometry(3.38/.104);
+  subject.add(cadCase);
+  replaceAppearanceCase(subject);
+  elements.stage.dataset.caseAsset=caseAsset.pathname;
 
   const rotor=subject.getObjectByName('Scroll_wheel_rotor');
   const display=subject.getObjectByName('Figma_display');
@@ -405,6 +411,12 @@ async function start() {
       flipProgress=flipState?Math.min(1,flipProgress+step):Math.max(0,flipProgress-step);
       action.time=flipProgress*flipClip.duration;
       mixer.update(0);
+      const leaf=cadCase.children.find(part=>part.userData.group==='Hinge barrel');
+      if(leaf){
+        const pivot=new THREE.Vector3(-.56,1.6725,-.254);
+        leaf.quaternion.copy(hinge.quaternion);
+        leaf.position.copy(pivot).sub(pivot.clone().applyQuaternion(leaf.quaternion));
+      }
     }
     const oldPosition=menuPosition;
     const oldReveal=menuReveal;

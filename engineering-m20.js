@@ -1,5 +1,7 @@
 import {THREE,OrbitControls,GLTFLoader,RoomEnvironment} from './vendor/three-runtime.js';
 
+import { caseAsset, loadCaseGeometry, replaceAppearanceCase } from './case-geometry.js';
+
 const $=s=>document.querySelector(s);
 let raw=new URL('./assets/engineering/m20/',import.meta.url).href;
 const stage=$('#stage'),surface=$('#surface'),status=$('#status');
@@ -189,6 +191,7 @@ function start(){
       for(const name of def.names){
         const obj=model.getObjectByName(name);
         if(!obj)throw Error('Missing exterior node: '+name);
+        if(obj.userData.replacedByCad)continue;
         objects.push({obj,home:obj.position.clone()});
       }
       if(objects.length){
@@ -229,6 +232,12 @@ function start(){
     if (!hinge || !cameraSweep) return;
     requestRender();
     hinge.quaternion.setFromAxisAngle(v3([1,0,0]),THREE.MathUtils.degToRad(degrees));
+    const leaf=caseParts.find(part=>part.group==='Hinge barrel');
+    if(leaf){
+      const pivot=v3([-.56,1.6725,-.254]).multiplyScalar(104/3.38);
+      leaf.obj.rotation.x=THREE.MathUtils.degToRad(degrees);
+      leaf.obj.position.copy(leaf.home).add(pivot).sub(pivot.clone().applyQuaternion(leaf.obj.quaternion));
+    }
     $('#camera-angle').value=degrees;
     $('#camera-angle-value').textContent=`${degrees}°`;
     const hits=Object.entries(cameraSweep.triangle_intersections_by_pair)
@@ -251,7 +260,9 @@ function start(){
     mode=next;
     // The appearance model and the CAD case share the enclosure datum.
     // Showing both sets of covers causes their surfaces to fight for depth.
-    caseAssembly.visible=mode==='case';
+    caseAssembly.visible=['assembly','explode','exterior','camera','case'].includes(mode);
+    stage.dataset.caseAsset=caseAsset.pathname;
+    moveCase(explosion);
     for(const part of caseParts)part.obj.visible=true;
     for(const face of controlFaces)face.obj.visible=false;
     $('#case-panel').hidden=mode!=='case';
@@ -384,6 +395,7 @@ function start(){
     const caseDims=dimensions(caseNode);scaleFactor=104/caseDims.y;model.scale.setScalar(scaleFactor);model.updateMatrixWorld(true);
     const datum=center(caseNode);model.position.sub(datum);model.updateMatrixWorld(true);
     registerControlFaces(model);
+    replaceAppearanceCase(model);
     extLoaded=true;
     hinge=model.getObjectByName('Camera_hinge');
     if(hinge && g.animations.some(clip=>clip.name==='Camera flip')){
@@ -498,23 +510,20 @@ function start(){
     obj.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI);obj.position.z-=.755;obj.updateMatrixWorld(true);board.add(obj);return dimensions(board);
   }
 
-  const caseJob=new GLTFLoader().loadAsync('./assets/engineering/case/case.glb').then(({scene:model})=>{
+  const caseJob=loadCaseGeometry(1000).then(model=>{
     for(const obj of [...model.children]){
       const group=obj.userData.group;
       if(!caseMotion[group])throw Error('Unknown case group '+group);
-      // Convert from glTF metres to assembly mm and keep motion in assembly units.
-      obj.scale.multiplyScalar(1000);
-      obj.traverse(mesh=>{
-        if(mesh.isMesh&&!mesh.geometry.hasAttribute('normal')){
-          // CadQuery tessellates each B-Rep face separately. Its duplicated
-          // edge vertices keep sharp edges when smoothing triangles on a face.
-          mesh.geometry.computeVertexNormals();
-          mesh.material.flatShading=false;
-        }
-      });
       caseAssembly.add(obj);
       caseParts.push({obj,group,label:obj.userData.name||obj.name,home:obj.position.clone(),delta:v3(caseMotion[group])});
     }
+    for(const group of Object.keys(caseMotion)){
+      const parts=caseParts.filter(part=>part.group===group);
+      const id='case-'+group;
+      explodeRecords.push({id,label:group,delta:v3(caseMotion[group]),objects:parts.map(part=>({obj:part.obj,home:part.home}))});
+      movementRows.push({id,label:group,delta:caseMotion[group],count:parts.length});
+    }
+    rebuildExplodeList();
     $('[data-mode=case]').disabled=false;
   });
   Promise.allSettled([fitJob,boardJob,modelJob,caseJob]).then(results=>{
