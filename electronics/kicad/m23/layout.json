@@ -7,7 +7,7 @@
   ],
   "missing_footprints": [],
   "copper_layers": 4,
-  "routed_tracks": 114,
+  "routed_tracks": 117,
   "copper_zones": [
     {
       "net": "GND",
@@ -67,7 +67,8 @@
     "CHG_SCL: U8.5 to R47.2",
     "CHG_INT_N: U8.7 to J12.4",
     "REG_ENABLE: U6.1 to U6.14",
-    "USB_UVLO: R33.2 to R34.1"
+    "USB_UVLO: R33.2 to R34.1",
+    "REG_PG: R39.2 to J7.3"
   ],
   "component_count": 145,
   "footprints": [
@@ -2673,6 +2674,7 @@
     "High-speed and remaining power routing unreviewed",
     "No verified 3D model completeness",
     "Bare fixture lands require a mating jig. J8 enable and J15 key require external contacts. Fixture current capacity remains unqualified.",
+    "In1.Cu ground plane with nine local returns. System power, impedance and full routing remain open.",
     "In1.Cu ground plane with nine local returns. System power, impedance and full routing remain open."
   ],
   "fixture": {
