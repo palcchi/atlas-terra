@@ -221,7 +221,7 @@ function start(){
 
   function rebuildExplodeList(){
     const list=$('#explode-list');list.replaceChildren();
-    for(const d of movementRows){
+    for(const d of [...movementRows].sort((a,b)=>a.window[0]-b.window[0]||a.label.localeCompare(b.label))){
       const row=document.createElement('button');row.className='explode-row';
       const delta=d.delta.map((x,i)=>`${x>0?'+':''}${x}${['X','Y','Z'][i]}`).filter(x=>!x.startsWith('0'));
       row.textContent=`${d.label} · ${d.count} part${d.count===1?'':'s'}`;
@@ -297,6 +297,33 @@ function start(){
   }
   $('#camera-angle').oninput=e=>setCameraAngle(Number(e.target.value));
 
+  function frameExploded(){
+    const saved=explosion;
+    setExplodeProgress(1);
+    const bounds=new THREE.Box3();
+    for(const root of [exterior,caseAssembly,board,fitParts]){
+      root.updateMatrixWorld(true);
+      root.traverseVisible(obj=>{
+        if(!obj.isMesh)return;
+        if(!obj.geometry.boundingBox)obj.geometry.computeBoundingBox();
+        bounds.union(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld));
+      });
+    }
+    setExplodeProgress(saved);
+    const target=bounds.getCenter(new THREE.Vector3());
+    const forward=new THREE.Vector3(275,108,145).normalize();
+    const right=new THREE.Vector3(0,1,0).cross(forward).normalize();
+    const up=forward.clone().cross(right);
+    const tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect;
+    let distance=40;
+    for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+      const point=new THREE.Vector3(x,y,z).sub(target),depth=point.dot(forward);
+      distance=Math.max(distance,depth+Math.abs(point.dot(right))/tanH,depth+Math.abs(point.dot(up))/tanV);
+    }
+    controls.target.copy(target);camera.position.copy(target).addScaledVector(forward,distance*1.16);
+    controls.update();requestRender();
+    stage.dataset.explodeFramed='true';
+  }
   function setMode(next,resetCamera=true){
     playing=false;
     requestRender();
@@ -350,7 +377,7 @@ function start(){
       }
       controls.maxDistance=mode==='explode'?1400:700;
       if(mode==='explode'){
-        camera.position.set(275,108,145).multiplyScalar(Math.max(1,1.35/camera.aspect));
+        frameExploded();
       }
       controls.update();
     }
@@ -408,7 +435,7 @@ function start(){
     stage.dataset.playing=String(playing);
     requestRender();
   }
-  $('#explode-play').onclick=()=>{if(!playing&&explosion>=1){setExplodeProgress(0);}playExplode(direction,!playing);};
+  $('#explode-play').onclick=()=>{if(!playing&&explosion>=1){setExplodeProgress(0);}if(explosion<=0)direction=1;playExplode(direction,!playing);};
   $('#explode-reverse').onclick=()=>playExplode(-1,explosion>0);
   $('#explode-reset').onclick=()=>{clearInspection();applyInspectionVisibility();playExplode(1,false);setExplodeProgress(0);$('#explode-slider').value='0';setExplodeProgressText()};
 
@@ -430,6 +457,7 @@ function start(){
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w||!h)return;
     renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+    if(mode==='explode'&&extLoaded&&boardLoaded)frameExploded();
     requestRender();
   };
   new ResizeObserver(resize).observe(stage);resize();
